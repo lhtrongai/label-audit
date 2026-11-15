@@ -1,0 +1,377 @@
+{
+  "dataset": "SKAB v0.9 (github.com/waico/SKAB)",
+  "n_rows": 37401,
+  "n_experiments": 34,
+  "label_by_experiment": {
+    "n_groups": 34,
+    "n_pure": 0,
+    "n_mixed": 34,
+    "row_share_in_mixed": 1.0,
+    "group_majority_accuracy": 0.6506243148578915,
+    "groups_per_label": {
+      "0": 34
+    },
+    "labels_with_single_group": []
+  },
+  "anomaly_onset_s": {
+    "median": 600.0,
+    "n_experiments_onset_within_2s_of_600": 29,
+    "min": 354.0,
+    "max": 840.0
+  },
+  "anomaly_end_s_median": 1019.0,
+  "per_experiment": [
+    {
+      "experiment": "valve1/0.csv",
+      "rows": 1147.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1019.0,
+      "anomaly_share": 0.34960767218831734
+    },
+    {
+      "experiment": "valve1/1.csv",
+      "rows": 1145.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1020.0,
+      "anomaly_share": 0.35109170305676857
+    },
+    {
+      "experiment": "valve1/2.csv",
+      "rows": 1075.0,
+      "anomaly_onset_s": 666.0,
+      "anomaly_end_s": 1019.0,
+      "anomaly_share": 0.31348837209302327
+    },
+    {
+      "experiment": "valve1/3.csv",
+      "rows": 1148.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1021.0,
+      "anomaly_share": 0.3519163763066202
+    },
+    {
+      "experiment": "valve1/4.csv",
+      "rows": 1095.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1018.0,
+      "anomaly_share": 0.3187214611872146
+    },
+    {
+      "experiment": "valve1/5.csv",
+      "rows": 1154.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1019.0,
+      "anomaly_share": 0.3492201039861352
+    },
+    {
+      "experiment": "valve1/6.csv",
+      "rows": 1154.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1020.0,
+      "anomaly_share": 0.3509532062391681
+    },
+    {
+      "experiment": "valve1/7.csv",
+      "rows": 1094.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1020.0,
+      "anomaly_share": 0.3702010968921389
+    },
+    {
+      "experiment": "valve1/8.csv",
+      "rows": 1144.0,
+      "anomaly_onset_s": 599.0,
+      "anomaly_end_s": 1018.0,
+      "anomaly_share": 0.34965034965034963
+    },
+    {
+      "experiment": "valve1/9.csv",
+      "rows": 1148.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1020.0,
+      "anomaly_share": 0.3501742160278746
+    },
+    {
+      "experiment": "valve1/10.csv",
+      "rows": 1146.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1019.0,
+      "anomaly_share": 0.349912739965096
+    },
+    {
+      "experiment": "valve1/11.csv",
+      "rows": 1141.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1020.0,
+      "anomaly_share": 0.3496932515337423
+    },
+    {
+      "experiment": "valve1/12.csv",
+      "rows": 1140.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1020.0,
+      "anomaly_share": 0.35
+    },
+    {
+      "experiment": "valve1/13.csv",
+      "rows": 1140.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1019.0,
+      "anomaly_share": 0.35
+    },
+    {
+      "experiment": "valve1/14.csv",
+      "rows": 1139.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1019.0,
+      "anomaly_share": 0.35030728709394204
+    },
+    {
+      "experiment": "valve1/15.csv",
+      "rows": 1150.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1020.0,
+      "anomaly_share": 0.35130434782608694
+    },
+    {
+      "experiment": "valve2/0.csv",
+      "rows": 1125.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1019.0,
+      "anomaly_share": 0.3502222222222222
+    },
+    {
+      "experiment": "valve2/1.csv",
+      "rows": 1063.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1019.0,
+      "anomaly_share": 0.31326434619002824
+    },
+    {
+      "experiment": "valve2/2.csv",
+      "rows": 1129.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1019.0,
+      "anomaly_share": 0.34986713906111605
+    },
+    {
+      "experiment": "valve2/3.csv",
+      "rows": 995.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1020.0,
+      "anomaly_share": 0.3969849246231156
+    },
+    {
+      "experiment": "other/1.csv",
+      "rows": 745.0,
+      "anomaly_onset_s": 584.0,
+      "anomaly_end_s": 780.0,
+      "anomaly_share": 0.2523489932885906
+    },
+    {
+      "experiment": "other/2.csv",
+      "rows": 780.0,
+      "anomaly_onset_s": 354.0,
+      "anomaly_end_s": 756.0,
+      "anomaly_share": 0.49230769230769234
+    },
+    {
+      "experiment": "other/3.csv",
+      "rows": 1137.0,
+      "anomaly_onset_s": 599.0,
+      "anomaly_end_s": 1018.0,
+      "anomaly_share": 0.3500439753737907
+    },
+    {
+      "experiment": "other/4.csv",
+      "rows": 1191.0,
+      "anomaly_onset_s": 840.0,
+      "anomaly_end_s": 1256.0,
+      "anomaly_share": 0.3316540722082284
+    },
+    {
+      "experiment": "other/5.csv",
+      "rows": 1155.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1028.0,
+      "anomaly_share": 0.354978354978355
+    },
+    {
+      "experiment": "other/6.csv",
+      "rows": 1147.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1020.0,
+      "anomaly_share": 0.35047951176983433
+    },
+    {
+      "experiment": "other/7.csv",
+      "rows": 1090.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 962.0,
+      "anomaly_share": 0.318348623853211
+    },
+    {
+      "experiment": "other/8.csv",
+      "rows": 1147.0,
+      "anomaly_onset_s": 601.0,
+      "anomaly_end_s": 1022.0,
+      "anomaly_share": 0.35135135135135137
+    },
+    {
+      "experiment": "other/9.csv",
+      "rows": 1144.0,
+      "anomaly_onset_s": 599.0,
+      "anomaly_end_s": 1019.0,
+      "anomaly_share": 0.3505244755244755
+    },
+    {
+      "experiment": "other/10.csv",
+      "rows": 1327.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1218.0,
+      "anomaly_share": 0.44159758854559156
+    },
+    {
+      "experiment": "other/11.csv",
+      "rows": 1190.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1074.0,
+      "anomaly_share": 0.37899159663865545
+    },
+    {
+      "experiment": "other/12.csv",
+      "rows": 1048.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 1023.0,
+      "anomaly_share": 0.2948473282442748
+    },
+    {
+      "experiment": "other/13.csv",
+      "rows": 923.0,
+      "anomaly_onset_s": 597.0,
+      "anomaly_end_s": 948.0,
+      "anomaly_share": 0.28710725893824485
+    },
+    {
+      "experiment": "other/14.csv",
+      "rows": 905.0,
+      "anomaly_onset_s": 600.0,
+      "anomaly_end_s": 917.0,
+      "anomaly_share": 0.33370165745856356
+    }
+  ],
+  "test_rows": 23801,
+  "test_anomaly_share": 0.5365740935254821,
+  "f1_flag_every_test_row": 0.698403149950782,
+  "folder_oracle_f1_test_rows": 0.698403149950782,
+  "clock_oracle_test_rows": [
+    {
+      "bin_width_s": 1,
+      "in_sample_f1": 0.9565183602098309,
+      "in_sample_flagged_bins": 441,
+      "in_sample_flagged_span_s": [
+        600,
+        1257
+      ],
+      "leave_one_experiment_out_f1": 0.9535000969555943,
+      "leave_one_experiment_out_precision": 0.9445981250960505,
+      "leave_one_experiment_out_recall": 0.962571450943544
+    },
+    {
+      "bin_width_s": 10,
+      "in_sample_f1": 0.9562643611013748,
+      "in_sample_flagged_bins": 43,
+      "in_sample_flagged_span_s": [
+        600,
+        1220
+      ],
+      "leave_one_experiment_out_f1": 0.9541883798708874,
+      "leave_one_experiment_out_precision": 0.9478482577454995,
+      "leave_one_experiment_out_recall": 0.960613890846449
+    },
+    {
+      "bin_width_s": 30,
+      "in_sample_f1": 0.9559047136340598,
+      "in_sample_flagged_bins": 14,
+      "in_sample_flagged_span_s": [
+        600,
+        1020
+      ],
+      "leave_one_experiment_out_f1": 0.9537851085349723,
+      "leave_one_experiment_out_precision": 0.9477386934673366,
+      "leave_one_experiment_out_recall": 0.9599091692114948
+    },
+    {
+      "bin_width_s": 60,
+      "in_sample_f1": 0.9559047136340598,
+      "in_sample_flagged_bins": 7,
+      "in_sample_flagged_span_s": [
+        600,
+        1020
+      ],
+      "leave_one_experiment_out_f1": 0.9539706626201315,
+      "leave_one_experiment_out_precision": 0.9481051817478732,
+      "leave_one_experiment_out_recall": 0.9599091692114948
+    }
+  ],
+  "clock_oracle_all_rows": [
+    {
+      "bin_width_s": 1,
+      "in_sample_f1": 0.9481470126087457,
+      "in_sample_flagged_bins": 441,
+      "in_sample_flagged_span_s": [
+        600,
+        1257
+      ],
+      "leave_one_experiment_out_f1": 0.9451860918792794,
+      "leave_one_experiment_out_precision": 0.9448608137044968,
+      "leave_one_experiment_out_recall": 0.9455115940919875
+    },
+    {
+      "bin_width_s": 10,
+      "in_sample_f1": 0.9478778567313232,
+      "in_sample_flagged_bins": 43,
+      "in_sample_flagged_span_s": [
+        600,
+        1220
+      ],
+      "leave_one_experiment_out_f1": 0.9458422829088677,
+      "leave_one_experiment_out_precision": 0.9480968858131488,
+      "leave_one_experiment_out_recall": 0.9435983775924084
+    },
+    {
+      "bin_width_s": 30,
+      "in_sample_f1": 0.9475141308109355,
+      "in_sample_flagged_bins": 14,
+      "in_sample_flagged_span_s": [
+        600,
+        1020
+      ],
+      "leave_one_experiment_out_f1": 0.9454419889502762,
+      "leave_one_experiment_out_precision": 0.94798799723013,
+      "leave_one_experiment_out_recall": 0.9429096196525599
+    },
+    {
+      "bin_width_s": 60,
+      "in_sample_f1": 0.9475141308109355,
+      "in_sample_flagged_bins": 7,
+      "in_sample_flagged_span_s": [
+        600,
+        1020
+      ],
+      "leave_one_experiment_out_f1": 0.9456233930695729,
+      "leave_one_experiment_out_precision": 0.9483528325123153,
+      "leave_one_experiment_out_recall": 0.9429096196525599
+    }
+  ],
+  "leaderboard_best_f1": 0.78,
+  "fixed_clock_rule": {
+    "flag_elapsed_s": [
+      600,
+      1020
+    ],
+    "test_rows_f1": 0.9559047136340598,
+    "test_rows_precision": 0.9519335300512501,
+    "test_rows_recall": 0.9599091692114948
+  }
+}

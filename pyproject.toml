@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "label-audit"
+version = "0.1.0"
+description = "Pre-modelling label audit for grouped or semi-synthetic benchmarks"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Trong Hoang Le" }]
+dependencies = ["numpy>=1.23", "pandas>=1.5", "scikit-learn>=1.6"]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "scipy>=1.9"]
+
+[tool.setuptools]
+packages = ["label_audit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

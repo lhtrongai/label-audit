@@ -1,0 +1,315 @@
+{
+  "dataset": "robotic IoT, pilot-real-calibrated (Zenodo 10.5281/zenodo.20346694)",
+  "file": "merged_dataset_pilot_real_calibrated_with_jetson.csv",
+  "n_rows": 120000,
+  "n_runs": 100,
+  "per_run_anomaly_label_by_run": {
+    "n_groups": 100,
+    "n_pure": 100,
+    "n_mixed": 0,
+    "row_share_in_mixed": 0.0,
+    "group_majority_accuracy": 1.0,
+    "groups_per_label": {
+      "0": 10,
+      "1": 90
+    },
+    "labels_with_single_group": []
+  },
+  "scenario_by_run": {
+    "n_groups": 100,
+    "n_pure": 100,
+    "n_mixed": 0,
+    "row_share_in_mixed": 0.0,
+    "group_majority_accuracy": 1.0,
+    "groups_per_label": {
+      "cpu_stress": 10,
+      "emergency_stop": 10,
+      "lidar_noise": 10,
+      "low_battery": 10,
+      "multi_robot_interference": 10,
+      "network_delay": 10,
+      "normal_navigation": 10,
+      "obstacle_near": 10,
+      "packet_loss": 10,
+      "wheel_slip": 10
+    },
+    "labels_with_single_group": []
+  },
+  "severity_eta_squared_by_scenario": {
+    "eta_squared": 0.9773923161805073,
+    "ss_between": 5936.692171873,
+    "ss_within": 137.31933158616667,
+    "ss_total": 6074.011503459166,
+    "pooled_within_sd": 0.033829323549435235,
+    "n_levels": 10,
+    "n_rows": 120000,
+    "table": [
+      {
+        "level": "cpu_stress",
+        "n": 12000,
+        "mean": 0.6503225,
+        "sd": 0.03525132690297917
+      },
+      {
+        "level": "emergency_stop",
+        "n": 12000,
+        "mean": 0.90028175,
+        "sd": 0.03465270217099212
+      },
+      {
+        "level": "lidar_noise",
+        "n": 12000,
+        "mean": 0.49968399999999996,
+        "sd": 0.03478008935034439
+      },
+      {
+        "level": "low_battery",
+        "n": 12000,
+        "mean": 0.70024025,
+        "sd": 0.03475645548005862
+      },
+      {
+        "level": "multi_robot_interference",
+        "n": 12000,
+        "mean": 0.5802397499999999,
+        "sd": 0.03530695613756779
+      },
+      {
+        "level": "network_delay",
+        "n": 12000,
+        "mean": 0.5496816666666667,
+        "sd": 0.03481168125287155
+      },
+      {
+        "level": "normal_navigation",
+        "n": 12000,
+        "mean": 0.014035833333333334,
+        "sd": 0.020692778093519937
+      },
+      {
+        "level": "obstacle_near",
+        "n": 12000,
+        "mean": 0.44986774999999996,
+        "sd": 0.035185746588655566
+      },
+      {
+        "level": "packet_loss",
+        "n": 12000,
+        "mean": 0.6004935833333334,
+        "sd": 0.035120097436226606
+      },
+      {
+        "level": "wheel_slip",
+        "n": 12000,
+        "mean": 0.7497420833333334,
+        "sd": 0.035000233051879256
+      }
+    ]
+  },
+  "danger_threshold": 0.7,
+  "danger_oracle_by_scenario": {
+    "best_f1": 0.8804301726749469,
+    "best_k": 3,
+    "best_precision": 0.8073055555555556,
+    "best_recall": 0.9681212524983345,
+    "flagged_levels": [
+      "emergency_stop",
+      "wheel_slip",
+      "low_battery"
+    ],
+    "n_levels": 10,
+    "n_positive": 30020,
+    "n_rows": 120000,
+    "curve": [
+      {
+        "k": 1,
+        "level_added": "emergency_stop",
+        "level_rows": 12000,
+        "level_positive_rate": 1.0,
+        "tp": 12000,
+        "fp": 0,
+        "fn": 18020,
+        "precision": 1.0,
+        "recall": 0.39973351099267157,
+        "f1": 0.5711565920990005
+      },
+      {
+        "k": 2,
+        "level_added": "wheel_slip",
+        "level_rows": 12000,
+        "level_positive_rate": 0.9225833333333333,
+        "tp": 23071,
+        "fp": 929,
+        "fn": 6949,
+        "precision": 0.9612916666666667,
+        "recall": 0.7685209860093272,
+        "f1": 0.8541651240281377
+      },
+      {
+        "k": 3,
+        "level_added": "low_battery",
+        "level_rows": 12000,
+        "level_positive_rate": 0.49933333333333335,
+        "tp": 29063,
+        "fp": 6937,
+        "fn": 957,
+        "precision": 0.8073055555555556,
+        "recall": 0.9681212524983345,
+        "f1": 0.8804301726749469
+      },
+      {
+        "k": 4,
+        "level_added": "cpu_stress",
+        "level_rows": 12000,
+        "level_positive_rate": 0.07808333333333334,
+        "tp": 30000,
+        "fp": 18000,
+        "fn": 20,
+        "precision": 0.625,
+        "recall": 0.9993337774816788,
+        "f1": 0.7690335811330428
+      },
+      {
+        "k": 5,
+        "level_added": "packet_loss",
+        "level_rows": 12000,
+        "level_positive_rate": 0.0016666666666666668,
+        "tp": 30020,
+        "fp": 29980,
+        "fn": 0,
+        "precision": 0.5003333333333333,
+        "recall": 1.0,
+        "f1": 0.6669628971339703
+      },
+      {
+        "k": 6,
+        "level_added": "lidar_noise",
+        "level_rows": 12000,
+        "level_positive_rate": 0.0,
+        "tp": 30020,
+        "fp": 41980,
+        "fn": 0,
+        "precision": 0.41694444444444445,
+        "recall": 1.0,
+        "f1": 0.5885120564595178
+      },
+      {
+        "k": 7,
+        "level_added": "multi_robot_interference",
+        "level_rows": 12000,
+        "level_positive_rate": 0.0,
+        "tp": 30020,
+        "fp": 53980,
+        "fn": 0,
+        "precision": 0.35738095238095235,
+        "recall": 1.0,
+        "f1": 0.5265742852131206
+      },
+      {
+        "k": 8,
+        "level_added": "network_delay",
+        "level_rows": 12000,
+        "level_positive_rate": 0.0,
+        "tp": 30020,
+        "fp": 65980,
+        "fn": 0,
+        "precision": 0.3127083333333333,
+        "recall": 1.0,
+        "f1": 0.47643231233137595
+      },
+      {
+        "k": 9,
+        "level_added": "normal_navigation",
+        "level_rows": 12000,
+        "level_positive_rate": 0.0,
+        "tp": 30020,
+        "fp": 77980,
+        "fn": 0,
+        "precision": 0.27796296296296297,
+        "recall": 1.0,
+        "f1": 0.4350094189247935
+      },
+      {
+        "k": 10,
+        "level_added": "obstacle_near",
+        "level_rows": 12000,
+        "level_positive_rate": 0.0,
+        "tp": 30020,
+        "fp": 89980,
+        "fn": 0,
+        "precision": 0.25016666666666665,
+        "recall": 1.0,
+        "f1": 0.400213304892681
+      }
+    ]
+  },
+  "danger_oracle_by_scenario_out_of_run": {
+    "f1": 0.8804301726749469,
+    "precision": 0.8073055555555556,
+    "recall": 0.9681212524983345,
+    "n_splits": 5
+  },
+  "danger_oracle_by_run_in_sample": {
+    "best_f1": 0.8804301726749469,
+    "best_k": 30,
+    "best_precision": 0.8073055555555556,
+    "best_recall": 0.9681212524983345,
+    "flagged_levels": [
+      "RUN_0071",
+      "RUN_0072",
+      "RUN_0073",
+      "RUN_0074",
+      "RUN_0075",
+      "RUN_0076",
+      "RUN_0077",
+      "RUN_0078",
+      "RUN_0079",
+      "RUN_0080",
+      "RUN_0091",
+      "RUN_0094",
+      "RUN_0096",
+      "RUN_0099",
+      "RUN_0092",
+      "RUN_0100",
+      "RUN_0095",
+      "RUN_0097",
+      "RUN_0098",
+      "RUN_0093",
+      "RUN_0087",
+      "RUN_0086",
+      "RUN_0089",
+      "RUN_0083",
+      "RUN_0088",
+      "RUN_0081",
+      "RUN_0084",
+      "RUN_0085",
+      "RUN_0082",
+      "RUN_0090"
+    ],
+    "n_levels": 100,
+    "n_positive": 30020,
+    "n_rows": 120000
+  },
+  "check_against_paper": {
+    "n_pure": {
+      "paper": 100,
+      "module": 100,
+      "match": true
+    },
+    "n_mixed": {
+      "paper": 0,
+      "module": 0,
+      "match": true
+    },
+    "eta_squared": {
+      "paper": 0.9774,
+      "module": 0.9774,
+      "match": true
+    },
+    "oracle_f1": {
+      "paper": 0.8804,
+      "module": 0.8804,
+      "match": true
+    }
+  }
+}

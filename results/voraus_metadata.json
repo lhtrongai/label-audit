@@ -1,0 +1,32 @@
+{
+  "dataset": "voraus-AD 100 Hz",
+  "n_rows": 2321690,
+  "n_columns": 137,
+  "n_samples": 2122,
+  "n_anomalous_samples": 755,
+  "label_by_sample": {
+    "n_groups": 2122,
+    "n_pure": 2122,
+    "n_mixed": 0,
+    "row_share_in_mixed": 0.0,
+    "group_majority_accuracy": 1.0,
+    "groups_per_label": {
+      "0": 1367,
+      "1": 755
+    },
+    "labels_with_single_group": []
+  },
+  "category_blocks_along_sample_id": 13,
+  "n_categories": 13,
+  "setting_oracle_f1": 1.0,
+  "rows_per_sample": {
+    "count": 2122.0,
+    "mean": 1094.1,
+    "std": 23.2,
+    "min": 986.0,
+    "25%": 1082.0,
+    "50%": 1096.0,
+    "75%": 1110.0,
+    "max": 1164.0
+  }
+}

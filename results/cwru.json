@@ -1,0 +1,112 @@
+{
+  "dataset": "CWRU bearing data, 12k drive end, 10-class setup",
+  "window": 2048,
+  "n_windows": 2953,
+  "n_recordings": 40,
+  "windows_per_class": {
+    "B007": 236,
+    "B014": 236,
+    "B021": 236,
+    "IR007": 237,
+    "IR014": 236,
+    "IR021": 236,
+    "OR007@6": 236,
+    "OR014@6": 236,
+    "OR021@6": 236,
+    "normal": 828
+  },
+  "label_by_recording": {
+    "n_groups": 40,
+    "n_pure": 40,
+    "n_mixed": 0,
+    "row_share_in_mixed": 0.0,
+    "group_majority_accuracy": 1.0,
+    "groups_per_label": {
+      "B007": 4,
+      "B014": 4,
+      "B021": 4,
+      "IR007": 4,
+      "IR014": 4,
+      "IR021": 4,
+      "OR007@6": 4,
+      "OR014@6": 4,
+      "OR021@6": 4,
+      "normal": 4
+    },
+    "labels_with_single_group": []
+  },
+  "label_by_bearing": {
+    "n_groups": 10,
+    "n_pure": 10,
+    "n_mixed": 0,
+    "row_share_in_mixed": 0.0,
+    "group_majority_accuracy": 1.0,
+    "groups_per_label": {
+      "B007": 1,
+      "B014": 1,
+      "B021": 1,
+      "IR007": 1,
+      "IR014": 1,
+      "IR021": 1,
+      "OR007@6": 1,
+      "OR014@6": 1,
+      "OR021@6": 1,
+      "normal": 1
+    },
+    "labels_with_single_group": [
+      "B007",
+      "B014",
+      "B021",
+      "IR007",
+      "IR014",
+      "IR021",
+      "OR007@6",
+      "OR014@6",
+      "OR021@6",
+      "normal"
+    ]
+  },
+  "label_by_load": {
+    "n_groups": 4,
+    "n_pure": 0,
+    "n_mixed": 4,
+    "row_share_in_mixed": 1.0,
+    "group_majority_accuracy": 0.2803928208601422,
+    "groups_per_label": {
+      "normal": 4
+    },
+    "labels_with_single_group": []
+  },
+  "fault_vs_normal_oracle_by_bearing": {
+    "best_f1": 1.0,
+    "best_k": 9,
+    "best_precision": 1.0,
+    "best_recall": 1.0,
+    "flagged_levels": [
+      "B007",
+      "B014",
+      "B021",
+      "IR007",
+      "IR014",
+      "IR021",
+      "OR007@6",
+      "OR014@6",
+      "OR021@6"
+    ],
+    "n_levels": 10,
+    "n_positive": 2125,
+    "n_rows": 2953
+  },
+  "eta_squared_window_statistics": {
+    "rms": {
+      "by_recording": 0.9880656065304364,
+      "by_class": 0.9812021512151888,
+      "by_load": 0.010795772307663327
+    },
+    "kurtosis": {
+      "by_recording": 0.914960923198309,
+      "by_class": 0.9074682073959578,
+      "by_load": 0.00307392873636707
+    }
+  }
+}
