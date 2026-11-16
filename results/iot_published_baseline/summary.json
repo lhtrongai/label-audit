@@ -1,0 +1,83 @@
+{
+ "published": {
+  "binary_all_metrics": 1.0,
+  "scenario_accuracy": 0.9286,
+  "scenario_macro_f1": 0.9267,
+  "scenario_weighted_f1": 0.9267,
+  "severity_mse": 0.0081,
+  "severity_mae": 0.0531,
+  "severity_r2": 0.8406
+ },
+ "test_runs": [
+  "RUN_0009",
+  "RUN_0010",
+  "RUN_0019",
+  "RUN_0020",
+  "RUN_0029",
+  "RUN_0030",
+  "RUN_0039",
+  "RUN_0040",
+  "RUN_0049",
+  "RUN_0050",
+  "RUN_0059",
+  "RUN_0060",
+  "RUN_0069",
+  "RUN_0070",
+  "RUN_0079",
+  "RUN_0080",
+  "RUN_0089",
+  "RUN_0090",
+  "RUN_0099",
+  "RUN_0100"
+ ],
+ "train_rows": 96000,
+ "test_rows": 24000,
+ "configs": {
+  "archive_generator": 21,
+  "archive_baseline_script": 25,
+  "course": 29
+ },
+ "distance_to_published": {
+  "archive_generator": 0.014315322736837666,
+  "course": 0.014707619286944973
+ },
+ "closest_config": "archive_generator",
+ "closest_scores": {
+  "scenario": {
+   "task": "scenario",
+   "n_columns": 21,
+   "accuracy": 0.9348333333333333,
+   "time_s": 28.161046266555786,
+   "macro_f1": 0.9336784443027973,
+   "weighted_f1": 0.9336784443027971
+  },
+  "severity": {
+   "task": "severity",
+   "n_columns": 21,
+   "time_s": 230.647132396698,
+   "mse": 0.008112994924050926,
+   "mae": 0.05371390694444445,
+   "r2": 0.839496454899293
+  }
+ },
+ "paired_on_descriptor_split": {
+  "scenario_macro_f1_course_xgboost_minus_forest": {
+   "diff": 0.00777859304232853,
+   "boot_ci95": [
+    -0.006562306473149831,
+    0.022121192702893366
+   ],
+   "p_permutation": 0.638936106389361
+  },
+  "severity_r2_course_lightgbm_minus_forest": {
+   "diff": 0.011262829636587646,
+   "boot_ci95": [
+    -0.009948531741427794,
+    0.032472334368219655
+   ],
+   "p_permutation": 0.49975002499750026
+  }
+ },
+ "n_boot": 10000,
+ "n_perm": 10000
+}

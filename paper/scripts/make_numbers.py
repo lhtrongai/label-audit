@@ -568,6 +568,32 @@ def main(audit, schedule_path):
     assert abs(ns["observed"]["clock_f1"] - sp["pooled_f1_clock_loeo"]) < 1e-12
     assert abs(ns["shifted_flag_all_f1_q025_median_q975"][1] - sk["f1_flag_every_test_row"]) < 1e-12
 
+    # Baseline cong bo tai lap tren split cua descriptor (scripts/iot_published_baseline.py)
+    pb_s = load(os.path.join("iot_published_baseline", "summary.json"))
+    pbsc = pd.read_csv(os.path.join(res, "iot_published_baseline", "scores.csv"))
+    cfg = pb_s["closest_config"]
+    row_ = lambda c, t: pbsc[(pbsc.config == c) & (pbsc.task == t)].iloc[0]
+    rb = row_(cfg, "binary")
+    assert all(rb[k] == 1.0 for k in ("accuracy", "precision", "recall", "f1", "roc_auc", "balanced_accuracy"))
+    rs, rv = row_(cfg, "scenario"), row_(cfg, "severity")
+    ps_, pv_ = pb_s["paired_on_descriptor_split"]["scenario_macro_f1_course_xgboost_minus_forest"], \
+        pb_s["paired_on_descriptor_split"]["severity_r2_course_lightgbm_minus_forest"]
+    m.update(
+        iotRepColumns=str(int(rb.n_columns)), iotRepBinary="1.000",
+        iotRepAccuracy=f(rs.accuracy), iotRepMacroFone=f(rs.macro_f1),
+        iotRepRsq=f(rv.r2), iotRepMAE=f(rv.mae), iotRepMSE=f(rv.mse),
+        iotRepScriptMacroFone=f(row_("archive_baseline_script", "scenario").macro_f1),
+        iotRepCourseRfMacroFone=f(row_("course", "scenario").macro_f1), iotRepCourseRfRsq=f(row_("course", "severity").r2),
+        iotRepXgbMacroFone=f(row_("course XGBoost", "scenario").macro_f1),
+        iotRepLgbRsq=f(row_("course LightGBM", "severity").r2),
+        iotRepScenDiff=signed(ps_["diff"], 3), iotRepScenLow=signed(ps_["boot_ci95"][0], 3),
+        iotRepScenHigh=signed(ps_["boot_ci95"][1], 3), iotRepScenP=pval(ps_["p_permutation"]),
+        iotRepSevDiff=signed(pv_["diff"], 3), iotRepSevLow=signed(pv_["boot_ci95"][0], 3),
+        iotRepSevHigh=signed(pv_["boot_ci95"][1], 3), iotRepSevP=pval(pv_["p_permutation"]),
+        iotRepBoot=thousands(pb_s["n_boot"]), iotRepPerm=thousands(pb_s["n_perm"]),
+        iotRepTestRuns=str(len(pb_s["test_runs"])),
+    )
+
     # Kiem dinh cap (Nadeau-Bengio, Holm trong tung task)
     pt = pd.read_csv(os.path.join(res, "paired", "tests.csv"))
 
