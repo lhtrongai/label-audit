@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT))
 from robotic_iot import analysis, data, evaluate, features, models, sql  # noqa: E402
 
 OUT = ROOT / "results" / "course"
-REG_METRICS = ["MAE", "MSE", "RMSE", "R2"]
+REG_METRICS = ["MAE", "RMSE", "R2"]
 CLF_METRICS = ["Accuracy", "Precision", "Recall", "F1"]
 TASKS = {
     # name: (target column, task kind, averaging)
@@ -54,8 +54,6 @@ def cv_task(df, feats, name, force):
     split = evaluate.folds("regression" if kind == "regression" else "classification",
                            df[target], df["run_id"])
     mk = models.regressors() if kind == "regression" else models.classifiers()
-    if name == "scenario":
-        mk["KNN_unscaled"] = models.knn_unscaled()
     res = evaluate.run_cv(mk, df[feats], df[target], split,
                           "regression" if kind == "regression" else "classification", avg or "binary")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -68,11 +66,15 @@ def fold_positive_rates(df):
     return [float(df["severity_high"].iloc[b].mean()) for _, b in split]
 
 
+# the model scored on the single hold-out for each task (the best cross-validated one)
+HOLDOUT_MODEL = {"anomaly_per_run": "RandomForest", "severity": "LightGBM",
+                 "scenario": "XGBoost", "danger_per_timestamp": "XGBoost"}
+
+
 def holdout_task(df, feats, tr, te, name):
     target, kind, avg = TASKS[name]
     mk = models.regressors() if kind == "regression" else models.classifiers()
-    if name == "scenario":
-        mk["KNN_unscaled"] = models.knn_unscaled()
+    mk = {HOLDOUT_MODEL[name]: mk[HOLDOUT_MODEL[name]]}
     X, y = df[feats], df[target]
     rows, cm = [], None
     for m_name, make in mk.items():
@@ -85,10 +87,6 @@ def holdout_task(df, feats, tr, te, name):
         if name == "danger_per_timestamp" and m_name == "XGBoost":
             tn, fp, fn, tp = confusion_matrix(y.iloc[te], p).ravel()
             cm = {"TN": int(tn), "FP": int(fp), "FN": int(fn), "TP": int(tp)}
-        if name == "scenario" and m_name == "XGBoost":
-            absent = sorted(set(y.iloc[tr]) - set(y.iloc[te]))
-            cm = {"absent_classes": [int(a) for a in absent],
-                  "predicted_absent_class": int(np.isin(p, absent).sum())}
     return pd.DataFrame(rows), cm
 
 
@@ -124,15 +122,12 @@ def main() -> int:
     oracle.to_csv(OUT / "oracle_sweep.csv", index=False)
     best = oracle.loc[oracle.F1.idxmax()]
     oracle_subset = list(oracle.scenario_added.iloc[: int(best.k)])
-    analysis.descriptive(df).to_csv(OUT / "descriptive.csv", index=False)
-    analysis.within_scenario_contrast(df).to_csv(OUT / "within_scenario_contrast.csv", index=False)
     res.update({
         "purity": purity.set_index("target").to_dict("index"),
         "transitions_mixed_runs_median": float(trans[trans > 0].median()),
         "closed_form_mae_pp": float(gen.abs_error_pp.mean()),
         "eta_squared": eta2, "pooled_within_sd": pooled_sd,
         "oracle_best_k": int(best.k), "oracle_best_F1": float(best.F1), "oracle_subset": oracle_subset,
-        "latency_above_100ms_by_scenario": analysis.outliers_by_scenario(df).to_dict(),
         "mutual_information": analysis.mutual_information(df, feats),
     })
     log("analyses done")
@@ -179,7 +174,7 @@ def main() -> int:
         t = summ[task].set_index("model")
         return float(t.loc[model, f"{metric}_mean"])
     best_sev = float(summ["severity"]["R2_mean"].max())
-    best_scn = float(summ["scenario"].query("model != 'KNN_unscaled'")["F1_mean"].max())
+    best_scn = float(summ["scenario"]["F1_mean"].max())
     best_dng = float(summ["danger_per_timestamp"]["F1_mean"].max())
     res["derived"] = {
         "gap_severity_to_eta2": eta2 - best_sev,
@@ -190,7 +185,7 @@ def main() -> int:
         "linear_over_best_scenario_pct": 100 * score("scenario", "LogisticRegression", "F1") / best_scn,
         "linear_over_best_danger_pct": 100 * score("danger_per_timestamp", "LogisticRegression", "F1") / best_dng,
         "scenario_best_minus_baseline": best_scn - 0.9267,
-        "scenario_spread_5_models": best_scn - float(summ["scenario"].query("model != 'KNN_unscaled'")["F1_mean"].min()),
+        "scenario_spread_5_models": best_scn - float(summ["scenario"]["F1_mean"].min()),
         "holdout_minus_cv_severity": float(res["holdout"]["substitution"]["severity_R2_direct"]) - best_sev,
         "holdout_minus_cv_scenario": float(pd.read_csv(ho_path).query("task == 'scenario' and model == 'XGBoost'").F1.iloc[0]) - best_scn,
         "holdout_minus_cv_danger": float(res["holdout"]["substitution"]["danger_F1_direct"]) - best_dng,

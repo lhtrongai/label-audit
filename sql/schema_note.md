@@ -9,5 +9,5 @@ The flat source CSV is split into two tables on purpose, so that the per-run ver
 per-timestamp distinction sits in the schema. `scripts/reproduce_course.py` runs every
 `.sql` file here and writes each result to `results/course/sql/<name>.csv`.
 
-Files `eda_*` are the exploratory queries; files `audit_*` are the five queries of the
-SQL appendix of the paper.
+`eda_3_anomaly_share_per_scenario.sql` shows the per-run anomaly label (100 % or 0 % per
+scenario); the `audit_*` files are the five label-structure queries of the paper.

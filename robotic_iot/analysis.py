@@ -18,12 +18,6 @@ from label_audit import label_mixed_groups, oracle_f1_sweep
 from .features import DANGER_THRESHOLD
 
 SEED = 42
-DESCRIPTIVE_FEATURES = [
-    "cmd_linear_velocity_mps", "odom_linear_velocity_mps", "cmd_odom_slip_ratio",
-    "battery_voltage_v", "min_lidar_distance_m", "lidar_distance_std_m", "lidar_outlier_rate",
-    "cpu_usage_percent", "device_temperature_c", "edge_processing_time_ms",
-    "network_latency_ms", "packet_loss_percent",
-]
 BOUNDARY_SCENARIOS = ["wheel_slip", "low_battery", "cpu_stress", "packet_loss"]
 
 
@@ -113,15 +107,6 @@ def mutual_information(df: pd.DataFrame, features: list[str]) -> dict:
             "per_scenario": per}
 
 
-def within_scenario_contrast(df: pd.DataFrame) -> pd.DataFrame:
-    """Mean sensor values of safe vs dangerous rows inside the three largest boundary scenarios."""
-    sub = df[df.scenario_name.isin(["low_battery", "wheel_slip", "cpu_stress"])]
-    return (sub.groupby(["scenario_name", "severity_high"])
-            .agg(n=("run_id", "size"), battery=("battery_voltage_v", "mean"),
-                 slip=("cmd_odom_slip_ratio", "mean"), cpu=("cpu_usage_percent", "mean"))
-            .reset_index())
-
-
 def substitution(df: pd.DataFrame, features: list[str], tr: np.ndarray, te: np.ndarray,
                  oracle_subset: list[str]) -> dict:
     """Replace the danger and severity models by the scenario classifier plus a lookup.
@@ -153,13 +138,3 @@ def substitution(df: pd.DataFrame, features: list[str], tr: np.ndarray, te: np.n
         "severity_R2_soft_lookup": float(r2_score(y_s, sev_soft)),
         "corr_soft_lookup_vs_direct": float(np.corrcoef(sev_soft, sev_direct)[0, 1]),
     }
-
-
-def descriptive(df: pd.DataFrame) -> pd.DataFrame:
-    d = df[DESCRIPTIVE_FEATURES].agg(["mean", "std", "min", "median", "max"]).T
-    return d.reset_index(names="feature")
-
-
-def outliers_by_scenario(df: pd.DataFrame, latency_ms: float = 100) -> pd.Series:
-    """Rows with network latency above 100 ms, by scenario: the extremes are the faults."""
-    return df.loc[df["network_latency_ms"] > latency_ms, "scenario_name"].value_counts()

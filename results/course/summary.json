@@ -24,11 +24,6 @@
   "wheel_slip",
   "low_battery"
  ],
- "latency_above_100ms_by_scenario": {
-  "network_delay": 6713,
-  "packet_loss": 254,
-  "multi_robot_interference": 21
- },
  "mutual_information": {
   "global_sum_MI": 1.385299950040079,
   "conditioned_mean_sum_MI": 0.03224785230528654,
@@ -75,12 +70,6 @@
    "severity_R2_hard_lookup": 0.5885853709559018,
    "severity_R2_soft_lookup": 0.7245962520604596,
    "corr_soft_lookup_vs_direct": 0.9798353844640401
-  },
-  "scenario_detail": {
-   "absent_classes": [
-    4
-   ],
-   "predicted_absent_class": 47
   },
   "danger_per_timestamp_detail": {
    "TN": 15259,

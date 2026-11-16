@@ -75,8 +75,7 @@ def holdout(groups: pd.Series, test_size: float = 0.2, seed: int = SEED):
 
 
 def regression_scores(y, p) -> dict:
-    mse = mean_squared_error(y, p)
-    return {"MAE": mean_absolute_error(y, p), "MSE": mse, "RMSE": float(np.sqrt(mse)),
+    return {"MAE": mean_absolute_error(y, p), "RMSE": float(np.sqrt(mean_squared_error(y, p))),
             "R2": r2_score(y, p)}
 
 

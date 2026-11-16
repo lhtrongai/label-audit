@@ -106,8 +106,6 @@ def run_repeat(df, base, X_hist, seed, oracle_subset, only=None):
         split = evaluate.folds("regression" if kind == "regression" else "classification",
                                df[target], df["run_id"], seed=seed, strata=df["scenario_code"])
         mk = models.regressors() if kind == "regression" else models.classifiers()
-        if task == "scenario":
-            mk["KNN_unscaled"] = models.knn_unscaled()
         f = evaluate.run_cv(mk, df[base], df[target], split,
                             "regression" if kind == "regression" else "classification", avg or "binary")
         sets = {"window": base + [c for c in X_hist if not c.endswith("__mean_all")],
@@ -141,8 +139,6 @@ def comparisons(task, best):
     if task == "severity":
         pairs += [("LinearRegression", "Ridge", "linear vs ridge"),
                   ("scenario posterior x mean severity", best, "lookup vs direct model")]
-    if task == "scenario":
-        pairs += [("KNN", "KNN_unscaled", "scaler vs no scaler")]
     if task == "danger_per_timestamp":
         pairs += [("scenario classifier + lookup", best, "lookup vs direct model")]
     return pairs

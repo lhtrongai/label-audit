@@ -46,8 +46,3 @@ def classifiers() -> dict[str, Callable]:
             n_estimators=100, random_state=SEED, verbose=-1, n_jobs=N_JOBS),
         "KNN": lambda: make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5, n_jobs=N_JOBS)),
     }
-
-
-def knn_unscaled() -> Callable:
-    """The earlier-iteration KNN without a scaler, kept as a controlled contrast."""
-    return lambda: KNeighborsClassifier(n_neighbors=5, n_jobs=N_JOBS)

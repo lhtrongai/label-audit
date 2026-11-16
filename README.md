@@ -63,15 +63,15 @@ behind those numbers.
 
 | What | Command | Output |
 |---|---|---|
-| Every course-version result: CV tables for the four tasks, hold-out, ceilings, SQL, substitution experiments; ends by checking 408 numbers against the paper | `python scripts/reproduce_course.py` | `results/course/` |
+| Every course-version result: CV tables for the four tasks, hold-out, ceilings, SQL, substitution experiments; ends by checking 323 numbers against the paper | `python scripts/reproduce_course.py` | `results/course/` |
 | Figures | run `notebooks/course_figures.ipynb` | `results/course/figures/` |
 | History features (temporal windows) against the ceilings | `python scripts/temporal_window.py` | `results/temporal/` |
 | Corrected resampled t-tests for every comparison | `python scripts/paired_tests.py` | `results/paired/` |
 
 The first command downloads the dataset when it is missing and takes about 20 minutes on
 two CPU cores; fold results are cached, so later runs take a minute unless `--force` is
-given. The check writes `results/course/check_against_paper.csv`: 393 of 408 numbers
-match to the printed decimal, and each of the other 15 carries the reason it differs
+given. The check writes `results/course/check_against_paper.csv`: 309 of 323 numbers
+match to the printed decimal, and each of the other 14 carries the reason it differs
 (library numerics of at most 0.0003, rounding inside the paper, or an error in the paper).
 
 Layout:
@@ -81,7 +81,7 @@ Layout:
   folds and the CV harness (`evaluate.py`), model-free analyses built on `label_audit`
   (`analysis.py`), history features and fault onsets (`temporal.py`), the corrected
   resampled t-test (`paired_tests.py`) and the SQLite view (`sql.py`);
-- `sql/`: the exploratory and audit queries, one file each;
+- `sql/`: the label-structure queries, one file each;
 - `notebooks/`: figures only;
 - `tests/test_robotic_iot.py`: synthetic-data tests with known answers.
 
