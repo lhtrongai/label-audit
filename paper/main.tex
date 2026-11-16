@@ -1,0 +1,59 @@
+\documentclass[10pt]{article}
+\usepackage{tmlr}
+% Ban camera-ready: \usepackage[accepted]{tmlr}
+% Ban preprint (bo ten TMLR, hien tac gia): \usepackage[preprint]{tmlr}
+
+\input{math_commands.tex}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{hyperref}
+\usepackage{url}
+
+\input{numbers.tex}
+
+% Cho trong co danh dau; check_numbers.py se bao loi neu con sot khi nop
+\newcommand{\pending}[1]{{\color{red}\textbf{[PENDING:} #1\textbf{]}}}
+% Link repo an danh cho ban nop
+\newcommand{\AnonRepo}{Anonymized code and audit package: \pending{anonymous repository link}}
+
+\newtheorem{proposition}{Proposition}
+
+\title{When Labels Encode the Experimental Design:\\A Pre-Training Audit for Grouped and Semi-Synthetic Benchmarks}
+
+% Ban nop phai an danh. Ban camera-ready: Trong Hoang Le (tac gia dau) va tac gia lien he.
+\author{\name Anonymous authors \email anonymous@example.com \\
+      \addr Paper under double-blind review}
+
+\def\month{MM}
+\def\year{YYYY}
+\def\openreview{\url{https://openreview.net/forum?id=XXXX}}
+
+\begin{document}
+
+\maketitle
+
+\input{sections/abstract}
+\input{sections/intro}
+\input{sections/related}
+\input{sections/audit}
+\input{sections/known}
+\input{sections/skab}
+\input{sections/iot}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+% Acknowledgements chi them o ban camera-ready (ban nop an danh).
+
+\bibliography{references}
+\bibliographystyle{tmlr}
+
+\appendix
+\input{sections/appendix}
+
+\end{document}

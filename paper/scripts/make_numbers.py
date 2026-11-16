@@ -1,0 +1,421 @@
+"""Sinh numbers.tex va cac bang trong generated/ tu ket qua da commit.
+
+Moi so trong bai lay tu macro cua numbers.tex. So do bai nay tinh ra doc tu
+label-audit/results; so trich tu bai khac (leaderboard SKAB, descriptor, Kapoor va
+Narayanan, Huang va Yang) nam trong CITED ben duoi, moi dong ghi nguon.
+
+Cach chay (tu thu muc paper):
+    python -I scripts/make_numbers.py <thu muc repo label-audit> generated/skab_schedule.json
+
+Dau ra: numbers.tex, generated/*.tex
+"""
+import json
+import os
+import sys
+
+import pandas as pd
+
+WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven",
+         8: "eight", 9: "nine", 10: "ten"}
+
+# So trich dan, khong do bai nay tinh. Nguon ghi ben canh.
+CITED = {
+    # Kapoor va Narayanan 2023, Patterns: so loai leakage va so cau hoi cua model info sheet
+    "kapoorTypes": "eight",
+    "kapoorQuestions": "21",
+    # Huang va Yang 2026, arXiv 2609.02140: so benchmark entry va khoang tran balanced accuracy
+    "huangEntries": "14",
+    "huangCeilLow": "0.56",
+    "huangCeilHigh": "0.76",
+    # Aggul 2026, Data 11(7):165: thiet ke bo du lieu va baseline cong bo
+    "iotColumns": "38",
+    "iotRateHz": "2",
+    "iotScenarios": "ten",
+    "iotRunsPerScenario": "ten",
+    "iotRunSeconds": "300",
+    "iotWarmupSeconds": "30",
+    "iotBaselineRsq": "0.8406",
+    "iotBaselineMacroFone": "0.9267",
+}
+# Leaderboard outlier detection cua SKAB (README cua repo waico/SKAB, tap test), doc 16/11/2026
+SKAB_LEADERBOARD = {
+    "ConvAE": 0.78, "MSET": 0.78, "TsqQ": 0.76, "LSTMAE": 0.74, "Tsq": 0.66,
+    "LSTMVAE": 0.56, "VanillaLSTM": 0.54, "VanillaAE": 0.39, "MSCRED": 0.36, "IForest": 0.29,
+}
+
+MODEL_NAMES = {
+    "LogisticRegression": "Logistic regression", "LinearRegression": "Linear regression",
+    "Ridge": "Ridge regression", "RandomForest": "Random forest", "XGBoost": "XGBoost",
+    "LightGBM": "LightGBM", "KNN": "$k$-nearest neighbours",
+}
+
+
+def f(x, d=4):
+    return f"{x:.{d}f}"
+
+
+def up(x, d=4):
+    """Lam tron len: dung cho tran (cau 'khong vuot qua x' van dung sau khi lam tron)."""
+    import math
+    return f"{math.ceil(x * 10 ** d - 1e-9) / 10 ** d:.{d}f}"
+
+
+def down_pct(x, d=1):
+    """Lam tron xuong theo phan tram: dung cho cau 'it nhat x%'."""
+    import math
+    return f"{math.floor(100 * x * 10 ** d + 1e-9) / 10 ** d:.{d}f}\\%"
+
+
+def signed(x, d=4):
+    return f"{x:+.{d}f}".replace("-", "$-$").replace("+", "$+$")
+
+
+def pct(x, d=2):
+    return f"{100 * x:.{d}f}\\%"
+
+
+def thousands(x):
+    return f"{int(round(x)):,}".replace(",", "{,}")
+
+
+def word(n):
+    return WORDS.get(int(n), str(int(n)))
+
+
+def pval(p):
+    if p < 1e-3:
+        m, e = f"{p:.1e}".split("e")
+        return f"\\ensuremath{{{m}\\times 10^{{{int(e)}}}}}"
+    if p < 0.01:
+        return f"{p:.4f}"
+    return f"{p:.3f}"
+
+
+def p_bound(p, up):
+    """Lam tron p cho cau 'p <= x' (up=True, lam tron len) hoac 'p >= x' (up=False, lam tron xuong),
+    2 chu so co nghia, de cau van dung sau khi lam tron."""
+    import math
+    e = math.floor(math.log10(p))
+    step = 10 ** (e - 1)
+    v = (math.ceil(p / step - 1e-12) if up else math.floor(p / step + 1e-12)) * step
+    d = max(0, -(e - 1))
+    return f"{v:.{d}f}"
+
+
+def main(audit, schedule_path):
+    res = os.path.join(audit, "results")
+    load = lambda name: json.load(open(os.path.join(res, name)))
+    m = {}
+    tables = {}
+
+    # ------------------------------------------------------------------ Tennessee Eastman
+    tep = load("tep.json")["splits"]
+    te, tr = tep["testing"], tep["training"]
+    labels = te["label_by_run"]["groups_per_label"]
+    n_cond = len(labels)
+    runs = labels["0"]
+    n_test, n_train = te["onset_check"]["n_samples"], tr["onset_check"]["n_samples"]
+    on_test, on_train = te["onset_check"]["onset_sample_documented"], tr["onset_check"]["onset_sample_documented"]
+    m.update(
+        teFaults=str(n_cond - 1), teConditions=str(n_cond), teRuns=str(runs),
+        teTrainSamples=str(n_train), teTestSamples=str(n_test),
+        teTrainOnset=str(on_train), teTestOnset=str(on_test),
+        teTestRows=thousands(te["n_rows"]), teTrainRows=thousands(tr["n_rows"]),
+        tePreOnsetFaultyRows=thousands((n_cond - 1) * runs * on_test),
+        teFaultFreeRows=thousands(runs * n_test),
+        tePreOnsetCopyShare=pct(n_cond * runs * on_test / te["n_rows"]),
+        teConflictShare=pct(te["exact_duplicates"]["row_share_in_conflicting_inputs"]),
+        teConflictShareTrain=pct(tr["exact_duplicates"]["row_share_in_conflicting_inputs"]),
+        teAccCeilExact=up(te["exact_duplicates"]["accuracy_ceiling_from_duplicates_alone"]),
+        teAccCeilExactTrain=up(tr["exact_duplicates"]["accuracy_ceiling_from_duplicates_alone"]),
+        teAccCeilTest=up(te["ceiling_design_only"]["multiclass_accuracy_ceiling"]),
+        teAccCeilTrain=up(tr["ceiling_design_only"]["multiclass_accuracy_ceiling"]),
+        teFlagAllFone=f(te["ceiling_design_only"]["binary_f1_flag_every_row"]),
+        teBinaryCeilTest=f(te["ceiling_design_only"]["binary_f1_ceiling"]),
+        teBinaryCeilTrain=f(tr["ceiling_design_only"]["binary_f1_ceiling"]),
+        tePostOnsetIdentShare=pct(te["onset_check"]["share_post_onset_faulty_rows_identical_to_fault_free_row"]),
+        tePostOnsetIdentShareTrain=pct(tr["onset_check"]["share_post_onset_faulty_rows_identical_to_fault_free_row"]),
+        tePreOnsetToFaultFreeRatio=f((n_cond - 1) * on_test / n_test, 1),
+        teVariables=str(te["onset_check"]["n_variables"]),
+    )
+    no_shift = [str(r["fault"]) for r in te["onset_check"]["per_fault"] if not r["shift_detected"]]
+    m["teNoShiftFaults"] = " and ".join(no_shift)
+    # So cua Coelho et al. (2026), tinh lai tu cung thiet ke; bai trich ho
+    m.update(
+        coelhoRecallNum=str(n_test - on_test), coelhoRecallDen=str(n_test),
+        coelhoRecallTest=f(te["per_fault_recall_ceiling"]),
+        coelhoRecallDevNum=str(n_train - on_train), coelhoRecallDevDen=str(n_train),
+        coelhoRecallDev=f(tr["per_fault_recall_ceiling"], 2),
+        coelhoGainBound=f(te["ceiling_design_only"]["row_share_label_faulty_but_state_fault_free"]),
+    )
+    rows = []
+    for name, part in (("Training", tr), ("Test", te)):
+        oc, ed, cd = part["onset_check"], part["exact_duplicates"], part["ceiling_design_only"]
+        rows.append(f"{name} & {thousands(part['n_rows'])} & {oc['n_samples']} & {oc['onset_sample_documented']} & "
+                    f"{pct(ed['row_share_in_conflicting_inputs'])} & {up(ed['accuracy_ceiling_from_duplicates_alone'])} & "
+                    f"{up(cd['multiclass_accuracy_ceiling'])} & {f(cd['binary_f1_ceiling'])} & {f(cd['binary_f1_flag_every_row'])} \\\\")
+    tables["tep_details"] = "\n".join([
+        "\\begin{tabular}{lrrrrrrrr}", "\\toprule",
+        "Partition & Rows & Samples per run & Onset after & Rows in conflicting sets & Fingerprint bound & Onset bound & Binary F1 bound & Flag all \\\\",
+        "\\midrule", *rows, "\\bottomrule", "\\end{tabular}"])
+
+    # ------------------------------------------------------------------ SKAB
+    sk = load("skab.json")
+    sp = load("skab_paired_test.json")
+    sch = json.load(open(schedule_path))
+    assert sk["anomaly_onset_s"]["n_experiments_onset_within_2s_of_600"] == sch["onset_near_mark"]
+    assert abs(sk["f1_flag_every_test_row"] - sch["flag_all_f1"]) < 1e-9
+    loeo = [r["leave_one_experiment_out_f1"] for r in sk["clock_oracle_test_rows"]]
+    widths = [r["bin_width_s"] for r in sk["clock_oracle_test_rows"]]
+    m.update(
+        skabExperiments=str(sk["n_experiments"]), skabExperimentsMinusOne=str(sk["n_experiments"] - 1),
+        skabSensors=word(sch["n_sensors"]), skabTrainRows=str(sch["train_rows"]),
+        skabOnsetNearMark=str(sch["onset_near_mark"]), skabClockMark=f"{sch['clock_mark_s']:.0f}",
+        skabTol=f"{sch['tolerance_s']:.0f}", skabEndMode=thousands(sch["end_mode_s"]),
+        skabEndNearMode=str(sch["end_near_mode"]), skabEarlyOnsetRow=str(sch["onset_inside_train_rows"][0]),
+        skabFlagAllFone=f(sk["f1_flag_every_test_row"]),
+        skabClockRuleFone=f(sp["pooled_f1_clock_loeo"]), skabClockBin=str(sp["bin_width_s"]),
+        skabClockBinMin=str(min(widths)), skabClockBinMax=str(max(widths)),
+        skabClockRuleMin=f(min(loeo)), skabClockRuleMax=f(max(loeo)),
+        skabPairedDiff=f(sp["clock_vs_flag_every_row_corrected_t"]["mean_diff"], 3),
+        skabPairedLow=f(sp["clock_vs_flag_every_row_corrected_t"]["ci95_low"], 3),
+        skabPairedHigh=f(sp["clock_vs_flag_every_row_corrected_t"]["ci95_high"], 3),
+        skabPairedP=pval(sp["clock_vs_flag_every_row_corrected_t"]["p"]),
+        skabBootLow=f(sp["pooled_f1_clock_bootstrap_95"][0], 3),
+        skabBootHigh=f(sp["pooled_f1_clock_bootstrap_95"][1], 3),
+    )
+    best = max(SKAB_LEADERBOARD.values())
+    assert abs(best - sk["leaderboard_best_f1"]) < 1e-9
+    m.update(skabEntries=str(len(SKAB_LEADERBOARD)), skabBestPublished=f"{best:.2f}",
+             skabBelowFlagAll=word(sum(v < sk["f1_flag_every_test_row"] for v in SKAB_LEADERBOARD.values())))
+    m.update({f"skabLb{k}": f"{v:.2f}" for k, v in SKAB_LEADERBOARD.items()})
+
+    # ------------------------------------------------------------------ CWRU
+    cw = load("cwru.json")
+    wpc = cw["windows_per_class"]
+    faults = [v for k, v in wpc.items() if k != "normal"]
+    m.update(
+        cwruClasses=str(len(wpc)), cwruRecordings=str(cw["n_recordings"]), cwruWindows=thousands(cw["n_windows"]),
+        cwruWindowLen=thousands(cw["window"]), cwruLoads=word(cw["label_by_load"]["n_groups"]),
+        cwruRecordingsPerClass=word(cw["n_recordings"] // len(wpc)),
+        cwruOracleFone=f(cw["fault_vs_normal_oracle_by_bearing"]["best_f1"], 1),
+        cwruRmsEtaSq=f(cw["eta_squared_window_statistics"]["rms"]["by_recording"]),
+        cwruRmsEtaSqLoad=f(cw["eta_squared_window_statistics"]["rms"]["by_load"]),
+        cwruNormalWindows=str(wpc["normal"]), cwruFaultWindowsMin=str(min(faults)), cwruFaultWindowsMax=str(max(faults)),
+    )
+    assert cw["label_by_bearing"]["n_groups"] == len(wpc) == len(cw["label_by_bearing"]["labels_with_single_group"])
+
+    # ------------------------------------------------------------------ voraus-AD
+    vo = load("voraus_metadata.json")
+    m.update(vorausSamples=thousands(vo["n_samples"]), vorausAnomalous=thousands(vo["n_anomalous_samples"]),
+             vorausCategories=str(vo["n_categories"]), vorausSettingOracle=f(vo["setting_oracle_f1"], 1))
+
+    # ------------------------------------------------------------------ Robotic IoT
+    ri = load("robotic_iot.json")
+    cs = load(os.path.join("course", "summary.json"))
+    ts = load(os.path.join("temporal", "summary.json"))
+    sev = pd.DataFrame(ri["severity_eta_squared_by_scenario"]["table"]).set_index("level")
+    fault_sev = sev.drop(index="normal_navigation")
+    m.update(
+        iotRows=thousands(ri["n_rows"]), iotRuns=str(ri["n_runs"]),
+        iotPureRuns=str(ri["per_run_anomaly_label_by_run"]["n_pure"]),
+        iotMixedRuns=str(ri["per_run_anomaly_label_by_run"]["n_mixed"]),
+        iotSevEtaSq=up(ri["severity_eta_squared_by_scenario"]["eta_squared"]),
+        iotSevEtaSqPct=pct(ri["severity_eta_squared_by_scenario"]["eta_squared"]),
+        iotSevWithinSD=f(ri["severity_eta_squared_by_scenario"]["pooled_within_sd"]),
+        iotDangerThreshold=f"{ri['danger_threshold']:.1f}",
+        iotDangerOracle=up(ri["danger_oracle_by_scenario"]["best_f1"]),
+        iotDangerOracleOut=up(ri["danger_oracle_by_scenario_out_of_run"]["f1"]),
+        iotDangerK=word(ri["danger_oracle_by_scenario"]["best_k"]),
+        iotFeatures=str(cs["n_features"]), iotDangerShare=pct(cs["positive_rate_danger"]),
+        iotDangerMixedRuns=str(cs["purity"]["severity_high"]["mixed_runs"]),
+        iotDangerTransitions=f"{cs['transitions_mixed_runs_median']:.0f}",
+        iotSevMin=f"{fault_sev['mean'].min():.2f}", iotSevMax=f"{fault_sev['mean'].max():.2f}",
+        iotSevNominal=f"{sev.loc['normal_navigation', 'mean']:.3f}",
+        iotSevFaultSD=f"{fault_sev['sd'].mean():.3f}",
+        iotSevGapStopObstacle=f"{sev.loc['emergency_stop', 'mean'] - sev.loc['obstacle_near', 'mean']:.2f}",
+        iotClosedFormMAE=f(cs["closed_form_mae_pp"], 3),
+        iotDangerMIGlobal=f(cs["mutual_information"]["global_sum_MI"]),
+        iotDangerMIWithin=f(cs["mutual_information"]["conditioned_mean_sum_MI"]),
+        iotDangerMIRatio=f(cs["mutual_information"]["ratio"], 3),
+        iotResidRsq=f(cs["holdout"]["residual_R2"]),
+        iotResidRsqHistory=f(ts["residual_R2_holdout_lightgbm"]["window_all"]),
+        iotHoldoutTrainRuns=str(cs["holdout"]["train_runs"]), iotHoldoutTestRuns=str(cs["holdout"]["test_runs"]),
+        iotModels=word(len(pd.read_csv(os.path.join(res, "course", "cv_summary_anomaly_per_run.csv")))),
+    )
+    lb = pd.read_csv(os.path.join(res, "course", "sql", "audit_5_no_signal_within.csv"))
+    lb = lb[lb.scenario_name == "low_battery"].set_index("severity_high")
+    m.update(iotLowBatSafe=thousands(lb.loc[0, "n"]), iotLowBatDanger=thousands(lb.loc[1, "n"]),
+             iotLowBatVoltSafe=f"{lb.loc[0, 'battery']:.3f}", iotLowBatVoltDanger=f"{lb.loc[1, 'battery']:.3f}")
+
+    # Bang CV cua tung task
+    cv = {k: pd.read_csv(os.path.join(res, "course", f"cv_summary_{k}.csv")).set_index("model")
+          for k in ("anomaly_per_run", "danger_per_timestamp", "scenario", "severity")}
+    an = cv["anomaly_per_run"]
+    assert (an.F1_mean == 1).all() and (an.F1_sd == 0).all()
+    m["iotGroupedFone"] = "1.0"
+    dg, sc, sv = cv["danger_per_timestamp"], cv["scenario"], cv["severity"]
+    m.update(iotDangerBest=f(dg.F1_mean.max()), iotDangerBestModel=MODEL_NAMES[dg.F1_mean.idxmax()],
+             iotDangerBestSD=f(dg.loc[dg.F1_mean.idxmax(), "F1_sd"]),
+             iotScenarioBest=f(sc.F1_mean.max()), iotScenarioBestModel=MODEL_NAMES[sc.F1_mean.idxmax()],
+             iotScenarioBestSD=f(sc.loc[sc.F1_mean.idxmax(), "F1_sd"]),
+             iotSevBest=f(sv.R2_mean.max()), iotSevBestModel=MODEL_NAMES[sv.R2_mean.idxmax()],
+             iotSevBestSD=f(sv.loc[sv.R2_mean.idxmax(), "R2_sd"]),
+             iotDangerLow=f(dg.F1_mean.min()), iotSevLinear=f(sv.loc["LinearRegression", "R2_mean"]))
+    order = [("LogisticRegression", "LinearRegression", "Linear (logistic or least squares)"),
+             ("RandomForest", "RandomForest", "Random forest"), ("XGBoost", "XGBoost", "XGBoost"),
+             ("LightGBM", "LightGBM", "LightGBM"), ("KNN", None, "$k$-nearest neighbours")]
+    body = []
+    for cl, rg, name in order:
+        r2 = f(sv.loc[rg, "R2_mean"]) if rg else "n/a"
+        body.append(f"{name} & {f(an.loc[cl, 'F1_mean'])} & {f(dg.loc[cl, 'F1_mean'])} & {f(sc.loc[cl, 'F1_mean'])} & {r2} \\\\")
+    tables["iot_main"] = "\n".join([
+        "\\begin{tabular}{lcccc}", "\\toprule",
+        "Model & Anomaly F1 & Danger F1 & Scenario macro-F1 & Severity $R^2$ \\\\", "\\midrule", *body, "\\midrule",
+        f"Ceiling & 1 (trivial) & {m['iotDangerOracle']} & 1 & {m['iotSevEtaSq']} \\\\",
+        f"Published baseline & n/a & n/a & {CITED['iotBaselineMacroFone']} & {CITED['iotBaselineRsq']} \\\\",
+        "\\bottomrule", "\\end{tabular}"])
+
+    def full_cls(df):
+        out = ["\\begin{tabular}{lcccc}", "\\toprule", "Model & Accuracy & Precision & Recall & F1 \\\\", "\\midrule"]
+        for model, r in df.iterrows():
+            out.append(f"{MODEL_NAMES[model]} & {f(r.Accuracy_mean)} $\\pm$ {f(r.Accuracy_sd)} & {f(r.Precision_mean)} $\\pm$ {f(r.Precision_sd)} & "
+                       f"{f(r.Recall_mean)} $\\pm$ {f(r.Recall_sd)} & {f(r.F1_mean)} $\\pm$ {f(r.F1_sd)} \\\\")
+        return "\n".join(out + ["\\bottomrule", "\\end{tabular}"])
+    tables["iot_full_anomaly"] = full_cls(an)
+    tables["iot_full_danger"] = full_cls(dg)
+    tables["iot_full_scenario"] = full_cls(sc)
+    reg = ["\\begin{tabular}{lccc}", "\\toprule", "Model & MAE & RMSE & $R^2$ \\\\", "\\midrule"]
+    for model, r in sv.iterrows():
+        reg.append(f"{MODEL_NAMES[model]} & {f(r.MAE_mean)} $\\pm$ {f(r.MAE_sd)} & {f(r.RMSE_mean)} $\\pm$ {f(r.RMSE_sd)} & {f(r.R2_mean)} $\\pm$ {f(r.R2_sd)} \\\\")
+    tables["iot_full_severity"] = "\n".join(reg + ["\\bottomrule", "\\end{tabular}"])
+
+    gen = pd.read_csv(os.path.join(res, "course", "severity_generator.csv"))
+    g = ["\\begin{tabular}{lcccc}", "\\toprule", "Scenario & $\\mu$ & $\\sigma$ & Danger \\% (closed form) & Danger \\% (observed) \\\\", "\\midrule"]
+    for _, r in gen.iterrows():
+        g.append(f"{r.scenario_name.replace('_', ' ')} & {r.mu:.3f} & {r.sigma:.3f} & {r.danger_pct_theory:.3f} & {r.danger_pct_observed:.3f} \\\\")
+    tables["iot_severity_generator"] = "\n".join(g + ["\\bottomrule", "\\end{tabular}"])
+    o = ["\\begin{tabular}{rlccc}", "\\toprule", "$k$ & Scenario added & Precision & Recall & F1 \\\\", "\\midrule"]
+    for r in ri["danger_oracle_by_scenario"]["curve"]:
+        o.append(f"{r['k']} & {r['level_added'].replace('_', ' ')} & {f(r['precision'])} & {f(r['recall'])} & {f(r['f1'])} \\\\")
+    tables["iot_oracle_sweep"] = "\n".join(o + ["\\bottomrule", "\\end{tabular}"])
+
+    # Thoi diem loi hoat dong (onset profile)
+    on = pd.DataFrame(ts["onset"]).set_index("scenario")
+    m.update(
+        iotStreamsPerRun=word(ts["streams_per_run"]), iotStreamRows=str(ts["rows_per_stream"]),
+        iotFaultsFromStart=word(int(((on.first_active_step == 0) & (on.active_share == 1)).sum())),
+        iotMultiRobotFirst=str(int(on.loc["multi_robot_interference", "first_active_step"])),
+        iotStopInactiveShare=pct(1 - on.loc["emergency_stop", "active_share"], 1),
+        iotStopFirst=str(int(on.loc["emergency_stop", "first_active_step"])),
+        iotStopLast=str(int(on.loc["emergency_stop", "last_active_step"])),
+        iotStopShare=pct(on.loc["emergency_stop", "active_share"], 1),
+        iotObstacleFirst=str(int(on.loc["obstacle_near", "first_active_step"])),
+        iotObstacleLast=str(int(on.loc["obstacle_near", "last_active_step"])),
+        iotObstacleShare=pct(on.loc["obstacle_near", "active_share"], 1),
+    )
+    pc = pd.read_csv(os.path.join(res, "temporal", "pair_confusion_by_phase.csv"))
+    act = pc[(pc.features == "single") & pc.phase.str.endswith(":active")]
+    oth = pc[(pc.features == "single") & (pc.phase == "other")]
+    m.update(iotPairActiveAccMin=down_pct(act.accuracy.min()), iotOtherAccMin=down_pct(oth.accuracy.min()))
+    sep = ts["pair_separability_xgboost"]
+    ina, bef = sep["inactive (before or after)"], sep["before onset"]
+    m.update(iotPairInactiveSingle=f(ina["accuracy_single"], 2), iotPairInactiveChance=f(ina["chance_accuracy"], 2),
+             iotPairInactiveHistory=f(ina["accuracy_window_all"], 2),
+             iotPairBeforeHistory=f(bef["accuracy_window_all"], 2), iotPairBeforeChance=f(bef["chance_accuracy"], 2))
+    pool = ts["ceilings_with_pair_pooled"]
+    m.update(iotPooledSevSingle=f(pool["inactive (before or after)"]["severity_eta_squared"], 3),
+             iotPooledDangerSingle=f(pool["inactive (before or after)"]["F1"], 3),
+             iotPooledSevHistory=f(pool["before onset"]["severity_eta_squared"], 3),
+             iotPooledDangerHistory=f(pool["before onset"]["F1"], 3))
+
+    # Temporal window
+    tt = pd.read_csv(os.path.join(res, "temporal", "summary.csv"))
+    feats = tt.groupby("features").n_features.first()
+    m.update(iotFeatWindow=str(feats["window"]), iotFeatWindowAll=str(feats["window_all"]))
+    # Kich thuoc cua so (so dong) doc tinh tu robotic_iot/temporal.py; 2 Hz nen 1 dong = 0.5 s
+    import re as _re
+    wins = _re.search(r"^WINDOWS = \(([\d, ]+)\)", open(os.path.join(audit, "robotic_iot", "temporal.py")).read(), _re.M)
+    w = [int(x) for x in wins.group(1).split(",")]
+    m.update(iotWinA=str(w[0]), iotWinB=str(w[1]), iotWinC=str(w[2]),
+             iotWinASec=f"{w[0] / int(CITED['iotRateHz']):.1f}", iotWinCSec=f"{w[2] / int(CITED['iotRateHz']):.0f}")
+    task_rows = [("scenario", "Scenario macro-F1", "1"), ("severity", "Severity $R^2$", m["iotSevEtaSq"]),
+                 ("danger_per_timestamp", "Danger F1", m["iotDangerOracle"])]
+    tb = ["\\begin{tabular}{lcccc}", "\\toprule",
+          "Task & Single row & Fixed windows & Whole past & Ceiling \\\\", "\\midrule"]
+    best_hist = {}
+    for task, label, ceil in task_rows:
+        cells = []
+        for fs in ("single", "window", "window_all"):
+            sub = tt[(tt.task == task) & (tt.features == fs)].set_index("model")
+            cells.append(f"{f(sub.loc['XGBoost', 'mean'], 3)} / {f(sub.loc['LightGBM', 'mean'], 3)}")
+        best_hist[task] = tt[(tt.task == task) & (tt.features == "window_all")]["mean"].max()
+        tb.append(f"{label} & {' & '.join(cells)} & {ceil} \\\\")
+    tables["iot_temporal"] = "\n".join(tb + ["\\bottomrule", "\\end{tabular}"])
+    single_best = {t: tt[(tt.task == t) & (tt.features == "single")]["mean"].max() for t, _, _ in task_rows}
+    m.update(iotHistScenario=f(best_hist["scenario"], 3), iotHistSeverity=f(best_hist["severity"], 3),
+             iotHistDanger=f(best_hist["danger_per_timestamp"], 3),
+             iotSingleScenario=f(single_best["scenario"], 3), iotSingleSeverity=f(single_best["severity"], 3),
+             iotSingleDanger=f(single_best["danger_per_timestamp"], 3))
+
+    # Kiem dinh cap (Nadeau-Bengio, Holm trong tung task)
+    pt = pd.read_csv(os.path.join(res, "paired", "tests.csv"))
+
+    def row(task, a, b):
+        r = pt[(pt.task == task) & (pt.a == a) & (pt.b == b)]
+        assert len(r) == 1, (task, a, b)
+        return r.iloc[0]
+    m.update(iotTestResamples=str(int(pt.n_resamples.iloc[0])), iotTestFolds="five",
+             iotTestRepeats=word(int(pt.n_resamples.iloc[0]) // 5))
+    r = row("severity", "LightGBM", "constant 0.8406")
+    m.update(iotTestSevBaseDiff=signed(r.mean_diff), iotTestSevBaseP=pval(r.p))
+    r = row("scenario", "XGBoost", "constant 0.9267")
+    m.update(iotTestScenBaseDiff=signed(r.mean_diff), iotTestScenBaseP=pval(r.p), iotTestScenBasePHolm=pval(r.p_holm))
+    r = row("severity", "LightGBM", "constant 0.9773923161805073")
+    m.update(iotTestSevCeilP=pval(r.p_holm))
+    r = row("danger_per_timestamp", "XGBoost", "constant 0.8804301726749469")
+    m.update(iotTestDangerCeilP=pval(r.p_holm))
+    r = row("severity", "LightGBM", "LinearRegression")
+    m.update(iotTestSevLinDiff=signed(r.mean_diff), iotTestSevLinP=pval(r.p_holm))
+    top = pt[(pt.task == "danger_per_timestamp") & (pt.comparison == "best model vs another model") &
+             pt.b.isin(["RandomForest", "LightGBM"])]
+    m.update(iotTestDangerTopPMin=f(top.p_holm.min(), 2))
+    hist = pt[pt.comparison == "history vs single timestamp"]
+    hist = hist[hist.a.str.endswith("window_all")]
+    for task, key in (("severity", "Sev"), ("scenario", "Scen"), ("danger_per_timestamp", "Danger")):
+        h = hist[hist.task == task]
+        m[f"iotTestHist{key}PMax"] = p_bound(h.p_holm.max(), up=True)
+    fixed = pt[(pt.task == "danger_per_timestamp") & (pt.comparison == "history vs single timestamp") &
+               pt.a.str.endswith("+ window")]
+    m["iotTestDangerWindowPMin"] = p_bound(fixed.p_holm.min(), up=False)
+    r = row("danger_per_timestamp", "scenario classifier + lookup", "XGBoost")
+    m.update(iotTestLookupDiff=signed(r.mean_diff), iotTestLookupP=pval(r.p_holm))
+
+    # So test cua goi audit, dem tinh tu file test (khong chay code cua goi)
+    import re
+    src = open(os.path.join(audit, "tests", "test_diagnostics.py")).read()
+    n_def = len(re.findall(r"^def test_", src, flags=re.M))
+    param = re.findall(r"@pytest\.mark\.parametrize\([^)]*range\((\d+)\)\)\s*\ndef (test_\w+)", src)
+    n_cases = n_def + sum(int(n) - 1 for n, _ in param)
+    brute = [int(n) for n, name in param if "brute_force" in name]
+    assert len(brute) == 1
+    m.update(auditTests=str(n_cases), auditBruteForceCases=str(brute[0]))
+
+    m.update(CITED)
+
+    # ------------------------------------------------------------------ ghi file
+    lines = ["% Sinh tu dong boi scripts/make_numbers.py tu label-audit/results va generated/skab_schedule.json.",
+             "% Khong sua tay: chay lai script."]
+    for k in sorted(m):
+        assert k.isalpha(), k
+        lines.append(f"\\newcommand{{\\{k}}}{{{m[k]}}}")
+    with open("numbers.tex", "w") as fh:
+        fh.write("\n".join(lines) + "\n")
+    for name, body in tables.items():
+        with open(os.path.join("generated", f"{name}.tex"), "w") as fh:
+            fh.write("% Sinh tu dong boi scripts/make_numbers.py, khong sua tay\n" + body + "\n")
+    print(f"{len(m)} macro, {len(tables)} bang")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])

@@ -1,0 +1,20 @@
+{
+  "experiments": 34,
+  "single_segment": 34,
+  "onset_near_mark": 29,
+  "clock_mark_s": 600.0,
+  "tolerance_s": 2.0,
+  "end_mode_s": 1019.0,
+  "end_near_mode": 23,
+  "onset_inside_train": 1,
+  "onset_inside_train_files": [
+    "other/2"
+  ],
+  "onset_inside_train_rows": [
+    104
+  ],
+  "train_rows": 400,
+  "test_positive_share": 0.5365740935254821,
+  "flag_all_f1": 0.698403149950782,
+  "n_sensors": 8
+}

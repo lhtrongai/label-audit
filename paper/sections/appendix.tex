@@ -1,0 +1,115 @@
+\section{Proofs}
+\label{app:proofs}
+
+\paragraph{Proposition~\ref{prop:eta}.}
+Since $y-f(\vx)=\bigl(\mu(d)-f(\vx)\bigr)+\varepsilon$,
+\[
+\E\bigl[(y-f(\vx))^2\bigr]=\E\bigl[(\mu(d)-f(\vx))^2\bigr]+2\,\E\bigl[(\mu(d)-f(\vx))\,\E[\varepsilon\mid\vx,d]\bigr]+\E[\varepsilon^2]\;\ge\;\E[\varepsilon^2],
+\]
+because the middle term vanishes under the condition $\E[\varepsilon\mid\vx,d]=0$. Equality holds when $f(\vx)=\mu(d)$ almost surely. Since $\E[\varepsilon\mid d]=0$, $\mu(d)$ and $\varepsilon$ are uncorrelated and $\Var(y)=\Var(\mu(d))+\E[\varepsilon^2]$. Hence $R^2(f)=1-\E[(y-f)^2]/\Var(y)\le 1-\E[\varepsilon^2]/\Var(y)=\Var(\mu(d))/\Var(y)$, the population value of $\eta^2$.
+
+\paragraph{Proposition~\ref{prop:sweep}.}
+Assume $P>0$. The function $F_1(t)$ in \eqref{eq:f1cells} is continuous on the compact set $[0,1]^M$, so it attains a maximum $F_1^\star$. For any $F$,
+\[
+F_1(t)\ge F \iff \sum_c t_c\,(2p_c-F n_c)\ge F P .
+\]
+Let $S=\{c: r_c>F_1^\star/2\}$ and let $t^S$ be its indicator. For every $t\in[0,1]^M$, $\sum_c t_c(2p_c-F_1^\star n_c)\le\sum_{c\in S}(2p_c-F_1^\star n_c)$, since each term is largest when $t_c=1$ for positive coefficients and $t_c=0$ otherwise. Applying this to a maximizer gives $\sum_{c\in S}(2p_c-F_1^\star n_c)\ge F_1^\star P$, hence $F_1(t^S)\ge F_1^\star$ and $F_1(t^S)=F_1^\star$. The set $S$ contains exactly the cells whose rate exceeds $F_1^\star/2$, which is a prefix of the order by decreasing $r_c$; cells with $r_c=F_1^\star/2$ have zero coefficient and may be added or left out. If $S$ is empty, $F_1^\star=0$. Sorting costs $O(M\log M)$ and the $M$ prefix values follow from cumulative sums.
+
+\paragraph{Fingerprint bound \eqref{eq:fingerprint}.}
+A deterministic model returns one label for all rows of a set $s$ of identical inputs, so it is right on at most $c_{\max}(s)$ of them. A randomized model draws every prediction on $s$ from the same distribution $q$ over labels, so its expected number of correct predictions is $\sum_j q_j c_j(s)\le c_{\max}(s)$, where $c_j(s)$ counts the rows of $s$ with label $j$. Summing over sets and dividing by $N$ gives \eqref{eq:fingerprint}.
+
+\section{Audit package}
+\label{app:package}
+The package provides one function per diagnostic: the share of groups whose label varies, with group-majority accuracy and the labels backed by a single group; $\eta^2$ with the pooled within-cell standard deviation; the sorted sweep with its full curve over $k$; the out-of-group sweep, which chooses the flagged cells on other groups; and row fingerprints, which group identical inputs to find conflicting labels. It is tested with \auditTests{} tests on synthetic data with known answers: hand-computed examples for every function; closed forms for $\eta^2$ of Gaussian cells and for the oracle curve of a Gaussian threshold model; agreement of the sorted sweep with brute force over all subsets in \auditBruteForceCases{} random cases; and an out-of-group sweep that falls to zero when every group is its own cell. On the public file of the robotic IoT benchmark, the package reproduces the audit values of Section~\ref{sec:iot}. \pending{anonymized repository link and the command that reproduces every number}
+
+\section{Benchmark details}
+\label{app:details}
+
+\subsection{SKAB schedule}
+Table~\ref{tab:skab-schedule} lists, for every SKAB experiment, the length of the recording, the elapsed time at the end of the \skabTrainRows{} training rows, and the first and last labelled anomalous rows, all in seconds since the recording started. It is generated from the raw files of version 0.9.
+
+\begin{table}[h]
+\caption{Schedule of the labelled anomaly in each SKAB experiment, in seconds since the recording started.}
+\label{tab:skab-schedule}
+\begin{center}
+\footnotesize
+\input{generated/skab_schedule_table.tex}
+\end{center}
+\end{table}
+
+\subsection{Tennessee Eastman}
+Table~\ref{tab:tep-details} summarizes the audit of both partitions. The onset check compares, at every sample, the mean and the log variance of each of the \teVariables{} variables in the faulty runs with the fault-free runs and flags shifts beyond a threshold corrected for the number of tests; before onset all differences are exactly zero, because the rows are copies. The fingerprint bound follows from \eqref{eq:fingerprint}, the onset bound counts only the pre-onset copies, and the binary F1 bound is the sorted sweep over process states (fault-free or faulty).
+
+\begin{table}[h]
+\caption{Tennessee Eastman (data of \citet{rieth2017additional}): label audit per partition. Accuracy bounds are for the \teConditions-class task.}
+\label{tab:tep-details}
+\begin{center}
+\scriptsize
+\input{generated/tep_details.tex}
+\end{center}
+\end{table}
+
+\subsection{CWRU}
+We use the 12\,kHz drive-end recordings of one normal bearing and nine bearings with seeded faults, each recorded under \cwruLoads{} motor loads, giving \cwruRecordings{} recordings and \cwruRecordingsPerClass{} per class. Non-overlapping windows of \cwruWindowLen{} samples give \cwruNormalWindows{} normal windows and \cwruFaultWindowsMin{} to \cwruFaultWindowsMax{} windows per fault class. The root-mean-square amplitude of a window is explained by its recording ($\eta^2=\cwruRmsEtaSq$) but hardly by the load ($\eta^2=\cwruRmsEtaSqLoad$).
+
+\section{Benchmarks checked and not used}
+\label{app:notused}
+We also examined voraus-AD \citep{brockmann2024voraus}, an anomaly detection dataset of a robot manipulator with \vorausSamples{} samples (robot cycles), \vorausAnomalous{} of them anomalous. Its labels are defined and scored per sample, so the failure studied here does not arise. Two columns must not serve as features or split keys: the sample identifiers are sorted into \vorausCategories{} category blocks, and a configuration column alone separates normal from anomalous samples (sorted-sweep F1 \vorausSettingOracle). The file has no recording-time field, so drift across recording sessions cannot be tested.
+
+\section{Robotic IoT benchmark: protocol and full results}
+\label{app:course}
+The anomaly, danger and scenario tasks use stratified group $k$-fold cross-validation with five folds and runs as groups; severity uses group $k$-fold, since its target is continuous. In every fold the training and test runs are disjoint. Identifier and provenance columns are dropped, and every derived feature is computed from a single row, so that no run-level statistic enters the feature matrix. The classifiers are logistic regression, random forest, XGBoost, LightGBM and $k$-nearest neighbours; the regressors are least squares, ridge regression, random forest, XGBoost and LightGBM; logistic regression and $k$-nearest neighbours run on standardized features. The residual check of Section~\ref{sec:iot} uses a single split grouped by run with \iotHoldoutTrainRuns{} training and \iotHoldoutTestRuns{} test runs. A fault is active at a step when the mean of its signature channel over the streams of the fault departs from the other synthetic scenarios at that step by a large standardized difference; the nominal scenario is excluded from this reference because it alone is calibrated to the pilot recordings. Tables~\ref{tab:iot-full-anomaly} to~\ref{tab:iot-oracle} give the full results.
+
+\begin{table}[h]
+\caption{Per-run anomaly label, mean $\pm$ standard deviation over five folds.}
+\label{tab:iot-full-anomaly}
+\begin{center}
+\footnotesize
+\input{generated/iot_full_anomaly.tex}
+\end{center}
+\end{table}
+
+\begin{table}[h]
+\caption{Per-timestamp danger label, mean $\pm$ standard deviation over five folds.}
+\label{tab:iot-full-danger}
+\begin{center}
+\footnotesize
+\input{generated/iot_full_danger.tex}
+\end{center}
+\end{table}
+
+\begin{table}[h]
+\caption{Scenario classification (macro-averaged), mean $\pm$ standard deviation over five folds.}
+\label{tab:iot-full-scenario}
+\begin{center}
+\footnotesize
+\input{generated/iot_full_scenario.tex}
+\end{center}
+\end{table}
+
+\begin{table}[h]
+\caption{Severity regression, mean $\pm$ standard deviation over five folds.}
+\label{tab:iot-full-severity}
+\begin{center}
+\footnotesize
+\input{generated/iot_full_severity.tex}
+\end{center}
+\end{table}
+
+\begin{table}[h]
+\caption{The severity generator: per-scenario mean and standard deviation, and the danger rate predicted by a Gaussian at that level against the observed rate.}
+\label{tab:iot-generator}
+\begin{center}
+\footnotesize
+\input{generated/iot_severity_generator.tex}
+\end{center}
+\end{table}
+
+\begin{table}[h]
+\caption{Sorted sweep over scenario cells for the danger label: the $k$ scenarios with the highest danger rate are flagged. Values are rounded to the nearest digit; ceilings quoted in the main text are rounded up, so that statements of the form ``at most'' remain true after rounding.}
+\label{tab:iot-oracle}
+\begin{center}
+\footnotesize
+\input{generated/iot_oracle_sweep.tex}
+\end{center}
+\end{table}

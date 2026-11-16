@@ -1,0 +1,80 @@
+\section{The audit}
+\label{sec:audit}
+
+\subsection{Setting}
+A benchmark is a set of rows $i=1,\dots,N$ with features $\vx_i$, a label or target $y_i$, a group $g_i$ and design variables $d_i$. The group is the unit that a valid split must not cut: a simulation run, an experiment file, a recording or a physical unit. The design variables are read from the documentation of the generator: the scenario of a run, the fault injected, the time elapsed since the recording started, the unit recorded. A design cell is the set of rows that share a value of one design variable, or of a combination of them. Apart from the residual check in Section~\ref{sec:audit-eta}, the audit uses only $(y_i,g_i,d_i)$ and, for fingerprints, the raw $\vx_i$; it trains no model.
+
+\subsection{Label granularity}
+\label{sec:audit-granularity}
+
+\paragraph{Groups whose label varies.}
+Let $m$ be the share of groups in which $y$ takes more than one value. When $y$ is scored per row but $m=0$, the label is an attribute of the group. Cross-tabulating $y$ against each design variable then shows which variable fixes it. If that variable takes the same values in training and test groups, as a scenario repeated across runs does, a model can predict $y$ by recognizing the design, and grouped validation does not prevent it. We also report the accuracy of predicting every row by the majority label of its group, which any model reaches once it recognizes the group.
+
+\paragraph{Labels backed by a single group.}
+A label value that occurs in only one group, or in only one physical unit, cannot be evaluated on an unseen group by any split. Scores for that value measure recognition of the unit.
+
+\paragraph{Row fingerprints.}
+Hashing the raw feature vectors finds identical inputs. Take a set $s$ of identical inputs whose most frequent label occurs $c_{\max}(s)$ times. Every model, deterministic or randomized, gives all rows of $s$ the same prediction distribution, so its expected number of correct predictions on $s$ is at most $c_{\max}(s)$. Summing over sets bounds the accuracy of every model:
+\begin{equation}
+\mathrm{Acc} \;\le\; 1-\frac{1}{N}\sum_{s}\bigl(|s|-c_{\max}(s)\bigr).
+\label{eq:fingerprint}
+\end{equation}
+Data validation tools already count identical rows with different labels \citep{chorev2022deepchecks}; the audit turns the count into a bound and traces the conflicts back to the generator.
+
+\subsection{Variance share as an \texorpdfstring{$R^2$}{R2} ceiling}
+\label{sec:audit-eta}
+For a continuous target $y$ and a design variable $d$, let $\bar y_{d}$ be the mean of $y$ in cell $d$ and
+\begin{equation}
+\eta^2 \;=\; 1-\frac{\sum_i \bigl(y_i-\bar y_{d_i}\bigr)^2}{\sum_i \bigl(y_i-\bar y\bigr)^2}.
+\end{equation}
+$\eta^2$ is the $R^2$ of the predictor that returns the mean of the row's design cell. It becomes a ceiling under one condition.
+
+\begin{proposition}
+\label{prop:eta}
+Write $y=\mu(d)+\varepsilon$ with $\E[\varepsilon\mid d]=0$. If $\E[\varepsilon\mid \vx,d]=0$, then every predictor $f(\vx)$ satisfies $\E[(y-f(\vx))^2]\ge\E[\varepsilon^2]$, so its population $R^2$ is at most $1-\E[\varepsilon^2]/\Var(y)$, the population value of $\eta^2$.
+\end{proposition}
+
+The proof is one line (Appendix~\ref{app:proofs}). The condition carries the substance: the features hold no information about the residual within a cell. We check it by fitting the benchmark's own model family to predict $\varepsilon$ from $\vx$ under the same grouped split, where an out-of-group $R^2$ near zero supports the condition, and by an estimate of the mutual information between $\vx$ and $\varepsilon$. Without the check, $\eta^2$ describes the data but bounds nothing. With it, the gap between $\eta^2$ and a model's $R^2$ is the room left for per-row models, and nothing above $\eta^2$ is reachable from the same features. With few rows per cell, the sample $\eta^2$ overstates the population value, so we report it only for cells that hold many rows.
+
+\subsection{Oracle sweep as an F1 ceiling}
+\label{sec:audit-oracle}
+Partition the rows into cells $c=1,\dots,M$, either design cells or fingerprint sets. Cell $c$ holds $n_c$ rows, of which $p_c$ are positive, and $P=\sum_c p_c$. A rule whose decision is constant within each cell flags the cells with $t_c=1$ and none of the others, so
+\begin{equation}
+F_1(t)\;=\;\frac{2\sum_c t_c\,p_c}{P+\sum_c t_c\,n_c},\qquad t\in\{0,1\}^M .
+\label{eq:f1cells}
+\end{equation}
+
+\begin{proposition}
+\label{prop:sweep}
+Order the cells by decreasing positive rate $r_c=p_c/n_c$. The maximum of \eqref{eq:f1cells}, even over the relaxation $t\in[0,1]^M$, is attained by flagging the first $k$ cells of this order for some $k$. Evaluating the $M$ prefixes therefore gives the exact optimum $F_1^\star$ in $O(M\log M)$ time.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+$F_1(t)\ge F$ holds if and only if $\sum_c t_c\,(2p_c-F n_c)\ge F P$. For fixed $F$, the left side is largest when exactly the cells with $r_c>F/2$ are flagged, and these cells form a prefix of the order. Taking $F=F_1^\star$ shows that some prefix attains $F_1^\star$ (Appendix~\ref{app:proofs}).
+\end{proof}
+
+This is the cell-level form of the result that the F1-optimal threshold equals half the optimal F1 \citep{lipton2014optimal}. Its scope depends on the cells. When the cells are fingerprint sets, every deterministic model is constant on each cell, so $F_1^\star$ bounds every such model. When the cells are design cells whose rows differ in their features, $F_1^\star$ bounds rules that see only the cell; it bounds feature-based models only if, within each cell, the features carry no information about the label, which is the classification counterpart of the residual check. If the flagged cells are chosen on the rows being scored, $F_1^\star$ is the score of an oracle. The out-of-group variant chooses the cells on the other groups and scores each held-out group, which turns the oracle into a model-free baseline that can be compared with trained detectors on equal terms; Section~\ref{sec:skab} uses it with cells of elapsed time. Two trivial references accompany every ceiling: the score of flagging every row, $2\pi/(1+\pi)$ for a positive share $\pi$, and the accuracy of the majority class.
+
+\subsection{Procedure and cost}
+Algorithm~\ref{alg:audit} lists the steps. They amount to counting and one sort per design variable; the only model fit is the residual check, which reuses the benchmark's model family. The released package implements one function per diagnostic and is tested on synthetic data with known answers, including a comparison of the sorted sweep with brute force over all subsets (Appendix~\ref{app:package}).
+
+\begin{algorithm}[t]
+\caption{Pre-training label audit}
+\label{alg:audit}
+\begin{algorithmic}[1]
+\Require rows with label or target $y$, group $g$, design variables $D$ from the documentation, raw features $\vx$ (optional)
+\For{each label scored per row}
+  \State share of groups whose label varies; the variable in $D$ that fixes the label; group-majority accuracy; label values backed by one group
+\EndFor
+\If{raw features are available}
+  \State hash rows; find identical inputs with different labels; bound accuracy by \eqref{eq:fingerprint}
+\EndIf
+\For{each continuous target and each $d\in D$}
+  \State $\eta^2$, then the residual check under the benchmark's grouped split
+\EndFor
+\For{each binary label and each set of cells (design variables, fingerprint sets)}
+  \State sorted sweep $F_1^\star$ and its out-of-group variant
+\EndFor
+\State \Return every reported score beside its ceiling, the trivial baselines, and the information set of the ceiling
+\end{algorithmic}
+\end{algorithm}

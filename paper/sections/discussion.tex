@@ -1,0 +1,14 @@
+\section{Discussion and limitations}
+\label{sec:discussion}
+
+\paragraph{When to run the audit.}
+The audit needs a documented generator: simulation runs with scenarios, scripted test rigs, semi-synthetic data, recordings of a few units. Such documentation comes with many benchmarks in process monitoring, fault diagnosis and robot anomaly detection, including the four studied here, and reading it costs less than training one model. For data collected in operation, without a design to read, the fingerprint diagnostic still applies, but the other two have nothing to work on.
+
+\paragraph{What to report.}
+We suggest three additions to every result on a designed benchmark: the unit at which the label is defined and the design variable that fixes it, if any; the ceiling for the information set that the model uses; and the trivial baselines, namely flagging every row, the majority class and, for time series, a rule that reads only elapsed time. On our four benchmarks these additions change how published numbers read. The best SKAB detectors sit below a sensor-free rule, and on the Tennessee Eastman test partition no per-sample detector can beat the flag-all score of \teFlagAllFone.
+
+\paragraph{Relation to leakage checks.}
+The audit complements leakage checklists rather than replacing them. It does not detect preprocessing on combined data, illegitimate features or temporal leakage, which remain the job of the model info sheet \citep{kapoor2023leakage}. Conversely, the failure it finds passes those checks.
+
+\paragraph{Limitations.}
+The audit covers four benchmarks; two of its results recover published flaws, and the robotic IoT benchmark is recent and little used. The oracle ceiling over design cells bounds feature-based models only when the within-cell check passes; otherwise it bounds rules that see the cell, and we report it as such. Ceilings are relative to an information set, and history can move them (Section~\ref{sec:iot-window}). The SKAB leaderboard values are taken as published rather than reproduced, and the elapsed-time rule is a diagnostic, not a proposed detector. Finally, the audit reads documentation, which can be wrong: the robotic IoT documentation states that every fault run starts with \iotWarmupSeconds\,s of nominal operation, yet \iotFaultsFromStart{} faults are active from the first step. Every finding reported here was therefore confirmed in the data.

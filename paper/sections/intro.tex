@@ -1,0 +1,38 @@
+\section{Introduction}
+\label{sec:intro}
+
+Many benchmarks for fault detection, anomaly detection and condition monitoring are generated rather than collected in operation. A simulator is run under scripted scenarios, a test rig is driven through a fixed protocol, or a few physical units are recorded under controlled conditions. The documentation of such a benchmark describes its generator, and the generator leaves structure in the data: rows come in groups (runs, experiment files, recordings), and every group carries design factors such as its scenario, the fault injected, the time of injection or the unit recorded. Two safeguards are standard. Grouped validation keeps every group on one side of the split and so removes dependence between training and test rows \citep{roberts2017cross,saeb2017need}. Leakage checklists ask whether information about the target reached the model by some other route \citep{kaufman2012leakage,kapoor2023leakage}.
+
+This paper is about a failure that passes both safeguards. On a robotic IoT benchmark \citep{aggul2026descriptor}, every run is generated under one scenario, and the per-row anomaly label is set by that scenario: each of the \iotRuns{} runs carries a single label value. Under cross-validation grouped by run, \iotModels{} standard classifiers reach F1~$=$~\iotGroupedFone. No training row reaches the test fold, the features are telemetry channels, and no label disagrees with the generator. The score is still not evidence of anomaly detection. The label records which kind of scenario a run belongs to, rows of different scenarios can be told apart one at a time, and the same scenarios occur in training and test runs. A grouped split removes dependence between groups; it does not remove a label that is a function of a design factor shared across groups.
+
+Failures of this kind can be read off the generator before any model is trained. We propose an audit with three diagnostics (Section~\ref{sec:audit}). The first counts the groups whose label varies; when none does, it asks which design factor fixes the label, and it also flags labels backed by a single group and identical inputs that carry different labels. The second reports the share of a continuous target's variance explained by a design factor ($\eta^2$) and states when this share bounds the $R^2$ of every model. The third computes the exact best F1 of any decision rule that is constant within design cells, by a sorted sweep whose exactness follows from the linear-fractional form of F1. The formulas are classical \citep{draper1998applied,lipton2014optimal}. What we add is the practice of reading them off a benchmark's documented design and of reporting every score against them. For designed targets, this gives a computable answer to the recommendation of \citet{kapoor2023leakage} to identify upper bounds on predictive accuracy, which their paper leaves without a procedure.
+
+We apply the audit to four benchmarks (Table~\ref{tab:overview}). Two findings are, to our knowledge, new. On SKAB \citep{katser2020skab}, the anomaly label is placed by the protocol clock: \skabOnsetNearMark{} of \skabExperiments{} anomalies start within \skabTol{}\,s of \skabClockMark{}\,s after the recording starts, and a rule that reads only the elapsed time, with time bins chosen on the other experiments, scores F1 \skabClockRuleFone{} on the benchmark's test rows, above every published detector (best \skabBestPublished). On the robotic IoT benchmark, the labels and the severity target are fixed by the scenario, which bounds what any per-timestamp model can achieve. Two further results recover flaws that are already published and serve to validate the audit. In CWRU, each class is backed by a single physical bearing \citep{hendriks2022towards,abburi2023closer}. In Tennessee Eastman, run-level fault labels cover the samples recorded before the fault is injected \citep{coelho2026labeling}. For Tennessee Eastman we add one observation: the faulty runs reuse the random seeds of the fault-free runs, so every pre-onset row is bit-identical to a fault-free row, and the accuracy bound holds exactly for every model.
+
+\begin{table}[t]
+\caption{Audit results at a glance. Each ceiling holds for the information set stated in the text: per-row features for the robotic IoT benchmark, any model for Tennessee Eastman.}
+\label{tab:overview}
+\begin{center}
+\small
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{tabular}{L{2.3cm}L{2.4cm}L{3.4cm}L{4.4cm}L{1.9cm}}
+\toprule
+Benchmark & Groups & What fixes the label & Audit result & Status \\
+\midrule
+SKAB v0.9 & \skabExperiments{} experiment files & protocol clock (onsets near \skabClockMark\,s) & sensor-free rule F1 \skabClockRuleFone{}; best published \skabBestPublished & new \\
+Robotic IoT & \iotRuns{} runs & scenario; fault windows on a fixed clock & severity $R^2\le\iotSevEtaSq$; danger F1 $\le\iotDangerOracle$ for scenario-constant rules & new \\
+Tennessee Eastman & \teRuns{} runs per condition & fault number over the whole run, shared seeds & test accuracy $\le\teAccCeilExact$ for any model; binary F1 $\le\teBinaryCeilTest$, the flag-all score, per sample & known; exact bound new \\
+CWRU & \cwruRecordings{} recordings & physical bearing & each of \cwruClasses{} classes backed by one bearing & known \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+Our contributions are:
+\begin{itemize}
+\item A failure class for benchmarks built from designed experiments: a label or target fixed by a design factor that training and test groups share. It survives a correct grouped split and lies outside the three arguments of the leakage taxonomy \citep{kapoor2023leakage}.
+\item A pre-training audit with three diagnostics, the conditions under which each yields a ceiling, and a proof that a sorted sweep finds the exact F1 optimum over cell-constant rules (Section~\ref{sec:audit}, Appendix~\ref{app:proofs}). The audit is released as a tested package.\footnote{\AnonRepo}
+\item Findings on four benchmarks: a clock-placed label in SKAB (Section~\ref{sec:skab}), design-fixed labels and clock-placed fault windows in a robotic IoT benchmark (Section~\ref{sec:iot}), and the recovery of two known flaws without training, with an exact any-model bound for Tennessee Eastman (Section~\ref{sec:known}).
+\end{itemize}
+
+A ceiling holds only for the information it is computed from. Per-timestamp features cannot exceed it, but a model that reads history may: faults in Tennessee Eastman that look undetectable from single samples are detected by CUSUM-based monitoring \citep{binshams2011fault}. We therefore state the information set of every ceiling, and on the robotic IoT benchmark we test whether temporal windows move the per-timestamp ceilings: they move every score towards its ceiling and none past it (Section~\ref{sec:iot-window}).
