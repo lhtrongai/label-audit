@@ -238,6 +238,24 @@ def main(audit, schedule_path):
         cwruNormalWindows=str(wpc["normal"]), cwruFaultWindowsMin=str(min(faults)), cwruFaultWindowsMax=str(max(faults)),
     )
     assert cw["label_by_bearing"]["n_groups"] == len(wpc) == len(cw["label_by_bearing"]["labels_with_single_group"])
+    # Tan so lay mau cua file normal, audit o 12 kHz va lang gieng gan nhat (scripts/cwru_details.py)
+    cd = load("cwru_details.json")
+    ratios = cd["lengths"]["normal_to_fault_length_ratio"]
+    full = [v for v in ratios.values() if v > 3]
+    r12, st = cd["normal_resampled_to_12k"], cd["as_stored"]
+    assert st["n_windows"] == cw["n_windows"] and abs(st["eta_squared"]["rms"]["by_recording"] - cw["eta_squared_window_statistics"]["rms"]["by_recording"]) < 1e-12
+    m.update(cwruNormalRatioMin=f(min(full), 2), cwruNormalRatioMax=f(max(full), 2),
+             cwruNormalShortRatio=f(min(ratios.values()), 2), cwruNormalFullFiles=word(len(full)),
+             cwruFaultSeconds=f(cd["lengths"]["fault_median"] / 12000, 1),
+             cwruTwelveWindows=thousands(r12["n_windows"]), cwruTwelveNormalWindows=str(r12["windows_per_class"]["normal"]),
+             cwruTwelveRmsEtaSq=f(r12["eta_squared"]["rms"]["by_recording"]),
+             cwruTwelveRmsEtaSqLoad=f(r12["eta_squared"]["rms"]["by_load"]),
+             cwruTwelveOracleFone=f(r12["fault_vs_normal_oracle_by_bearing"], 1),
+             cwruNNSameRecording=down_pct(r12["nearest_neighbours"]["share_nearest_same_recording"]),
+             cwruNNSameRecordingStored=down_pct(st["nearest_neighbours"]["share_nearest_same_recording"]),
+             cwruNNOtherClass=pct(r12["nearest_neighbours"]["share_nearest_other_class"], 0),
+             cwruNNRatioMedian=f(r12["nearest_neighbours"]["median_ratio_same_to_other_recording"], 2),
+             cwruNNBands=str(int(r12["nearest_neighbours"]["features"].split()[3])))
 
     # ------------------------------------------------------------------ voraus-AD
     vo = load("voraus_metadata.json")

@@ -1,0 +1,119 @@
+{
+ "lengths": {
+  "normal": {
+   "97": 243938,
+   "98": 483903,
+   "99": 485063,
+   "100": 485643
+  },
+  "fault_median": 121991.0,
+  "normal_to_fault_length_ratio": {
+   "97": 1.999639317654581,
+   "98": 3.9667106589830397,
+   "99": 3.976219557180448,
+   "100": 3.9809740062791517
+  }
+ },
+ "as_stored": {
+  "n_windows": 2953,
+  "windows_per_class": {
+   "B007": 236,
+   "B014": 236,
+   "B021": 236,
+   "IR007": 237,
+   "IR014": 236,
+   "IR021": 236,
+   "OR007@6": 236,
+   "OR014@6": 236,
+   "OR021@6": 236,
+   "normal": 828
+  },
+  "label_by_recording_pure": 40,
+  "classes_backed_by_one_bearing": 10,
+  "label_by_load_mixed": 4,
+  "fault_vs_normal_oracle_by_bearing": 1.0,
+  "eta_squared": {
+   "rms": {
+    "by_recording": 0.9880656065304364,
+    "by_class": 0.9812021512151888,
+    "by_load": 0.010795772307663327
+   },
+   "kurtosis": {
+    "by_recording": 0.914960923198309,
+    "by_class": 0.9074682073959578,
+    "by_load": 0.00307392873636707
+   }
+  },
+  "nearest_neighbours": {
+   "features": "log power in 64 frequency bands, standardized",
+   "share_nearest_same_recording": 0.9911953945140535,
+   "share_nearest_other_recording_same_class": 0.008804605485946495,
+   "share_nearest_other_class": 0.0,
+   "median_ratio_same_to_other_recording": 0.5938088344615698,
+   "share_ratio_below_one": 0.9911953945140535,
+   "median_ratio_by_class": {
+    "B007": 0.5336884478381473,
+    "B014": 0.6128501056991618,
+    "B021": 0.42502400957280156,
+    "IR007": 0.39282141198315107,
+    "IR014": 0.49697604153512626,
+    "IR021": 0.5741160691854981,
+    "OR007@6": 0.5655113705733104,
+    "OR014@6": 0.5467195895854051,
+    "OR021@6": 0.6865611516813548,
+    "normal": 0.7307242539244603
+   }
+  }
+ },
+ "normal_resampled_to_12k": {
+  "n_windows": 2331,
+  "windows_per_class": {
+   "B007": 236,
+   "B014": 236,
+   "B021": 236,
+   "IR007": 237,
+   "IR014": 236,
+   "IR021": 236,
+   "OR007@6": 236,
+   "OR014@6": 236,
+   "OR021@6": 236,
+   "normal": 206
+  },
+  "label_by_recording_pure": 40,
+  "classes_backed_by_one_bearing": 10,
+  "label_by_load_mixed": 4,
+  "fault_vs_normal_oracle_by_bearing": 1.0,
+  "eta_squared": {
+   "rms": {
+    "by_recording": 0.9854530782979254,
+    "by_class": 0.9770970142816294,
+    "by_load": 0.005549757462734611
+   },
+   "kurtosis": {
+    "by_recording": 0.9038246648165817,
+    "by_class": 0.8953528894093034,
+    "by_load": 0.0009021257093849242
+   }
+  },
+  "nearest_neighbours": {
+   "features": "log power in 64 frequency bands, standardized",
+   "share_nearest_same_recording": 0.9935649935649936,
+   "share_nearest_other_recording_same_class": 0.006435006435006435,
+   "share_nearest_other_class": 0.0,
+   "median_ratio_same_to_other_recording": 0.5853819696893439,
+   "share_ratio_below_one": 0.9935649935649936,
+   "median_ratio_by_class": {
+    "B007": 0.6180901588143926,
+    "B014": 0.6907032068563197,
+    "B021": 0.4667536652319897,
+    "IR007": 0.39703386390937245,
+    "IR014": 0.5610598471284924,
+    "IR021": 0.6131477930378145,
+    "OR007@6": 0.5822829662358808,
+    "OR014@6": 0.574379523073257,
+    "OR021@6": 0.7166995453776903,
+    "normal": 0.5789761124813766
+   }
+  }
+ }
+}
