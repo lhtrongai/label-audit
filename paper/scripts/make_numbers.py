@@ -471,6 +471,31 @@ def main(audit, schedule_path):
                   f"{f(r.ceiling_f1_pair_inactive_pooled)} & {MODEL_NAMES[r.best_model]} & {f(r.best_f1)} \\\\")
     tables["iot_danger_thresholds"] = "\n".join(sw + ["\\bottomrule", "\\end{tabular}"])
 
+    # Doi chung am (scripts/negative_control.py): audit tren nhan dung
+    nc = load(os.path.join("negative_control", "summary.json"))
+    ni, ns = nc["iot"], nc["skab"]
+    assert ni["all_runs_pure"] and ni["always_active_share_labelled_rows_fault_acts"] == 1.0
+    m.update(
+        ncAlwaysActive=word(int(pd.read_csv(os.path.join(res, "negative_control", "iot_confirmation.csv")).always_active.sum())),
+        ncSubsetRuns=str(ni["subset_runs"]),
+        ncStepsDepartMin=down_pct(ni["always_active_min_share_steps_departing"]),
+        ncStopActShare=pct(ni["windowed_share_labelled_rows_fault_acts"]["emergency_stop"], 1),
+        ncObstacleActShare=pct(ni["windowed_share_labelled_rows_fault_acts"]["obstacle_near"], 1),
+        ncSubsetFlagAll=f(ni["subset_flag_all_f1"]),
+        ncSubsetUncalMin=f(ni["subset_f1_range"]["uncalibrated"][0]),
+        ncSubsetUncalMax=f(ni["subset_f1_range"]["uncalibrated"][1]),
+        ncSkabDraws=str(ns["draws"]),
+        ncSkabClockLow=f(ns["shifted_clock_f1_q025_median_q975"][0], 3),
+        ncSkabClockMedian=f(ns["shifted_clock_f1_q025_median_q975"][1], 3),
+        ncSkabClockHigh=f(ns["shifted_clock_f1_q025_median_q975"][2], 3),
+        ncSkabDiffLow=signed(ns["shifted_mean_diff_q025_median_q975"][0], 3),
+        ncSkabDiffHigh=signed(ns["shifted_mean_diff_q025_median_q975"][2], 3),
+        ncSkabOnsetsMax=str(ns["shifted_onsets_near_mark_max"]),
+        ncSkabFlagShare=pct(ns["share_draws_audit_flags_clock"], 0),
+    )
+    assert abs(ns["observed"]["clock_f1"] - sp["pooled_f1_clock_loeo"]) < 1e-12
+    assert abs(ns["shifted_flag_all_f1_q025_median_q975"][1] - sk["f1_flag_every_test_row"]) < 1e-12
+
     # Kiem dinh cap (Nadeau-Bengio, Holm trong tung task)
     pt = pd.read_csv(os.path.join(res, "paired", "tests.csv"))
 

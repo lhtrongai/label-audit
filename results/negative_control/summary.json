@@ -1,0 +1,54 @@
+{
+ "iot": {
+  "subset_rows": 96000,
+  "subset_runs": 80,
+  "subset_flag_all_f1": 0.9333333333333333,
+  "always_active_share_labelled_rows_fault_acts": 1.0,
+  "always_active_min_share_steps_departing": 0.9966666666666667,
+  "windowed_share_labelled_rows_fault_acts": {
+   "emergency_stop": 0.165,
+   "obstacle_near": 0.3983333333333333
+  },
+  "all_runs_pure": true,
+  "subset_f1_range": {
+   "calibrated": [
+    1.0,
+    1.0
+   ],
+   "uncalibrated": [
+    0.9897725874157202,
+    0.9979042596874464
+   ]
+  }
+ },
+ "skab": {
+  "observed": {
+   "clock_f1": 0.9541883798708874,
+   "flag_all_f1": 0.698403149950782,
+   "mean_diff": 0.25630111959735136,
+   "p": 9.828075039265624e-11,
+   "onsets_within_2s_of_600_test_rows": 29
+  },
+  "draws": 200,
+  "bin_width_s": 10,
+  "shifted_clock_f1_q025_median_q975": [
+   0.6680913255418435,
+   0.6936882546652031,
+   0.7027976023590906
+  ],
+  "shifted_flag_all_f1_q025_median_q975": [
+   0.698403149950782,
+   0.698403149950782,
+   0.698403149950782
+  ],
+  "shifted_mean_diff_q025_median_q975": [
+   -0.03191021165696484,
+   -0.003444864446791184,
+   0.0041139645073430655
+  ],
+  "shifted_onsets_near_mark_max": 2,
+  "shifted_onsets_near_mark_median": 0.0,
+  "share_draws_audit_flags_clock": 0.0,
+  "share_draws_clock_above_flag_all_pooled": 0.24
+ }
+}

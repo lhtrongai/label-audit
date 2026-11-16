@@ -1,0 +1,11 @@
+file,model,F1_mean,F1_sd
+calibrated,LogisticRegression,1.0,0.0
+calibrated,RandomForest,1.0,0.0
+calibrated,XGBoost,1.0,0.0
+calibrated,LightGBM,1.0,0.0
+calibrated,KNN,1.0,0.0
+uncalibrated,LogisticRegression,0.9922264878761193,0.00028113262162803276
+uncalibrated,RandomForest,0.9964741949115561,0.0003393786518880795
+uncalibrated,XGBoost,0.9979042596874464,0.00026852515501643256
+uncalibrated,LightGBM,0.9978802470037225,0.0003475599819365442
+uncalibrated,KNN,0.9897725874157202,0.00032738098521075445

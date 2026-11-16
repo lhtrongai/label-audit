@@ -84,20 +84,25 @@ def history_features(df: pd.DataFrame, cols: list[str], windows=WINDOWS,
     return pd.DataFrame(parts).reindex(df.index)
 
 
-def onset_profile(df: pd.DataFrame, z: float = 6.0) -> pd.DataFrame:
+def onset_profile(df: pd.DataFrame, z: float = 6.0, signature: dict | None = None,
+                  also_act_on: dict | None = None) -> pd.DataFrame:
     """For each fault, the steps at which its signature channel departs from the other
     scenarios at the same step.
 
     At every step, the mean over the 20 streams of the fault is compared with the mean
     over the streams of all other synthetic scenarios (normal_navigation is excluded
     because only it is calibrated to the real pilot), in units of the pooled standard
-    error. A step is active when |z| exceeds the threshold.
+    error. A step is active when |z| exceeds the threshold. ``signature`` and
+    ``also_act_on`` replace the module defaults (one channel per fault, and the other
+    scenarios that also move a channel).
     """
+    signature = SIGNATURE if signature is None else signature
+    also_act_on = ALSO_ACT_ON if also_act_on is None else also_act_on
     step = add_step(df)
     rows = []
-    for scen, col in SIGNATURE.items():
+    for scen, col in signature.items():
         # reference: synthetic scenarios that do not act on this channel
-        ref_mask = ~df.scenario_name.isin([scen, "normal_navigation", *ALSO_ACT_ON.get(col, [])])
+        ref_mask = ~df.scenario_name.isin([scen, "normal_navigation", *also_act_on.get(col, [])])
         a = df.loc[df.scenario_name == scen, col].groupby(step).agg(["mean", "var", "count"])
         b = df.loc[ref_mask, col].groupby(step).agg(["mean", "var", "count"])
         se = np.sqrt(a["var"] / a["count"] + b["var"] / b["count"]).replace(0, np.nan)

@@ -1,0 +1,10 @@
+scenario,always_active,runs,pure_runs,labelled_rows,share_labelled_rows_fault_acts_generator,confirm_channel,share_steps_channel_departs,first_departing_step,last_departing_step,audit_conclusion
+cpu_stress,True,10,10,12000,1.0,cpu_usage_percent,1.0,0,599,label right at row level
+network_delay,True,10,10,12000,1.0,network_latency_ms,1.0,0,599,label right at row level
+packet_loss,True,10,10,12000,1.0,packet_loss_percent,1.0,0,599,label right at row level
+multi_robot_interference,True,10,10,12000,1.0,obstacle_density,0.9966666666666667,0,599,label right at row level
+wheel_slip,True,10,10,12000,1.0,cmd_odom_slip_ratio,1.0,0,599,label right at row level
+low_battery,True,10,10,12000,1.0,battery_voltage_v,1.0,0,599,label right at row level
+lidar_noise,True,10,10,12000,1.0,lidar_outlier_rate,1.0,0,599,label right at row level
+emergency_stop,False,10,10,12000,0.165,emergency_stop_event,0.165,271,369,label at the wrong unit
+obstacle_near,False,10,10,12000,0.3983333333333333,min_lidar_distance_m,0.3983333333333333,181,419,label at the wrong unit
