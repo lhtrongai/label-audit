@@ -1,0 +1,31 @@
+{
+ "residual_r2": {
+  "KNN": {
+   "mean": -0.2015642360017042,
+   "min": -0.20583906133056518,
+   "max": -0.19758123141920625
+  },
+  "LightGBM": {
+   "mean": -0.0039464076896043475,
+   "min": -0.004966502611031931,
+   "max": -0.0028382068571519703
+  },
+  "RandomForest": {
+   "mean": -0.004814730800188505,
+   "min": -0.0057151619136344145,
+   "max": -0.0023991789939663555
+  }
+ },
+ "residual_r2_max_over_models_and_folds": -0.0023991789939663555,
+ "oracle_out_of_fold_r2_pooled": 0.9773875995647847,
+ "oracle_out_of_fold_r2_fold_mean": 0.9773875491066679,
+ "eta_squared_scenario": 0.9773923161805073,
+ "eta_squared_run": 0.9774098379722327,
+ "run_within_scenario_share_of_residual": 0.0007750370124286793,
+ "run_within_scenario_F": 1.0333223941033995,
+ "run_within_scenario_df": [
+  90,
+  119900
+ ],
+ "run_within_scenario_p": 0.39337360281622796
+}

@@ -520,6 +520,19 @@ def main(audit, schedule_path):
            "\\bottomrule", "\\end{tabular}"]
     tables["iot_provenance"] = "\n".join(pb)
 
+    # Residual check cua severity tren moi fold (scripts/iot_severity_residual.py)
+    sr = load(os.path.join("iot_severity_residual", "summary.json"))
+    rr = sr["residual_r2"]
+    m.update(iotResidLgbMean=signed(rr["LightGBM"]["mean"]), iotResidRfMean=signed(rr["RandomForest"]["mean"]),
+             iotResidKnnMean=signed(rr["KNN"]["mean"], 3),
+             iotResidMaxAll=signed(sr["residual_r2_max_over_models_and_folds"]),
+             iotSevOracleOOF=f(sr["oracle_out_of_fold_r2_pooled"]),
+             iotSevEtaSqRun=f(sr["eta_squared_run"]),
+             iotSevRunShareResid=pct(sr["run_within_scenario_share_of_residual"], 2),
+             iotSevRunF=f(sr["run_within_scenario_F"], 2), iotSevRunP=f(sr["run_within_scenario_p"], 2),
+             iotSevRunDfA=str(sr["run_within_scenario_df"][0]), iotSevRunDfB=thousands(sr["run_within_scenario_df"][1]))
+    assert abs(sr["eta_squared_scenario"] - ri["severity_eta_squared_by_scenario"]["eta_squared"]) < 1e-12
+
     # Nhan danger (scripts/iot_danger.py): test trong tung kich ban va quet nguong
     dz = load(os.path.join("iot_danger", "summary.json"))
     wd = pd.read_csv(os.path.join(res, "iot_danger", "within_scenario.csv")).set_index("scenario")
