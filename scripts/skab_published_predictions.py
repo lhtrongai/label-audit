@@ -13,9 +13,9 @@ is matched to its experiment by its timestamps.
 1. bin widths: the elapsed-time rule (bins chosen on the other 33 experiments, pooled F1
    on the test rows) for every integer width from 1 to 60 s;
 2. pooled F1 of every published prediction set, on the rows it predicts;
-3. paired comparison, experiment by experiment, of the rule (10 s bins) with Conv-AE and
-   with MSET on the same test rows: corrected resampled t-test over the 34
-   leave-one-experiment-out resamples, Wilcoxon signed-rank test, wins;
+3. paired comparison, experiment by experiment, of the rule (10 s bins) with Conv-AE,
+   with MSET and with flagging every row on the same test rows: corrected resampled
+   t-test over the 34 leave-one-experiment-out resamples, Wilcoxon signed-rank test, wins;
 4. drift check: on test rows labelled normal, the alarm rate of each detector inside and
    outside the scheduled window (600 s to 1020 s after the recording starts).
 
@@ -42,6 +42,10 @@ from label_audit import oracle_f1_sweep  # noqa: E402
 from robotic_iot.paired_tests import corrected_t  # noqa: E402
 
 PAIRED = {"Conv_AE": "Conv-AE", "MSET": "MSET"}
+# prediction files of the repository against the entries of its leaderboard table
+LEADERBOARD_FILES = {"ConvAE": "Conv_AE", "MSET": "MSET", "TsqQ": "T2-q", "LSTMAE": "LSTM_AE", "Tsq": "T2",
+                     "LSTMVAE": None, "VanillaLSTM": "Vanilla_LSTM", "VanillaAE": "Vanilla_AE",
+                     "MSCRED": "MSCRED", "IForest": "Isolation_Forest"}
 BIN_S = 10
 WINDOW_S = (600, 1020)
 
@@ -120,9 +124,10 @@ def main(skab: str) -> dict:
         r = {"experiment": e, "n_test": int(te.sum()), "n_train": int((~te).sum()), "f1_clock": f1(y[te], clock[te])}
         for name in PAIRED:
             r[f"f1_{name}"] = f1(y[te], preds[name][te].astype(int).to_numpy())
+        r["f1_flag_all"] = f1(y[te], np.ones(int(te.sum()), dtype=int))
         per_exp.append(r)
     pe = pd.DataFrame(per_exp)
-    for name, label in PAIRED.items():
+    for name, label in {**PAIRED, "flag_all": "flag every row"}.items():
         diff = pe["f1_clock"] - pe[f"f1_{name}"]
         t = corrected_t(diff, pe["n_train"], pe["n_test"])
         w = stats.wilcoxon(pe["f1_clock"], pe[f"f1_{name}"], alternative="two-sided")
@@ -153,6 +158,9 @@ def main(skab: str) -> dict:
                             "median_f1": float(sweep.pooled_f1.median()),
                             "widths_below_leaderboard_best": int((sweep.pooled_f1 <= 0.78).sum())},
         "clock_rule_f1_10s": f1(y, clock),
+        "leaderboard_entries": len(LEADERBOARD_FILES),
+        "leaderboard_entries_with_predictions": sum(v is not None and v in preds for v in LEADERBOARD_FILES.values()),
+        "prediction_files_not_on_leaderboard": sorted(set(preds) - set(v for v in LEADERBOARD_FILES.values() if v)),
         "published_predictions": published,
         "paired_with_published": tests,
         "per_experiment": pe.to_dict("records"),

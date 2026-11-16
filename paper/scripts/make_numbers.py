@@ -176,6 +176,10 @@ def main(audit, schedule_path):
         teTwoStateTest=f(tdt["transient_detector"]["two_state_value"], 5),
         teTransientDetTrain=f(tdr["transient_detector"]["binary_f1"]),
         teTwoStateTrain=f(tdr["transient_detector"]["two_state_value"]),
+        teTransientFirstN=str(tdt["transient"]["first_samples"]),
+        teCausalAccTest=up(tdt["causal_bound"]["accuracy_bound_causal"]),
+        teCausalAccTrain=up(tdr["causal_bound"]["accuracy_bound_causal"]),
+        teStoredDigits=word(max(v["max_significant_digits"] for v in td["stored_precision"].values())),
     )
     assert abs(tdt["transient_detector"]["two_state_value"] - te["ceiling_design_only"]["binary_f1_ceiling"]) < 1e-12
     assert abs(tdr["transient_detector"]["two_state_value"] - tr["ceiling_design_only"]["binary_f1_ceiling"]) < 1e-12
@@ -190,15 +194,18 @@ def main(audit, schedule_path):
         coelhoGainBound=f(te["ceiling_design_only"]["row_share_label_faulty_but_state_fault_free"]),
     )
     rows = []
-    for name, part in (("Training", tr), ("Test", te)):
+    for name, part, det in (("Training", tr, tdr), ("Test", te, tdt)):
         oc, ed, cd = part["onset_check"], part["exact_duplicates"], part["ceiling_design_only"]
         rows.append(f"{name} & {thousands(part['n_rows'])} & {oc['n_samples']} & {oc['onset_sample_documented']} & "
                     f"{pct(ed['row_share_in_conflicting_inputs'])} & {up(ed['accuracy_ceiling_from_duplicates_alone'])} & "
-                    f"{up(cd['multiclass_accuracy_ceiling'])} & {f(cd['binary_f1_ceiling'])} & {f(cd['binary_f1_flag_every_row'])} \\\\")
+                    f"{up(cd['multiclass_accuracy_ceiling'])} & {f(cd['binary_f1_ceiling'])} & "
+                    f"{up(det['fingerprint_binary_bound']['binary_f1_bound_any_per_sample_function'])} & "
+                    f"{f(cd['binary_f1_flag_every_row'])} \\\\")
     tables["tep_details"] = "\n".join([
-        "\\begin{tabular}{lrrrrrrrr}", "\\toprule",
+        "\\begin{tabular}{lrrrrrrrrr}", "\\toprule",
         "Partition & Rows & \\shortstack{Samples\\\\per run} & \\shortstack{Onset\\\\after} & \\shortstack{Rows in\\\\conflicting sets} & "
-        "\\shortstack{Fingerprint\\\\bound} & \\shortstack{Onset\\\\bound} & \\shortstack{Two-state\\\\binary F1} & \\shortstack{Flag\\\\all} \\\\",
+        "\\shortstack{Fingerprint\\\\bound} & \\shortstack{Onset\\\\bound} & \\shortstack{Two-state\\\\binary F1} & "
+        "\\shortstack{Fingerprint\\\\binary bound} & \\shortstack{Flag\\\\all} \\\\",
         "\\midrule", *rows, "\\bottomrule", "\\end{tabular}"])
 
     # ------------------------------------------------------------------ SKAB
@@ -245,6 +252,10 @@ def main(audit, schedule_path):
         m.update({f"skabVs{key}Diff": f(t["mean_diff"], 3), f"skabVs{key}Low": f(t["ci95_low"], 3),
                   f"skabVs{key}High": f(t["ci95_high"], 3), f"skabVs{key}P": pval(t["p"]),
                   f"skabVs{key}WilcoxonP": pval(t["wilcoxon_p"]), f"skabVs{key}Wins": str(t["rule_wins"])})
+    fa = pp["paired_with_published"]["flag every row"]
+    assert abs(fa["p"] - sp["clock_vs_flag_every_row_corrected_t"]["p"]) < 1e-15
+    m.update(skabPredOnLeaderboard=word(pp["leaderboard_entries_with_predictions"]),
+             skabVsFlagAllWilcoxonP=pval(fa["wilcoxon_p"]), skabVsFlagAllWins=str(fa["rule_wins"]))
     dr = pp["drift_alarm_rate_normal_rows"]
     m.update(skabDriftNormalInside=str(dr["MSET"]["normal_rows_inside"]),
              skabDriftMSETIn=pct(dr["MSET"]["alarm_rate_inside"], 1), skabDriftMSETOut=pct(dr["MSET"]["alarm_rate_outside"], 1),

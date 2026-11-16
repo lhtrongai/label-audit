@@ -520,6 +520,10 @@
    ],
    "faults_with_identical_rows": 10
   },
+  "causal_bound": {
+   "accuracy_bound_causal": 0.9483013333333333,
+   "accuracy_bound_single_sample_same_count": 0.9482948571428571
+  },
   "fingerprint_binary_bound": {
    "binary_f1_bound_any_per_sample_function": 0.9965313732491318,
    "precision": 0.9930867260651699,
@@ -529,7 +533,8 @@
   },
   "transient": {
    "auc_early_vs_late": 0.97040472125,
-   "auc_first_10_vs_late": 0.9974118391666666
+   "auc_first_10_vs_late": 0.9974118391666666,
+   "first_samples": 10
   },
   "transient_detector": {
    "binary_f1": 0.9950224113323328,
@@ -1110,6 +1115,10 @@
    ],
    "faults_with_identical_rows": 10
   },
+  "causal_bound": {
+   "accuracy_bound_causal": 0.8350479166666667,
+   "accuracy_bound_single_sample_same_count": 0.8350462301587301
+  },
   "fingerprint_binary_bound": {
    "binary_f1_bound_any_per_sample_function": 0.994702432436003,
    "precision": 0.9894606975388711,
@@ -1119,12 +1128,39 @@
   },
   "transient": {
    "auc_early_vs_late": 0.6869986572187501,
-   "auc_first_10_vs_late": 0.9958014464999999
+   "auc_first_10_vs_late": 0.9958014464999999,
+   "first_samples": 10
   },
   "transient_detector": {
    "binary_f1": 0.9756410060207925,
    "two_state_value": 0.975609756097561,
    "normal_rows_flagged_share": 0.98691875
+  }
+ },
+ "stored_precision": {
+  "TEP_FaultFree_Training": {
+   "n_values": 13000000,
+   "n_distinct": 185900,
+   "max_significant_digits": 5,
+   "values_by_digits": {
+    "1": 1001,
+    "2": 13462,
+    "3": 113338,
+    "4": 1202723,
+    "5": 11669476
+   }
+  },
+  "TEP_FaultFree_Testing": {
+   "n_values": 24960000,
+   "n_distinct": 211574,
+   "max_significant_digits": 5,
+   "values_by_digits": {
+    "1": 1988,
+    "2": 25472,
+    "3": 217790,
+    "4": 2304217,
+    "5": 22410533
+   }
   }
  }
 }

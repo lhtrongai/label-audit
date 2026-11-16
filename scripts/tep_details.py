@@ -1,7 +1,9 @@
 """Tennessee Eastman (Rieth et al. 2017): details behind the audit's bounds.
 
 Usage:
-    python scripts/tep_details.py PARQUET_DIR      # files written by tep_to_parquet.py
+    python scripts/tep_details.py PARQUET_DIR [RDATA_DIR]
+    # PARQUET_DIR: files written by tep_to_parquet.py; RDATA_DIR: the original files,
+    # read at full precision for the check of stored significant digits
 
 Three additions to scripts/audit_tep.py, per partition (training: onset after sample
 20 of 500; testing: after sample 160 of 960):
@@ -16,7 +18,13 @@ Three additions to scripts/audit_tep.py, per partition (training: onset after sa
 3. the start-up transient: a per-sample LightGBM classifier, five folds grouped by
    simulationRun, separates early from late samples of the fault-free runs (AUC); a
    detector that flags every faulty state, and a row in normal state only when it looks
-   early, is scored in binary F1 against the two-state value of audit_tep.py.
+   early, is scored in binary F1 against the two-state value of audit_tep.py;
+4. the accuracy bound for causal models: a model that reads a sample and the samples
+   before it in its run cannot separate two runs whose prefixes are identical, so the
+   sets of runs with identical prefixes play the role of the fingerprint sets; the same
+   count on single samples is reported for comparison with audit_tep.py;
+5. stored precision: the number of significant digits of the process variables in the
+   original fault-free files, read as float64.
 
 Writes results/tep_details.json and results/tep_post_onset_conflicts.csv.
 """
@@ -84,6 +92,46 @@ def post_onset_conflicts(x0, x1, faults, onset):
     }
 
 
+def causal_accuracy_bound(x0, x1) -> dict:
+    """Accuracy bound for models that read a sample and its past.
+
+    At (run, sample) the fault-free row and every faulty row whose run prefix up to that
+    sample is identical form a set of identical inputs with different labels, one per
+    condition; every model gets at most one of them right. Faulty runs that only match
+    each other are not counted, so the bound is valid but may be slightly loose."""
+    same = (x1 == x0[None]).all(axis=3)                 # (fault, run, sample)
+    prefix = np.logical_and.accumulate(same, axis=2)
+    n_rows = (x1.shape[0] + 1) * x1.shape[1] * x1.shape[2]
+    return {"accuracy_bound_causal": float(1 - prefix.sum() / n_rows),
+            "accuracy_bound_single_sample_same_count": float(1 - same.sum() / n_rows)}
+
+
+def significant_digits(rdata_dir: Path) -> dict:
+    """Largest number of significant digits of any stored value, per fault-free file:
+    for each distinct float64, the fewest digits that reproduce it to within four units
+    in the last place."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from rdata_columns import read_dataframe_columns
+    out = {}
+    for name in ("TEP_FaultFree_Training", "TEP_FaultFree_Testing"):
+        cols = read_dataframe_columns(str(rdata_dir / f"{name}.RData"), {i: "float64" for i in range(3, 55)})
+        x = np.concatenate([np.asarray(v, dtype=np.float64) for v in cols.values()])
+        def digits(v: float) -> int:
+            # fewest significant digits that reproduce the value up to a few units in the
+            # last place (a few stored values carry a binary artefact, e.g. 0.0042196000000000004)
+            for k in range(1, 18):
+                if abs(float(f"{v:.{k - 1}e}") - v) <= 4 * np.spacing(abs(v)):
+                    return k
+            return 17
+        u, n = np.unique(x, return_counts=True)
+        d = np.array([digits(v) for v in u])
+        counts = pd.Series(n).groupby(d).sum().sort_index()
+        out[name] = {"n_values": int(len(x)), "n_distinct": int(len(u)),
+                     "max_significant_digits": int(counts.index.max()),
+                     "values_by_digits": {int(k): int(v) for k, v in counts.items()}}
+    return out
+
+
 def fingerprint_binary_bound(dirpath: Path, free: str, fault: str) -> dict:
     """Sorted sweep over sets of identical inputs: the exact binary F1 bound for any
     deterministic function of one sample."""
@@ -101,6 +149,9 @@ def fingerprint_binary_bound(dirpath: Path, free: str, fault: str) -> dict:
             "recall": s.best_recall, "flag_all_f1": float(2 * pos / (1 + pos)), "n_cells": s.n_levels}
 
 
+TRANSIENT_FIRST = 10  # first samples of a run compared with the samples after onset
+
+
 def transient(x0, onset, n_t):
     """Early-versus-late classifier on the fault-free runs, out of fold by simulationRun."""
     n_run = x0.shape[0]
@@ -113,7 +164,7 @@ def transient(x0, onset, n_t):
         m = LGBMClassifier(n_estimators=100, random_state=42, verbose=-1, n_jobs=-1).fit(X[a], early[a])
         score[b] = m.predict_proba(X[b])[:, 1]
     late = sample > onset
-    first10 = sample <= 10
+    first10 = sample <= TRANSIENT_FIRST
     return score.reshape(n_run, n_t), {
         "auc_early_vs_late": float(roc_auc_score(early, score)),
         "auc_first_10_vs_late": float(roc_auc_score(np.r_[np.ones(first10.sum()), np.zeros(late.sum())],
@@ -142,7 +193,7 @@ def transient_detector(score, onset, n_fault):
             "normal_rows_flagged_share": float((best + 1) / len(s))}
 
 
-def main(dirpath: str) -> dict:
+def main(dirpath: str, rdata_dir: str | None = None) -> dict:
     dirpath = Path(dirpath)
     out = {}
     conflict_rows = []
@@ -157,6 +208,7 @@ def main(dirpath: str) -> dict:
         x1 = load_cube(dirpath / f"{fault}.parquet", len(faults), n_run, n_t, variables)
         log(f"{split}: loaded")
         conf = post_onset_conflicts(x0, x1, faults, onset)
+        causal = causal_accuracy_bound(x0, x1)
         for r in conf["per_fault"]:
             conflict_rows.append({"partition": split, **r})
         del x1
@@ -165,21 +217,25 @@ def main(dirpath: str) -> dict:
         score, auc = transient(x0, onset, n_t)
         det = transient_detector(score, onset, len(faults))
         log(f"{split}: transient AUC {auc['auc_early_vs_late']:.4f}, detector F1 {det['binary_f1']:.5f}")
-        out[split] = {"onset": onset, "n_samples": n_t, "post_onset_conflicts": conf,
-                      "fingerprint_binary_bound": fb, "transient": auc, "transient_detector": det}
+        out[split] = {"onset": onset, "n_samples": n_t, "post_onset_conflicts": conf, "causal_bound": causal,
+                      "fingerprint_binary_bound": fb, "transient": {**auc, "first_samples": TRANSIENT_FIRST},
+                      "transient_detector": det}
+    if rdata_dir:
+        out["stored_precision"] = significant_digits(Path(rdata_dir))
     (ROOT / "results" / "tep_details.json").write_text(json.dumps(out, indent=1))
     pd.DataFrame(conflict_rows).to_csv(ROOT / "results" / "tep_post_onset_conflicts.csv", index=False)
-    for split, r in out.items():
+    for split, r in ((k, v) for k, v in out.items() if k in SPLITS):
         c = r["post_onset_conflicts"]
         print(f"== {split}: post-onset identical {c['share_post_onset_identical']:.5f}, in the stretch after onset "
               f"{c['share_identical_rows_in_stretch_after_onset']:.4f}, latest {c['max_samples_since_onset_identical']} "
               f"samples after onset, faults with identical rows {c['faults_with_identical_rows']}")
         print(f"   fingerprint binary bound {r['fingerprint_binary_bound']}")
         print(f"   transient {r['transient']}, detector {r['transient_detector']}")
+        print(f"   causal bound {r['causal_bound']}")
     return out
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
-    main(sys.argv[1])
+    main(*sys.argv[1:3])
