@@ -448,6 +448,29 @@ def main(audit, schedule_path):
            "\\bottomrule", "\\end{tabular}"]
     tables["iot_provenance"] = "\n".join(pb)
 
+    # Nhan danger (scripts/iot_danger.py): test trong tung kich ban va quet nguong
+    dz = load(os.path.join("iot_danger", "summary.json"))
+    wd = pd.read_csv(os.path.join(res, "iot_danger", "within_scenario.csv")).set_index("scenario")
+    ts_d = pd.read_csv(os.path.join(res, "iot_danger", "threshold_sweep.csv")).set_index("threshold")
+    m.update(iotDangerWithinModel=MODEL_NAMES[dz["model_within"]], iotDangerWithinPerm=str(dz["n_perm"]),
+             iotDangerWithinAucMin=f(dz["within_auc_range"][0], 3), iotDangerWithinAucMax=f(dz["within_auc_range"][1], 3),
+             iotDangerWithinPMin=f(dz["within_min_p"], 2))
+    for scen, key in (("wheel_slip", "Slip"), ("low_battery", "Battery"), ("cpu_stress", "Cpu"), ("packet_loss", "Loss")):
+        m[f"iotDangerWithinAuc{key}"] = f(wd.loc[scen, "auc"], 3)
+        m[f"iotDangerWithinP{key}"] = f(wd.loc[scen, "p_two_sided"], 2)
+    m.update(iotDangerSweepLow=f(min(ts_d.index), 2), iotDangerSweepHigh=f(max(ts_d.index), 2),
+             iotDangerSweepGapMin=f(dz["min_gap_over_model_thresholds"], 3),
+             iotDangerSweepGapMax=f(dz["max_gap_over_model_thresholds"], 3),
+             iotDangerSweepPooledGapMin=f(dz["gap_to_pooled_range"][0], 3),
+             iotDangerSweepPooledGapMax=f(dz["gap_to_pooled_range"][1], 3))
+    assert dz["best_below_ceiling_everywhere"]
+    sw = ["\\begin{tabular}{lcccccc}", "\\toprule",
+          "Threshold & Danger share & Flag all & Ceiling & Ceiling, pair pooled & Best model & Best F1 \\\\", "\\midrule"]
+    for t, r in ts_d.iterrows():
+        sw.append(f"{t:.2f} & {pct(r.positive_rate, 1)} & {f(r.flag_all_f1)} & {f(r.ceiling_f1)} & "
+                  f"{f(r.ceiling_f1_pair_inactive_pooled)} & {MODEL_NAMES[r.best_model]} & {f(r.best_f1)} \\\\")
+    tables["iot_danger_thresholds"] = "\n".join(sw + ["\\bottomrule", "\\end{tabular}"])
+
     # Kiem dinh cap (Nadeau-Bengio, Holm trong tung task)
     pt = pd.read_csv(os.path.join(res, "paired", "tests.csv"))
 

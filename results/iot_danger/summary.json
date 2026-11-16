@@ -1,0 +1,21 @@
+{
+ "model_within": "XGBoost",
+ "n_perm": 100,
+ "within_mean_auc": 0.46963829657229417,
+ "within_auc_range": [
+  0.383059265442404,
+  0.50401334898574
+ ],
+ "within_min_p": 0.1485148514851485,
+ "threshold_grid": [
+  0.6,
+  0.8
+ ],
+ "max_gap_over_model_thresholds": 0.31158632216260407,
+ "min_gap_over_model_thresholds": 0.08079622467173753,
+ "best_below_ceiling_everywhere": true,
+ "gap_to_pooled_range": [
+  0.028345458339434693,
+  0.10648166871453046
+ ]
+}
