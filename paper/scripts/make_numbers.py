@@ -196,6 +196,28 @@ def main(audit, schedule_path):
         skabBootLow=f(sp["pooled_f1_clock_bootstrap_95"][0], 3),
         skabBootHigh=f(sp["pooled_f1_clock_bootstrap_95"][1], 3),
     )
+    # Quet du do rong bin va so sanh cap voi predictions cong bo (scripts/skab_published_predictions.py)
+    pp = load("skab_published_predictions.json")
+    bw = pp["bin_width_sweep"]
+    assert abs(pp["clock_rule_f1_10s"] - sp["pooled_f1_clock_loeo"]) < 1e-12
+    m.update(skabSweepMin=f(bw["min_f1"]), skabSweepMinWidth=str(bw["min_width_s"]),
+             skabSweepMax=f(bw["max_f1"]), skabSweepMaxWidth=str(bw["max_width_s"]),
+             skabSweepMedian=f(bw["median_f1"], 3), skabSweepWidthsBelowBest=str(bw["widths_below_leaderboard_best"]))
+    pub = pp["published_predictions"]
+    m.update(skabPredConvAE=f(pub["Conv_AE"]["pooled_f1"]), skabPredMSET=f(pub["MSET"]["pooled_f1"]),
+             skabPredMSCREDRows=thousands(pub["MSCRED"]["rows_predicted"]),
+             skabPredVanillaLSTMRows=thousands(pub["Vanilla_LSTM"]["rows_predicted"]),
+             skabPredSets=word(len(pub)), skabTestRows=thousands(pp["test_rows"]))
+    for key, name in (("ConvAE", "Conv-AE"), ("MSET", "MSET")):
+        t = pp["paired_with_published"][name]
+        m.update({f"skabVs{key}Diff": f(t["mean_diff"], 3), f"skabVs{key}Low": f(t["ci95_low"], 3),
+                  f"skabVs{key}High": f(t["ci95_high"], 3), f"skabVs{key}P": pval(t["p"]),
+                  f"skabVs{key}WilcoxonP": pval(t["wilcoxon_p"]), f"skabVs{key}Wins": str(t["rule_wins"])})
+    dr = pp["drift_alarm_rate_normal_rows"]
+    m.update(skabDriftNormalInside=str(dr["MSET"]["normal_rows_inside"]),
+             skabDriftMSETIn=pct(dr["MSET"]["alarm_rate_inside"], 1), skabDriftMSETOut=pct(dr["MSET"]["alarm_rate_outside"], 1),
+             skabDriftConvAEIn=pct(dr["Conv_AE"]["alarm_rate_inside"], 1), skabDriftConvAEOut=pct(dr["Conv_AE"]["alarm_rate_outside"], 1))
+
     best = max(SKAB_LEADERBOARD.values())
     assert abs(best - sk["leaderboard_best_f1"]) < 1e-9
     m.update(skabEntries=str(len(SKAB_LEADERBOARD)), skabBestPublished=f"{best:.2f}",
