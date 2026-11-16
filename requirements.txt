@@ -14,6 +14,8 @@ xgboost==3.4.1
 lightgbm==4.7.0
 matplotlib==3.11.2
 seaborn==0.13.2
+# parquet files of the Tennessee Eastman scripts and the voraus-AD metadata check
+pyarrow==26.0.1
 nbformat
 nbclient
 ipykernel
