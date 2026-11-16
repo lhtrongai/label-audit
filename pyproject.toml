@@ -10,13 +10,15 @@ readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 authors = [{ name = "Trong Hoang Le" }]
+# the audit module itself needs only these; the pinned environment for every script,
+# notebook and test (robotic IoT case study included) is requirements.txt
 dependencies = ["numpy>=1.23", "pandas>=1.5", "scikit-learn>=1.6"]
 
 [project.optional-dependencies]
 test = ["pytest>=7", "scipy>=1.9"]
 
 [tool.setuptools]
-packages = ["label_audit"]
+packages = ["label_audit", "robotic_iot"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

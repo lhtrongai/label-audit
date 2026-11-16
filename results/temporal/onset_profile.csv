@@ -1,0 +1,10 @@
+scenario,channel,first_active_step,last_active_step,n_active_steps,active_share
+cpu_stress,cpu_usage_percent,0,599,600,1.0
+network_delay,network_latency_ms,0,599,600,1.0
+packet_loss,packet_loss_percent,0,599,600,1.0
+multi_robot_interference,network_latency_ms,2,599,309,0.515
+wheel_slip,cmd_odom_slip_ratio,0,599,600,1.0
+low_battery,battery_voltage_v,0,599,600,1.0
+lidar_noise,lidar_outlier_rate,0,599,600,1.0
+emergency_stop,emergency_stop_event,271,369,99,0.165
+obstacle_near,min_lidar_distance_m,181,419,239,0.3983333333333333

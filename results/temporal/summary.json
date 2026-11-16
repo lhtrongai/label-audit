@@ -1,0 +1,132 @@
+{
+ "streams_per_run": 2,
+ "rows_per_stream": 600,
+ "onset": [
+  {
+   "scenario": "cpu_stress",
+   "channel": "cpu_usage_percent",
+   "first_active_step": 0,
+   "last_active_step": 599,
+   "n_active_steps": 600,
+   "active_share": 1.0
+  },
+  {
+   "scenario": "network_delay",
+   "channel": "network_latency_ms",
+   "first_active_step": 0,
+   "last_active_step": 599,
+   "n_active_steps": 600,
+   "active_share": 1.0
+  },
+  {
+   "scenario": "packet_loss",
+   "channel": "packet_loss_percent",
+   "first_active_step": 0,
+   "last_active_step": 599,
+   "n_active_steps": 600,
+   "active_share": 1.0
+  },
+  {
+   "scenario": "multi_robot_interference",
+   "channel": "network_latency_ms",
+   "first_active_step": 2,
+   "last_active_step": 599,
+   "n_active_steps": 309,
+   "active_share": 0.515
+  },
+  {
+   "scenario": "wheel_slip",
+   "channel": "cmd_odom_slip_ratio",
+   "first_active_step": 0,
+   "last_active_step": 599,
+   "n_active_steps": 600,
+   "active_share": 1.0
+  },
+  {
+   "scenario": "low_battery",
+   "channel": "battery_voltage_v",
+   "first_active_step": 0,
+   "last_active_step": 599,
+   "n_active_steps": 600,
+   "active_share": 1.0
+  },
+  {
+   "scenario": "lidar_noise",
+   "channel": "lidar_outlier_rate",
+   "first_active_step": 0,
+   "last_active_step": 599,
+   "n_active_steps": 600,
+   "active_share": 1.0
+  },
+  {
+   "scenario": "emergency_stop",
+   "channel": "emergency_stop_event",
+   "first_active_step": 271,
+   "last_active_step": 369,
+   "n_active_steps": 99,
+   "active_share": 0.165
+  },
+  {
+   "scenario": "obstacle_near",
+   "channel": "min_lidar_distance_m",
+   "first_active_step": 181,
+   "last_active_step": 419,
+   "n_active_steps": 239,
+   "active_share": 0.3983333333333333
+  }
+ ],
+ "pair_rows_by_phase": {
+  "emergency_stop:before": 5420,
+  "obstacle_near:active": 4780,
+  "emergency_stop:after": 4600,
+  "obstacle_near:before": 3620,
+  "obstacle_near:after": 3600,
+  "emergency_stop:active": 1980
+ },
+ "pair_separability_xgboost": {
+  "inactive (before or after)": {
+   "rows": 17240,
+   "chance_accuracy": 0.5812064965197216,
+   "accuracy_single": 0.6034222737819026,
+   "accuracy_sd_single": 0.02581994978504832,
+   "accuracy_window_all": 0.7971577726218098,
+   "accuracy_sd_window_all": 0.04117414361910226
+  },
+  "before onset": {
+   "rows": 9040,
+   "chance_accuracy": 0.5995575221238938,
+   "accuracy_single": 0.5686946902654868,
+   "accuracy_sd_single": 0.03594945536310322,
+   "accuracy_window_all": 0.6277654867256637,
+   "accuracy_sd_window_all": 0.07224137372725833
+  }
+ },
+ "ceilings_with_pair_pooled": {
+  "inactive (before or after)": {
+   "severity_eta_squared": 0.8372449665983782,
+   "F1": 0.7936373566357182,
+   "k": 4,
+   "flagged": [
+    "emergency_stop",
+    "wheel_slip",
+    "pair_pooled",
+    "low_battery"
+   ]
+  },
+  "before onset": {
+   "severity_eta_squared": 0.9052755806762579,
+   "F1": 0.8346639862148191,
+   "k": 4,
+   "flagged": [
+    "emergency_stop",
+    "wheel_slip",
+    "pair_pooled",
+    "low_battery"
+   ]
+  }
+ },
+ "residual_R2_holdout_lightgbm": {
+  "single": -0.003918132602275692,
+  "window_all": -0.00490852566425537
+ }
+}

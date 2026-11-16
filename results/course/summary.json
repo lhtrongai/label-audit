@@ -1,0 +1,124 @@
+{
+ "n_rows": 120000,
+ "n_runs": 100,
+ "n_features": 29,
+ "positive_rate_danger": 0.25016666666666665,
+ "purity": {
+  "anomaly_label": {
+   "pure_runs": 100,
+   "mixed_runs": 0
+  },
+  "severity_high": {
+   "pure_runs": 60,
+   "mixed_runs": 40
+  }
+ },
+ "transitions_mixed_runs_median": 171.0,
+ "closed_form_mae_pp": 0.059286132002903245,
+ "eta_squared": 0.9773923161805073,
+ "pooled_within_sd": 0.033829323549435235,
+ "oracle_best_k": 3,
+ "oracle_best_F1": 0.8804301726749469,
+ "oracle_subset": [
+  "emergency_stop",
+  "wheel_slip",
+  "low_battery"
+ ],
+ "latency_above_100ms_by_scenario": {
+  "network_delay": 6713,
+  "packet_loss": 254,
+  "multi_robot_interference": 21
+ },
+ "mutual_information": {
+  "global_sum_MI": 1.385299950040079,
+  "conditioned_mean_sum_MI": 0.03224785230528654,
+  "ratio": 0.023278606416143707,
+  "per_scenario": [
+   {
+    "scenario": "wheel_slip",
+    "sum_MI": 0.0381954870457073,
+    "top_feature": "device_temperature_c"
+   },
+   {
+    "scenario": "low_battery",
+    "sum_MI": 0.04910806607739371,
+    "top_feature": "cmd_angular_velocity_rps"
+   },
+   {
+    "scenario": "cpu_stress",
+    "sum_MI": 0.03787596868833343,
+    "top_feature": "ros_topic_rate_hz"
+   },
+   {
+    "scenario": "packet_loss",
+    "sum_MI": 0.003811887409711723,
+    "top_feature": "emergency_stop_event"
+   }
+  ]
+ },
+ "holdout": {
+  "train_rows": 96000,
+  "test_rows": 24000,
+  "train_runs": 80,
+  "test_runs": 20,
+  "test_positive_rate_danger": 0.304125,
+  "scenarios_in_test": 9,
+  "missing_scenarios": [
+   "multi_robot_interference"
+  ],
+  "residual_R2": -0.003918132602275692,
+  "substitution": {
+   "danger_F1_direct": 0.6793080003021833,
+   "danger_F1_lookup_predicted_scenario": 0.7014290693621471,
+   "danger_F1_lookup_true_scenario": 0.9054079877699216,
+   "severity_R2_direct": 0.7611116458103531,
+   "severity_R2_hard_lookup": 0.5885853709559018,
+   "severity_R2_soft_lookup": 0.7245962520604596,
+   "corr_soft_lookup_vs_direct": 0.9798353844640401
+  },
+  "scenario_detail": {
+   "absent_classes": [
+    4
+   ],
+   "predicted_absent_class": 47
+  },
+  "danger_per_timestamp_detail": {
+   "TN": 15259,
+   "FP": 1442,
+   "FN": 2803,
+   "TP": 4496
+  }
+ },
+ "cv_danger_fold_positive_rates": [
+  0.250125,
+  0.2833333333333333,
+  0.29633333333333334,
+  0.15479166666666666,
+  0.26625
+ ],
+ "derived": {
+  "gap_severity_to_eta2": 0.13501062258979746,
+  "gap_scenario_to_1": 0.0629511033192095,
+  "gap_danger_to_oracle": 0.15258054610518468,
+  "linear_over_best_severity_pct": 95.40429099384787,
+  "linear_over_baseline_severity_pct": 95.60650514301506,
+  "linear_over_best_scenario_pct": 98.73038959882857,
+  "linear_over_best_danger_pct": 96.51881618098633,
+  "scenario_best_minus_baseline": 0.010348896680790531,
+  "scenario_spread_5_models": 0.020568572180237887,
+  "holdout_minus_cv_severity": -0.08127004778035674,
+  "holdout_minus_cv_scenario": -0.10690151003862902,
+  "holdout_minus_cv_danger": -0.04854162626757896,
+  "cv_danger_fold_positive_rate_spread_pp": 14.154166666666669,
+  "holdout_train_minus_test_positive_rate_pp": 6.744791666666663,
+  "holdout_test_minus_population_positive_rate_pp": 5.395833333333333
+ },
+ "software": {
+  "sklearn": "1.7.2",
+  "xgboost": "3.4.1",
+  "lightgbm": "4.7.0",
+  "pandas": "3.0.5",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1"
+ }
+}

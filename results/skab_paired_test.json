@@ -1,0 +1,365 @@
+{
+  "bin_width_s": 10,
+  "n_experiments": 34,
+  "pooled_f1_clock_loeo": 0.9541883798708874,
+  "pooled_f1_flag_every_row": 0.698403149950782,
+  "mean_per_experiment_f1_clock": 0.9484602074955656,
+  "mean_per_experiment_f1_flag_all": 0.6921590878982142,
+  "clock_vs_flag_every_row_corrected_t": {
+    "mean_diff": 0.25630111959735136,
+    "ci95_low": 0.20018856471606222,
+    "ci95_high": 0.3124136744786405,
+    "t": 9.292903338252417,
+    "df": 33,
+    "p": 9.828075039265624e-11,
+    "n_resamples": 34
+  },
+  "leaderboard_best_f1": 0.78,
+  "pooled_f1_clock_bootstrap_95": [
+    0.9079451935957435,
+    0.9884967720794013
+  ],
+  "leaderboard_below_interval": true,
+  "per_experiment": [
+    {
+      "experiment": "other/1.csv",
+      "n_train": 23456,
+      "n_test": 345,
+      "tp": 173,
+      "n_pred": 173,
+      "n_pos": 188,
+      "f1_clock": 0.9584487534626038,
+      "f1_flag_all": 0.7054409005628518
+    },
+    {
+      "experiment": "other/10.csv",
+      "n_train": 22874,
+      "n_test": 927,
+      "tp": 406,
+      "n_pred": 435,
+      "n_pos": 586,
+      "f1_clock": 0.7952987267384917,
+      "f1_flag_all": 0.7746199603436881
+    },
+    {
+      "experiment": "other/11.csv",
+      "n_train": 23011,
+      "n_test": 790,
+      "tp": 399,
+      "n_pred": 426,
+      "n_pos": 451,
+      "f1_clock": 0.9099201824401368,
+      "f1_flag_all": 0.7268331990330379
+    },
+    {
+      "experiment": "other/12.csv",
+      "n_train": 23153,
+      "n_test": 648,
+      "tp": 306,
+      "n_pred": 306,
+      "n_pos": 309,
+      "f1_clock": 0.9951219512195122,
+      "f1_flag_all": 0.64576802507837
+    },
+    {
+      "experiment": "other/13.csv",
+      "n_train": 23278,
+      "n_test": 523,
+      "tp": 262,
+      "n_pred": 315,
+      "n_pos": 265,
+      "f1_clock": 0.903448275862069,
+      "f1_flag_all": 0.6725888324873096
+    },
+    {
+      "experiment": "other/14.csv",
+      "n_train": 23296,
+      "n_test": 505,
+      "tp": 302,
+      "n_pred": 334,
+      "n_pos": 302,
+      "f1_clock": 0.949685534591195,
+      "f1_flag_all": 0.748451053283767
+    },
+    {
+      "experiment": "other/2.csv",
+      "n_train": 23421,
+      "n_test": 380,
+      "tp": 88,
+      "n_pred": 339,
+      "n_pos": 88,
+      "f1_clock": 0.41217798594847777,
+      "f1_flag_all": 0.37606837606837606
+    },
+    {
+      "experiment": "other/3.csv",
+      "n_train": 23064,
+      "n_test": 737,
+      "tp": 397,
+      "n_pred": 398,
+      "n_pos": 398,
+      "f1_clock": 0.9974874371859297,
+      "f1_flag_all": 0.7013215859030837
+    },
+    {
+      "experiment": "other/4.csv",
+      "n_train": 23010,
+      "n_test": 791,
+      "tp": 170,
+      "n_pred": 397,
+      "n_pos": 395,
+      "f1_clock": 0.4292929292929293,
+      "f1_flag_all": 0.6661045531197302
+    },
+    {
+      "experiment": "other/5.csv",
+      "n_train": 23046,
+      "n_test": 755,
+      "tp": 402,
+      "n_pred": 402,
+      "n_pos": 410,
+      "f1_clock": 0.9901477832512315,
+      "f1_flag_all": 0.703862660944206
+    },
+    {
+      "experiment": "other/6.csv",
+      "n_train": 23054,
+      "n_test": 747,
+      "tp": 401,
+      "n_pred": 401,
+      "n_pos": 402,
+      "f1_clock": 0.9987546699875467,
+      "f1_flag_all": 0.6997389033942559
+    },
+    {
+      "experiment": "other/7.csv",
+      "n_train": 23111,
+      "n_test": 690,
+      "tp": 347,
+      "n_pred": 401,
+      "n_pos": 347,
+      "f1_clock": 0.9278074866310161,
+      "f1_flag_all": 0.6692381870781099
+    },
+    {
+      "experiment": "other/8.csv",
+      "n_train": 23054,
+      "n_test": 747,
+      "tp": 400,
+      "n_pred": 400,
+      "n_pos": 403,
+      "f1_clock": 0.9962640099626401,
+      "f1_flag_all": 0.7008695652173913
+    },
+    {
+      "experiment": "other/9.csv",
+      "n_train": 23057,
+      "n_test": 744,
+      "tp": 400,
+      "n_pred": 400,
+      "n_pos": 401,
+      "f1_clock": 0.9987515605493134,
+      "f1_flag_all": 0.7004366812227074
+    },
+    {
+      "experiment": "valve1/0.csv",
+      "n_train": 23054,
+      "n_test": 747,
+      "tp": 401,
+      "n_pred": 401,
+      "n_pos": 401,
+      "f1_clock": 1.0,
+      "f1_flag_all": 0.6986062717770035
+    },
+    {
+      "experiment": "valve1/1.csv",
+      "n_train": 23056,
+      "n_test": 745,
+      "tp": 401,
+      "n_pred": 401,
+      "n_pos": 402,
+      "f1_clock": 0.9987546699875467,
+      "f1_flag_all": 0.7009590235396687
+    },
+    {
+      "experiment": "valve1/10.csv",
+      "n_train": 23055,
+      "n_test": 746,
+      "tp": 401,
+      "n_pred": 401,
+      "n_pos": 401,
+      "f1_clock": 1.0,
+      "f1_flag_all": 0.6992153443766347
+    },
+    {
+      "experiment": "valve1/11.csv",
+      "n_train": 23060,
+      "n_test": 741,
+      "tp": 398,
+      "n_pred": 398,
+      "n_pos": 399,
+      "f1_clock": 0.998745294855709,
+      "f1_flag_all": 0.7
+    },
+    {
+      "experiment": "valve1/12.csv",
+      "n_train": 23061,
+      "n_test": 740,
+      "tp": 398,
+      "n_pred": 398,
+      "n_pos": 399,
+      "f1_clock": 0.998745294855709,
+      "f1_flag_all": 0.7006145741878841
+    },
+    {
+      "experiment": "valve1/13.csv",
+      "n_train": 23061,
+      "n_test": 740,
+      "tp": 399,
+      "n_pred": 399,
+      "n_pos": 399,
+      "f1_clock": 1.0,
+      "f1_flag_all": 0.7006145741878841
+    },
+    {
+      "experiment": "valve1/14.csv",
+      "n_train": 23062,
+      "n_test": 739,
+      "tp": 399,
+      "n_pred": 399,
+      "n_pos": 399,
+      "f1_clock": 1.0,
+      "f1_flag_all": 0.7012302284710018
+    },
+    {
+      "experiment": "valve1/15.csv",
+      "n_train": 23051,
+      "n_test": 750,
+      "tp": 403,
+      "n_pred": 403,
+      "n_pos": 404,
+      "f1_clock": 0.9987608426270136,
+      "f1_flag_all": 0.7001733102253033
+    },
+    {
+      "experiment": "valve1/2.csv",
+      "n_train": 23126,
+      "n_test": 675,
+      "tp": 337,
+      "n_pred": 337,
+      "n_pos": 337,
+      "f1_clock": 1.0,
+      "f1_flag_all": 0.66600790513834
+    },
+    {
+      "experiment": "valve1/3.csv",
+      "n_train": 23053,
+      "n_test": 748,
+      "tp": 402,
+      "n_pred": 402,
+      "n_pos": 404,
+      "f1_clock": 0.9975186104218362,
+      "f1_flag_all": 0.7013888888888888
+    },
+    {
+      "experiment": "valve1/4.csv",
+      "n_train": 23106,
+      "n_test": 695,
+      "tp": 349,
+      "n_pred": 349,
+      "n_pos": 349,
+      "f1_clock": 1.0,
+      "f1_flag_all": 0.6685823754789272
+    },
+    {
+      "experiment": "valve1/5.csv",
+      "n_train": 23047,
+      "n_test": 754,
+      "tp": 403,
+      "n_pred": 403,
+      "n_pos": 403,
+      "f1_clock": 1.0,
+      "f1_flag_all": 0.6966292134831461
+    },
+    {
+      "experiment": "valve1/6.csv",
+      "n_train": 23047,
+      "n_test": 754,
+      "tp": 404,
+      "n_pred": 404,
+      "n_pos": 405,
+      "f1_clock": 0.9987639060568603,
+      "f1_flag_all": 0.6988783433994823
+    },
+    {
+      "experiment": "valve1/7.csv",
+      "n_train": 23107,
+      "n_test": 694,
+      "tp": 404,
+      "n_pred": 404,
+      "n_pos": 405,
+      "f1_clock": 0.9987639060568603,
+      "f1_flag_all": 0.7370336669699727
+    },
+    {
+      "experiment": "valve1/8.csv",
+      "n_train": 23057,
+      "n_test": 744,
+      "tp": 399,
+      "n_pred": 400,
+      "n_pos": 400,
+      "f1_clock": 0.9975,
+      "f1_flag_all": 0.6993006993006993
+    },
+    {
+      "experiment": "valve1/9.csv",
+      "n_train": 23053,
+      "n_test": 748,
+      "tp": 401,
+      "n_pred": 401,
+      "n_pos": 402,
+      "f1_clock": 0.9987546699875467,
+      "f1_flag_all": 0.6991304347826087
+    },
+    {
+      "experiment": "valve2/0.csv",
+      "n_train": 23076,
+      "n_test": 725,
+      "tp": 394,
+      "n_pred": 394,
+      "n_pos": 394,
+      "f1_clock": 1.0,
+      "f1_flag_all": 0.7042001787310098
+    },
+    {
+      "experiment": "valve2/1.csv",
+      "n_train": 23138,
+      "n_test": 663,
+      "tp": 333,
+      "n_pred": 333,
+      "n_pos": 333,
+      "f1_clock": 1.0,
+      "f1_flag_all": 0.6686746987951807
+    },
+    {
+      "experiment": "valve2/2.csv",
+      "n_train": 23072,
+      "n_test": 729,
+      "tp": 395,
+      "n_pred": 395,
+      "n_pos": 395,
+      "f1_clock": 1.0,
+      "f1_flag_all": 0.702846975088968
+    },
+    {
+      "experiment": "valve2/3.csv",
+      "n_train": 23206,
+      "n_test": 595,
+      "tp": 394,
+      "n_pred": 394,
+      "n_pos": 395,
+      "f1_clock": 0.9987325728770595,
+      "f1_flag_all": 0.797979797979798
+    }
+  ]
+}

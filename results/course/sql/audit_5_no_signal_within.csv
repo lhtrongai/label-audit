@@ -1,0 +1,7 @@
+scenario_name,severity_high,n,battery,slip,cpu
+cpu_stress,0,11063,11.465,0.0503,86.87
+cpu_stress,1,937,11.464,0.05,87.32
+low_battery,0,6008,10.512,0.0504,39.03
+low_battery,1,5992,10.511,0.0501,39.12
+wheel_slip,0,929,11.461,0.3273,35.75
+wheel_slip,1,11071,11.466,0.3217,35.9

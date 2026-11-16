@@ -25,7 +25,8 @@ Checked, not audited further: voraus-AD (2122 samples, label by sample 2122 pure
 ## Reproduce
 
 ```bash
-pip install -e ".[test]"
+pip install -r requirements.txt         # the one pinned environment (Python 3.13)
+pip install -e . --no-deps
 pytest                                   # synthetic data with known answers
 
 # robotic IoT benchmark, Zenodo 10.5281/zenodo.20346694 (CC BY 4.0)
@@ -37,6 +38,7 @@ python scripts/audit_tep.py PARQUET_DIR
 
 # SKAB v0.9, github.com/waico/SKAB (GPL-3.0)
 python scripts/audit_skab.py PATH/SKAB/data
+python scripts/skab_paired_test.py PATH/SKAB/data   # clock rule vs flag-every-row, corrected t-test
 
 # CWRU bearing data, engineering.case.edu/bearingdatacenter (no licence stated)
 python scripts/audit_cwru.py MAT_DIR     # files 97-100, 105-108, 118-121, 130-133,
@@ -50,3 +52,45 @@ python scripts/summarize.py              # results/summary.md and the table abov
 ```
 
 Data files are not redistributed here; each script states its source.
+
+## Robotic IoT case study
+
+The audit started from one benchmark: the Pilot-Real-Calibrated Indoor Robotic IoT
+Benchmark (Zenodo 20346694, CC BY 4.0; see `data/README.md`). Its anomaly label is
+assigned per run, so five very different models all score F1 = 1.0 on it; labelled per
+timestamp, the best model scores 0.73. `robotic_iot/` holds the full modelling pipeline
+behind those numbers.
+
+| What | Command | Output |
+|---|---|---|
+| Every course-version result: CV tables for the four tasks, hold-out, ceilings, SQL, substitution experiments; ends by checking 408 numbers against the paper | `python scripts/reproduce_course.py` | `results/course/` |
+| Figures | run `notebooks/course_figures.ipynb` | `results/course/figures/` |
+| History features (temporal windows) against the ceilings | `python scripts/temporal_window.py` | `results/temporal/` |
+| Corrected resampled t-tests for every comparison | `python scripts/paired_tests.py` | `results/paired/` |
+
+The first command downloads the dataset when it is missing and takes about 20 minutes on
+two CPU cores; fold results are cached, so later runs take a minute unless `--force` is
+given. The check writes `results/course/check_against_paper.csv`: 393 of 408 numbers
+match to the printed decimal, and each of the other 15 carries the reason it differs
+(library numerics of at most 0.0003, rounding inside the paper, or an error in the paper).
+
+Layout:
+
+- `robotic_iot/`: loading (`data.py`), the four single-timestamp features
+  (`features.py`), the five regressors and five classifiers (`models.py`), run-grouped
+  folds and the CV harness (`evaluate.py`), model-free analyses built on `label_audit`
+  (`analysis.py`), history features and fault onsets (`temporal.py`), the corrected
+  resampled t-test (`paired_tests.py`) and the SQLite view (`sql.py`);
+- `sql/`: the exploratory and audit queries, one file each;
+- `notebooks/`: figures only;
+- `tests/test_robotic_iot.py`: synthetic-data tests with known answers.
+
+Three facts about the file that the code relies on:
+
+- every split is grouped by `run_id`, and each run holds two robot streams of 600 rows
+  over the same 300 s, so time order is taken per `(run_id, robot_id)` from the parsed
+  timestamp, never from the timestamp string;
+- `StratifiedGroupKFold` assigns runs differently from scikit-learn 1.8 on, so the
+  environment pins 1.7.2, under which the course folds reproduce;
+- only `normal_navigation` is calibrated to the real pilot recordings; the nine fault
+  scenarios are not.

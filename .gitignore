@@ -2,4 +2,8 @@ results/*.parquet
 __pycache__/
 *.egg-info/
 .pytest_cache/
-data/
+data/*
+!data/README.md
+data_raw
+results/temporal/oof_predictions.npz
+.ipynb_checkpoints/

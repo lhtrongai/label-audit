@@ -1,0 +1,5 @@
+scenario_name,n_boundary_runs,avg_danger_pct_in_run
+cpu_stress,10,7.81
+low_battery,10,49.93
+packet_loss,10,0.17
+wheel_slip,10,92.26

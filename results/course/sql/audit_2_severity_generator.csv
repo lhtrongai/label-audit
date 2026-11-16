@@ -1,0 +1,6 @@
+scenario_name,mu,sev_min,sev_max,danger_pct
+emergency_stop,0.9,0.767,1.0,100.0
+wheel_slip,0.75,0.608,0.875,92.26
+low_battery,0.7,0.539,0.818,49.93
+cpu_stress,0.65,0.521,0.796,7.81
+packet_loss,0.6,0.473,0.727,0.17

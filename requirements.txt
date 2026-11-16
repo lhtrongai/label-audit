@@ -1,0 +1,20 @@
+# The one environment file for every script, notebook and test in this repository.
+# Python 3.13. Install with: pip install -r requirements.txt
+#
+# scikit-learn is pinned below 1.8 on purpose: from 1.8 on, StratifiedGroupKFold assigns
+# runs to folds differently (on the robotic IoT benchmark the danger-label positive rate
+# per fold becomes 24.8-25.2 % instead of 15.5-29.6 %), so the course-version numbers
+# only reproduce with the older algorithm. Versions 1.5.2, 1.6.1 and 1.7.2 give identical
+# folds.
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.7.2
+xgboost==3.4.1
+lightgbm==4.7.0
+matplotlib==3.11.2
+seaborn==0.13.2
+nbformat
+nbclient
+ipykernel
+pytest==9.1.1

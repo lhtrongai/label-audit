@@ -1,0 +1,11 @@
+scenario_name,total_rows,anomaly_count,anomaly_pct
+cpu_stress,12000,12000,100.0
+emergency_stop,12000,12000,100.0
+lidar_noise,12000,12000,100.0
+low_battery,12000,12000,100.0
+multi_robot_interference,12000,12000,100.0
+network_delay,12000,12000,100.0
+obstacle_near,12000,12000,100.0
+packet_loss,12000,12000,100.0
+wheel_slip,12000,12000,100.0
+normal_navigation,12000,0,0.0

@@ -1,0 +1,6 @@
+model,Accuracy_mean,Accuracy_sd,Precision_mean,Precision_sd,Recall_mean,Recall_sd,F1_mean,F1_sd,time_s
+LogisticRegression,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.7987301349639891
+RandomForest,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,8.489580631256104
+XGBoost,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,3.328850269317627
+LightGBM,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,4.574828386306763
+KNN,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,30.91725778579712

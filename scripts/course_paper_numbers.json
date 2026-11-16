@@ -1,0 +1,3971 @@
+{
+ "source": "course-version paper draft (Springer sn-jnl template, July 2026)",
+ "entries": [
+  {
+   "label": "per-run label: pure runs",
+   "json": "purity.anomaly_label.pure_runs",
+   "paper": 100,
+   "decimals": 0
+  },
+  {
+   "label": "per-run label: mixed runs",
+   "json": "purity.anomaly_label.mixed_runs",
+   "paper": 0,
+   "decimals": 0
+  },
+  {
+   "label": "danger label: pure runs",
+   "json": "purity.severity_high.pure_runs",
+   "paper": 60,
+   "decimals": 0
+  },
+  {
+   "label": "danger label: mixed runs",
+   "json": "purity.severity_high.mixed_runs",
+   "paper": 40,
+   "decimals": 0
+  },
+  {
+   "label": "median label changes in a mixed run",
+   "json": "transitions_mixed_runs_median",
+   "paper": 167,
+   "decimals": 0,
+   "known_difference": "not reproducible as printed: the course notebook sorted rows by the timestamp string, which interleaves the two robots of a run and misorders half-second rows; the course output itself shows 167.5, not 167. Reproduced value counts changes in true time order per robot stream, summed per run."
+  },
+  {
+   "label": "danger positive rate (%)",
+   "json": "positive_rate_danger",
+   "paper": 25.02,
+   "decimals": 2,
+   "scale": 100
+  },
+  {
+   "label": "generator emergency_stop: mu",
+   "file": "severity_generator.csv",
+   "col": "mu",
+   "row": {
+    "scenario_name": "emergency_stop"
+   },
+   "paper": 0.9,
+   "decimals": 3
+  },
+  {
+   "label": "generator emergency_stop: sigma",
+   "file": "severity_generator.csv",
+   "col": "sigma",
+   "row": {
+    "scenario_name": "emergency_stop"
+   },
+   "paper": 0.035,
+   "decimals": 3
+  },
+  {
+   "label": "generator emergency_stop: danger % closed form",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_theory",
+   "row": {
+    "scenario_name": "emergency_stop"
+   },
+   "paper": 100.0,
+   "decimals": 3
+  },
+  {
+   "label": "generator emergency_stop: danger % observed",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_observed",
+   "row": {
+    "scenario_name": "emergency_stop"
+   },
+   "paper": 100.0,
+   "decimals": 3
+  },
+  {
+   "label": "generator wheel_slip: mu",
+   "file": "severity_generator.csv",
+   "col": "mu",
+   "row": {
+    "scenario_name": "wheel_slip"
+   },
+   "paper": 0.75,
+   "decimals": 3
+  },
+  {
+   "label": "generator wheel_slip: sigma",
+   "file": "severity_generator.csv",
+   "col": "sigma",
+   "row": {
+    "scenario_name": "wheel_slip"
+   },
+   "paper": 0.035,
+   "decimals": 3
+  },
+  {
+   "label": "generator wheel_slip: danger % closed form",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_theory",
+   "row": {
+    "scenario_name": "wheel_slip"
+   },
+   "paper": 92.237,
+   "decimals": 3
+  },
+  {
+   "label": "generator wheel_slip: danger % observed",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_observed",
+   "row": {
+    "scenario_name": "wheel_slip"
+   },
+   "paper": 92.258,
+   "decimals": 3
+  },
+  {
+   "label": "generator low_battery: mu",
+   "file": "severity_generator.csv",
+   "col": "mu",
+   "row": {
+    "scenario_name": "low_battery"
+   },
+   "paper": 0.7,
+   "decimals": 3
+  },
+  {
+   "label": "generator low_battery: sigma",
+   "file": "severity_generator.csv",
+   "col": "sigma",
+   "row": {
+    "scenario_name": "low_battery"
+   },
+   "paper": 0.035,
+   "decimals": 3
+  },
+  {
+   "label": "generator low_battery: danger % closed form",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_theory",
+   "row": {
+    "scenario_name": "low_battery"
+   },
+   "paper": 50.276,
+   "decimals": 3
+  },
+  {
+   "label": "generator low_battery: danger % observed",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_observed",
+   "row": {
+    "scenario_name": "low_battery"
+   },
+   "paper": 49.933,
+   "decimals": 3
+  },
+  {
+   "label": "generator cpu_stress: mu",
+   "file": "severity_generator.csv",
+   "col": "mu",
+   "row": {
+    "scenario_name": "cpu_stress"
+   },
+   "paper": 0.65,
+   "decimals": 3
+  },
+  {
+   "label": "generator cpu_stress: sigma",
+   "file": "severity_generator.csv",
+   "col": "sigma",
+   "row": {
+    "scenario_name": "cpu_stress"
+   },
+   "paper": 0.035,
+   "decimals": 3
+  },
+  {
+   "label": "generator cpu_stress: danger % closed form",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_theory",
+   "row": {
+    "scenario_name": "cpu_stress"
+   },
+   "paper": 7.938,
+   "decimals": 3
+  },
+  {
+   "label": "generator cpu_stress: danger % observed",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_observed",
+   "row": {
+    "scenario_name": "cpu_stress"
+   },
+   "paper": 7.808,
+   "decimals": 3
+  },
+  {
+   "label": "generator packet_loss: mu",
+   "file": "severity_generator.csv",
+   "col": "mu",
+   "row": {
+    "scenario_name": "packet_loss"
+   },
+   "paper": 0.6,
+   "decimals": 3
+  },
+  {
+   "label": "generator packet_loss: sigma",
+   "file": "severity_generator.csv",
+   "col": "sigma",
+   "row": {
+    "scenario_name": "packet_loss"
+   },
+   "paper": 0.035,
+   "decimals": 3
+  },
+  {
+   "label": "generator packet_loss: danger % closed form",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_theory",
+   "row": {
+    "scenario_name": "packet_loss"
+   },
+   "paper": 0.23,
+   "decimals": 3
+  },
+  {
+   "label": "generator packet_loss: danger % observed",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_observed",
+   "row": {
+    "scenario_name": "packet_loss"
+   },
+   "paper": 0.167,
+   "decimals": 3
+  },
+  {
+   "label": "generator multi_robot_interference: mu",
+   "file": "severity_generator.csv",
+   "col": "mu",
+   "row": {
+    "scenario_name": "multi_robot_interference"
+   },
+   "paper": 0.58,
+   "decimals": 3
+  },
+  {
+   "label": "generator multi_robot_interference: sigma",
+   "file": "severity_generator.csv",
+   "col": "sigma",
+   "row": {
+    "scenario_name": "multi_robot_interference"
+   },
+   "paper": 0.035,
+   "decimals": 3
+  },
+  {
+   "label": "generator multi_robot_interference: danger % closed form",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_theory",
+   "row": {
+    "scenario_name": "multi_robot_interference"
+   },
+   "paper": 0.035,
+   "decimals": 3
+  },
+  {
+   "label": "generator multi_robot_interference: danger % observed",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_observed",
+   "row": {
+    "scenario_name": "multi_robot_interference"
+   },
+   "paper": 0.0,
+   "decimals": 3
+  },
+  {
+   "label": "generator network_delay: mu",
+   "file": "severity_generator.csv",
+   "col": "mu",
+   "row": {
+    "scenario_name": "network_delay"
+   },
+   "paper": 0.55,
+   "decimals": 3
+  },
+  {
+   "label": "generator network_delay: sigma",
+   "file": "severity_generator.csv",
+   "col": "sigma",
+   "row": {
+    "scenario_name": "network_delay"
+   },
+   "paper": 0.035,
+   "decimals": 3
+  },
+  {
+   "label": "generator network_delay: danger % closed form",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_theory",
+   "row": {
+    "scenario_name": "network_delay"
+   },
+   "paper": 0.001,
+   "decimals": 3
+  },
+  {
+   "label": "generator network_delay: danger % observed",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_observed",
+   "row": {
+    "scenario_name": "network_delay"
+   },
+   "paper": 0.0,
+   "decimals": 3
+  },
+  {
+   "label": "generator lidar_noise: mu",
+   "file": "severity_generator.csv",
+   "col": "mu",
+   "row": {
+    "scenario_name": "lidar_noise"
+   },
+   "paper": 0.5,
+   "decimals": 3
+  },
+  {
+   "label": "generator lidar_noise: sigma",
+   "file": "severity_generator.csv",
+   "col": "sigma",
+   "row": {
+    "scenario_name": "lidar_noise"
+   },
+   "paper": 0.035,
+   "decimals": 3
+  },
+  {
+   "label": "generator lidar_noise: danger % closed form",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_theory",
+   "row": {
+    "scenario_name": "lidar_noise"
+   },
+   "paper": 0.0,
+   "decimals": 3
+  },
+  {
+   "label": "generator lidar_noise: danger % observed",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_observed",
+   "row": {
+    "scenario_name": "lidar_noise"
+   },
+   "paper": 0.0,
+   "decimals": 3
+  },
+  {
+   "label": "generator obstacle_near: mu",
+   "file": "severity_generator.csv",
+   "col": "mu",
+   "row": {
+    "scenario_name": "obstacle_near"
+   },
+   "paper": 0.45,
+   "decimals": 3
+  },
+  {
+   "label": "generator obstacle_near: sigma",
+   "file": "severity_generator.csv",
+   "col": "sigma",
+   "row": {
+    "scenario_name": "obstacle_near"
+   },
+   "paper": 0.035,
+   "decimals": 3
+  },
+  {
+   "label": "generator obstacle_near: danger % closed form",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_theory",
+   "row": {
+    "scenario_name": "obstacle_near"
+   },
+   "paper": 0.0,
+   "decimals": 3
+  },
+  {
+   "label": "generator obstacle_near: danger % observed",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_observed",
+   "row": {
+    "scenario_name": "obstacle_near"
+   },
+   "paper": 0.0,
+   "decimals": 3
+  },
+  {
+   "label": "generator normal_navigation: mu",
+   "file": "severity_generator.csv",
+   "col": "mu",
+   "row": {
+    "scenario_name": "normal_navigation"
+   },
+   "paper": 0.014,
+   "decimals": 3
+  },
+  {
+   "label": "generator normal_navigation: sigma",
+   "file": "severity_generator.csv",
+   "col": "sigma",
+   "row": {
+    "scenario_name": "normal_navigation"
+   },
+   "paper": 0.021,
+   "decimals": 3
+  },
+  {
+   "label": "generator normal_navigation: danger % closed form",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_theory",
+   "row": {
+    "scenario_name": "normal_navigation"
+   },
+   "paper": 0.0,
+   "decimals": 3
+  },
+  {
+   "label": "generator normal_navigation: danger % observed",
+   "file": "severity_generator.csv",
+   "col": "danger_pct_observed",
+   "row": {
+    "scenario_name": "normal_navigation"
+   },
+   "paper": 0.0,
+   "decimals": 3
+  },
+  {
+   "label": "closed form mean abs error (pp)",
+   "json": "closed_form_mae_pp",
+   "paper": 0.059,
+   "decimals": 3
+  },
+  {
+   "label": "eta squared",
+   "json": "eta_squared",
+   "paper": 0.9774,
+   "decimals": 4
+  },
+  {
+   "label": "pooled within-scenario SD",
+   "json": "pooled_within_sd",
+   "paper": 0.0338,
+   "decimals": 4
+  },
+  {
+   "label": "R2 of LightGBM on the within-scenario residual (hold-out)",
+   "json": "holdout.residual_R2",
+   "paper": -0.0039,
+   "decimals": 4
+  },
+  {
+   "label": "summed MI, global",
+   "json": "mutual_information.global_sum_MI",
+   "paper": 1.3853,
+   "decimals": 4
+  },
+  {
+   "label": "summed MI, mean inside boundary scenarios",
+   "json": "mutual_information.conditioned_mean_sum_MI",
+   "paper": 0.0322,
+   "decimals": 4
+  },
+  {
+   "label": "MI ratio",
+   "json": "mutual_information.ratio",
+   "paper": 0.023,
+   "decimals": 3
+  },
+  {
+   "label": "oracle ceiling F1",
+   "json": "oracle_best_F1",
+   "paper": 0.8804,
+   "decimals": 4
+  },
+  {
+   "label": "oracle best k",
+   "json": "oracle_best_k",
+   "paper": 3,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=1: TP",
+   "file": "oracle_sweep.csv",
+   "col": "TP",
+   "row": {
+    "k": 1
+   },
+   "paper": 12000,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=1: FP",
+   "file": "oracle_sweep.csv",
+   "col": "FP",
+   "row": {
+    "k": 1
+   },
+   "paper": 0,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=1: FN",
+   "file": "oracle_sweep.csv",
+   "col": "FN",
+   "row": {
+    "k": 1
+   },
+   "paper": 18020,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=1: precision",
+   "file": "oracle_sweep.csv",
+   "col": "precision",
+   "row": {
+    "k": 1
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=1: F1",
+   "file": "oracle_sweep.csv",
+   "col": "F1",
+   "row": {
+    "k": 1
+   },
+   "paper": 0.5712,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=2: TP",
+   "file": "oracle_sweep.csv",
+   "col": "TP",
+   "row": {
+    "k": 2
+   },
+   "paper": 23071,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=2: FP",
+   "file": "oracle_sweep.csv",
+   "col": "FP",
+   "row": {
+    "k": 2
+   },
+   "paper": 929,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=2: FN",
+   "file": "oracle_sweep.csv",
+   "col": "FN",
+   "row": {
+    "k": 2
+   },
+   "paper": 6949,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=2: precision",
+   "file": "oracle_sweep.csv",
+   "col": "precision",
+   "row": {
+    "k": 2
+   },
+   "paper": 0.9613,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=2: F1",
+   "file": "oracle_sweep.csv",
+   "col": "F1",
+   "row": {
+    "k": 2
+   },
+   "paper": 0.8542,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=3: TP",
+   "file": "oracle_sweep.csv",
+   "col": "TP",
+   "row": {
+    "k": 3
+   },
+   "paper": 29063,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=3: FP",
+   "file": "oracle_sweep.csv",
+   "col": "FP",
+   "row": {
+    "k": 3
+   },
+   "paper": 6937,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=3: FN",
+   "file": "oracle_sweep.csv",
+   "col": "FN",
+   "row": {
+    "k": 3
+   },
+   "paper": 957,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=3: precision",
+   "file": "oracle_sweep.csv",
+   "col": "precision",
+   "row": {
+    "k": 3
+   },
+   "paper": 0.8073,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=3: F1",
+   "file": "oracle_sweep.csv",
+   "col": "F1",
+   "row": {
+    "k": 3
+   },
+   "paper": 0.8804,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=4: TP",
+   "file": "oracle_sweep.csv",
+   "col": "TP",
+   "row": {
+    "k": 4
+   },
+   "paper": 30000,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=4: FP",
+   "file": "oracle_sweep.csv",
+   "col": "FP",
+   "row": {
+    "k": 4
+   },
+   "paper": 18000,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=4: FN",
+   "file": "oracle_sweep.csv",
+   "col": "FN",
+   "row": {
+    "k": 4
+   },
+   "paper": 20,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=4: precision",
+   "file": "oracle_sweep.csv",
+   "col": "precision",
+   "row": {
+    "k": 4
+   },
+   "paper": 0.625,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=4: F1",
+   "file": "oracle_sweep.csv",
+   "col": "F1",
+   "row": {
+    "k": 4
+   },
+   "paper": 0.769,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=5: TP",
+   "file": "oracle_sweep.csv",
+   "col": "TP",
+   "row": {
+    "k": 5
+   },
+   "paper": 30020,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=5: FP",
+   "file": "oracle_sweep.csv",
+   "col": "FP",
+   "row": {
+    "k": 5
+   },
+   "paper": 29980,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=5: FN",
+   "file": "oracle_sweep.csv",
+   "col": "FN",
+   "row": {
+    "k": 5
+   },
+   "paper": 0,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=5: precision",
+   "file": "oracle_sweep.csv",
+   "col": "precision",
+   "row": {
+    "k": 5
+   },
+   "paper": 0.5003,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=5: F1",
+   "file": "oracle_sweep.csv",
+   "col": "F1",
+   "row": {
+    "k": 5
+   },
+   "paper": 0.667,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=6: TP",
+   "file": "oracle_sweep.csv",
+   "col": "TP",
+   "row": {
+    "k": 6
+   },
+   "paper": 30020,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=6: FP",
+   "file": "oracle_sweep.csv",
+   "col": "FP",
+   "row": {
+    "k": 6
+   },
+   "paper": 41980,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=6: FN",
+   "file": "oracle_sweep.csv",
+   "col": "FN",
+   "row": {
+    "k": 6
+   },
+   "paper": 0,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=6: precision",
+   "file": "oracle_sweep.csv",
+   "col": "precision",
+   "row": {
+    "k": 6
+   },
+   "paper": 0.4169,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=6: F1",
+   "file": "oracle_sweep.csv",
+   "col": "F1",
+   "row": {
+    "k": 6
+   },
+   "paper": 0.5885,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=7: TP",
+   "file": "oracle_sweep.csv",
+   "col": "TP",
+   "row": {
+    "k": 7
+   },
+   "paper": 30020,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=7: FP",
+   "file": "oracle_sweep.csv",
+   "col": "FP",
+   "row": {
+    "k": 7
+   },
+   "paper": 53980,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=7: FN",
+   "file": "oracle_sweep.csv",
+   "col": "FN",
+   "row": {
+    "k": 7
+   },
+   "paper": 0,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=7: precision",
+   "file": "oracle_sweep.csv",
+   "col": "precision",
+   "row": {
+    "k": 7
+   },
+   "paper": 0.3574,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=7: F1",
+   "file": "oracle_sweep.csv",
+   "col": "F1",
+   "row": {
+    "k": 7
+   },
+   "paper": 0.5266,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=8: TP",
+   "file": "oracle_sweep.csv",
+   "col": "TP",
+   "row": {
+    "k": 8
+   },
+   "paper": 30020,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=8: FP",
+   "file": "oracle_sweep.csv",
+   "col": "FP",
+   "row": {
+    "k": 8
+   },
+   "paper": 65980,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=8: FN",
+   "file": "oracle_sweep.csv",
+   "col": "FN",
+   "row": {
+    "k": 8
+   },
+   "paper": 0,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=8: precision",
+   "file": "oracle_sweep.csv",
+   "col": "precision",
+   "row": {
+    "k": 8
+   },
+   "paper": 0.3127,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=8: F1",
+   "file": "oracle_sweep.csv",
+   "col": "F1",
+   "row": {
+    "k": 8
+   },
+   "paper": 0.4764,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=9: TP",
+   "file": "oracle_sweep.csv",
+   "col": "TP",
+   "row": {
+    "k": 9
+   },
+   "paper": 30020,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=9: FP",
+   "file": "oracle_sweep.csv",
+   "col": "FP",
+   "row": {
+    "k": 9
+   },
+   "paper": 77980,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=9: FN",
+   "file": "oracle_sweep.csv",
+   "col": "FN",
+   "row": {
+    "k": 9
+   },
+   "paper": 0,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=9: precision",
+   "file": "oracle_sweep.csv",
+   "col": "precision",
+   "row": {
+    "k": 9
+   },
+   "paper": 0.278,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=9: F1",
+   "file": "oracle_sweep.csv",
+   "col": "F1",
+   "row": {
+    "k": 9
+   },
+   "paper": 0.435,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=10: TP",
+   "file": "oracle_sweep.csv",
+   "col": "TP",
+   "row": {
+    "k": 10
+   },
+   "paper": 30020,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=10: FP",
+   "file": "oracle_sweep.csv",
+   "col": "FP",
+   "row": {
+    "k": 10
+   },
+   "paper": 89980,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=10: FN",
+   "file": "oracle_sweep.csv",
+   "col": "FN",
+   "row": {
+    "k": 10
+   },
+   "paper": 0,
+   "decimals": 0
+  },
+  {
+   "label": "oracle k=10: precision",
+   "file": "oracle_sweep.csv",
+   "col": "precision",
+   "row": {
+    "k": 10
+   },
+   "paper": 0.2502,
+   "decimals": 4
+  },
+  {
+   "label": "oracle k=10: F1",
+   "file": "oracle_sweep.csv",
+   "col": "F1",
+   "row": {
+    "k": 10
+   },
+   "paper": 0.4002,
+   "decimals": 4
+  },
+  {
+   "label": "rows with latency > 100 ms in network_delay",
+   "json": "latency_above_100ms_by_scenario.network_delay",
+   "paper": 6713,
+   "decimals": 0
+  },
+  {
+   "label": "rows with latency > 100 ms in packet_loss",
+   "json": "latency_above_100ms_by_scenario.packet_loss",
+   "paper": 254,
+   "decimals": 0
+  },
+  {
+   "label": "rows with latency > 100 ms in multi_robot_interference",
+   "json": "latency_above_100ms_by_scenario.multi_robot_interference",
+   "paper": 21,
+   "decimals": 0
+  },
+  {
+   "label": "descriptive cmd_linear_velocity_mps: mean",
+   "file": "descriptive.csv",
+   "col": "mean",
+   "row": {
+    "feature": "cmd_linear_velocity_mps"
+   },
+   "paper": 0.11,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive cmd_linear_velocity_mps: std",
+   "file": "descriptive.csv",
+   "col": "std",
+   "row": {
+    "feature": "cmd_linear_velocity_mps"
+   },
+   "paper": 0.03,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive cmd_linear_velocity_mps: min",
+   "file": "descriptive.csv",
+   "col": "min",
+   "row": {
+    "feature": "cmd_linear_velocity_mps"
+   },
+   "paper": 0.0,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive cmd_linear_velocity_mps: median",
+   "file": "descriptive.csv",
+   "col": "median",
+   "row": {
+    "feature": "cmd_linear_velocity_mps"
+   },
+   "paper": 0.11,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive cmd_linear_velocity_mps: max",
+   "file": "descriptive.csv",
+   "col": "max",
+   "row": {
+    "feature": "cmd_linear_velocity_mps"
+   },
+   "paper": 0.19,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive odom_linear_velocity_mps: mean",
+   "file": "descriptive.csv",
+   "col": "mean",
+   "row": {
+    "feature": "odom_linear_velocity_mps"
+   },
+   "paper": 0.1,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive odom_linear_velocity_mps: std",
+   "file": "descriptive.csv",
+   "col": "std",
+   "row": {
+    "feature": "odom_linear_velocity_mps"
+   },
+   "paper": 0.04,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive odom_linear_velocity_mps: min",
+   "file": "descriptive.csv",
+   "col": "min",
+   "row": {
+    "feature": "odom_linear_velocity_mps"
+   },
+   "paper": 0.0,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive odom_linear_velocity_mps: median",
+   "file": "descriptive.csv",
+   "col": "median",
+   "row": {
+    "feature": "odom_linear_velocity_mps"
+   },
+   "paper": 0.1,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive odom_linear_velocity_mps: max",
+   "file": "descriptive.csv",
+   "col": "max",
+   "row": {
+    "feature": "odom_linear_velocity_mps"
+   },
+   "paper": 0.21,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive cmd_odom_slip_ratio: mean",
+   "file": "descriptive.csv",
+   "col": "mean",
+   "row": {
+    "feature": "cmd_odom_slip_ratio"
+   },
+   "paper": 0.08,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive cmd_odom_slip_ratio: std",
+   "file": "descriptive.csv",
+   "col": "std",
+   "row": {
+    "feature": "cmd_odom_slip_ratio"
+   },
+   "paper": 0.09,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive cmd_odom_slip_ratio: min",
+   "file": "descriptive.csv",
+   "col": "min",
+   "row": {
+    "feature": "cmd_odom_slip_ratio"
+   },
+   "paper": 0.0,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive cmd_odom_slip_ratio: median",
+   "file": "descriptive.csv",
+   "col": "median",
+   "row": {
+    "feature": "cmd_odom_slip_ratio"
+   },
+   "paper": 0.05,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive cmd_odom_slip_ratio: max",
+   "file": "descriptive.csv",
+   "col": "max",
+   "row": {
+    "feature": "cmd_odom_slip_ratio"
+   },
+   "paper": 0.72,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive battery_voltage_v: mean",
+   "file": "descriptive.csv",
+   "col": "mean",
+   "row": {
+    "feature": "battery_voltage_v"
+   },
+   "paper": 11.37,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive battery_voltage_v: std",
+   "file": "descriptive.csv",
+   "col": "std",
+   "row": {
+    "feature": "battery_voltage_v"
+   },
+   "paper": 0.3,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive battery_voltage_v: min",
+   "file": "descriptive.csv",
+   "col": "min",
+   "row": {
+    "feature": "battery_voltage_v"
+   },
+   "paper": 10.15,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive battery_voltage_v: median",
+   "file": "descriptive.csv",
+   "col": "median",
+   "row": {
+    "feature": "battery_voltage_v"
+   },
+   "paper": 11.45,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive battery_voltage_v: max",
+   "file": "descriptive.csv",
+   "col": "max",
+   "row": {
+    "feature": "battery_voltage_v"
+   },
+   "paper": 11.73,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive min_lidar_distance_m: mean",
+   "file": "descriptive.csv",
+   "col": "mean",
+   "row": {
+    "feature": "min_lidar_distance_m"
+   },
+   "paper": 0.89,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive min_lidar_distance_m: std",
+   "file": "descriptive.csv",
+   "col": "std",
+   "row": {
+    "feature": "min_lidar_distance_m"
+   },
+   "paper": 0.39,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive min_lidar_distance_m: min",
+   "file": "descriptive.csv",
+   "col": "min",
+   "row": {
+    "feature": "min_lidar_distance_m"
+   },
+   "paper": 0.05,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive min_lidar_distance_m: median",
+   "file": "descriptive.csv",
+   "col": "median",
+   "row": {
+    "feature": "min_lidar_distance_m"
+   },
+   "paper": 0.93,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive min_lidar_distance_m: max",
+   "file": "descriptive.csv",
+   "col": "max",
+   "row": {
+    "feature": "min_lidar_distance_m"
+   },
+   "paper": 2.52,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive lidar_distance_std_m: mean",
+   "file": "descriptive.csv",
+   "col": "mean",
+   "row": {
+    "feature": "lidar_distance_std_m"
+   },
+   "paper": 0.57,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive lidar_distance_std_m: std",
+   "file": "descriptive.csv",
+   "col": "std",
+   "row": {
+    "feature": "lidar_distance_std_m"
+   },
+   "paper": 0.65,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive lidar_distance_std_m: min",
+   "file": "descriptive.csv",
+   "col": "min",
+   "row": {
+    "feature": "lidar_distance_std_m"
+   },
+   "paper": 0.05,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive lidar_distance_std_m: median",
+   "file": "descriptive.csv",
+   "col": "median",
+   "row": {
+    "feature": "lidar_distance_std_m"
+   },
+   "paper": 0.32,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive lidar_distance_std_m: max",
+   "file": "descriptive.csv",
+   "col": "max",
+   "row": {
+    "feature": "lidar_distance_std_m"
+   },
+   "paper": 2.49,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive lidar_outlier_rate: mean",
+   "file": "descriptive.csv",
+   "col": "mean",
+   "row": {
+    "feature": "lidar_outlier_rate"
+   },
+   "paper": 0.07,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive lidar_outlier_rate: std",
+   "file": "descriptive.csv",
+   "col": "std",
+   "row": {
+    "feature": "lidar_outlier_rate"
+   },
+   "paper": 0.11,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive lidar_outlier_rate: min",
+   "file": "descriptive.csv",
+   "col": "min",
+   "row": {
+    "feature": "lidar_outlier_rate"
+   },
+   "paper": 0.0,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive lidar_outlier_rate: median",
+   "file": "descriptive.csv",
+   "col": "median",
+   "row": {
+    "feature": "lidar_outlier_rate"
+   },
+   "paper": 0.02,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive lidar_outlier_rate: max",
+   "file": "descriptive.csv",
+   "col": "max",
+   "row": {
+    "feature": "lidar_outlier_rate"
+   },
+   "paper": 0.43,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive cpu_usage_percent: mean",
+   "file": "descriptive.csv",
+   "col": "mean",
+   "row": {
+    "feature": "cpu_usage_percent"
+   },
+   "paper": 39.41,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive cpu_usage_percent: std",
+   "file": "descriptive.csv",
+   "col": "std",
+   "row": {
+    "feature": "cpu_usage_percent"
+   },
+   "paper": 20.6,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive cpu_usage_percent: min",
+   "file": "descriptive.csv",
+   "col": "min",
+   "row": {
+    "feature": "cpu_usage_percent"
+   },
+   "paper": 0.0,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive cpu_usage_percent: median",
+   "file": "descriptive.csv",
+   "col": "median",
+   "row": {
+    "feature": "cpu_usage_percent"
+   },
+   "paper": 37.49,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive cpu_usage_percent: max",
+   "file": "descriptive.csv",
+   "col": "max",
+   "row": {
+    "feature": "cpu_usage_percent"
+   },
+   "paper": 100.0,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive device_temperature_c: mean",
+   "file": "descriptive.csv",
+   "col": "mean",
+   "row": {
+    "feature": "device_temperature_c"
+   },
+   "paper": 52.0,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive device_temperature_c: std",
+   "file": "descriptive.csv",
+   "col": "std",
+   "row": {
+    "feature": "device_temperature_c"
+   },
+   "paper": 8.24,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive device_temperature_c: min",
+   "file": "descriptive.csv",
+   "col": "min",
+   "row": {
+    "feature": "device_temperature_c"
+   },
+   "paper": 28.0,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive device_temperature_c: median",
+   "file": "descriptive.csv",
+   "col": "median",
+   "row": {
+    "feature": "device_temperature_c"
+   },
+   "paper": 50.07,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive device_temperature_c: max",
+   "file": "descriptive.csv",
+   "col": "max",
+   "row": {
+    "feature": "device_temperature_c"
+   },
+   "paper": 91.0,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive edge_processing_time_ms: mean",
+   "file": "descriptive.csv",
+   "col": "mean",
+   "row": {
+    "feature": "edge_processing_time_ms"
+   },
+   "paper": 51.46,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive edge_processing_time_ms: std",
+   "file": "descriptive.csv",
+   "col": "std",
+   "row": {
+    "feature": "edge_processing_time_ms"
+   },
+   "paper": 26.7,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive edge_processing_time_ms: min",
+   "file": "descriptive.csv",
+   "col": "min",
+   "row": {
+    "feature": "edge_processing_time_ms"
+   },
+   "paper": 6.29,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive edge_processing_time_ms: median",
+   "file": "descriptive.csv",
+   "col": "median",
+   "row": {
+    "feature": "edge_processing_time_ms"
+   },
+   "paper": 43.47,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive edge_processing_time_ms: max",
+   "file": "descriptive.csv",
+   "col": "max",
+   "row": {
+    "feature": "edge_processing_time_ms"
+   },
+   "paper": 245.69,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive network_latency_ms: mean",
+   "file": "descriptive.csv",
+   "col": "mean",
+   "row": {
+    "feature": "network_latency_ms"
+   },
+   "paper": 38.11,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive network_latency_ms: std",
+   "file": "descriptive.csv",
+   "col": "std",
+   "row": {
+    "feature": "network_latency_ms"
+   },
+   "paper": 29.4,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive network_latency_ms: min",
+   "file": "descriptive.csv",
+   "col": "min",
+   "row": {
+    "feature": "network_latency_ms"
+   },
+   "paper": 3.0,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive network_latency_ms: median",
+   "file": "descriptive.csv",
+   "col": "median",
+   "row": {
+    "feature": "network_latency_ms"
+   },
+   "paper": 27.73,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive network_latency_ms: max",
+   "file": "descriptive.csv",
+   "col": "max",
+   "row": {
+    "feature": "network_latency_ms"
+   },
+   "paper": 246.77,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive packet_loss_percent: mean",
+   "file": "descriptive.csv",
+   "col": "mean",
+   "row": {
+    "feature": "packet_loss_percent"
+   },
+   "paper": 1.36,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive packet_loss_percent: std",
+   "file": "descriptive.csv",
+   "col": "std",
+   "row": {
+    "feature": "packet_loss_percent"
+   },
+   "paper": 2.69,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive packet_loss_percent: min",
+   "file": "descriptive.csv",
+   "col": "min",
+   "row": {
+    "feature": "packet_loss_percent"
+   },
+   "paper": 0.0,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive packet_loss_percent: median",
+   "file": "descriptive.csv",
+   "col": "median",
+   "row": {
+    "feature": "packet_loss_percent"
+   },
+   "paper": 0.42,
+   "decimals": 2
+  },
+  {
+   "label": "descriptive packet_loss_percent: max",
+   "file": "descriptive.csv",
+   "col": "max",
+   "row": {
+    "feature": "packet_loss_percent"
+   },
+   "paper": 20.78,
+   "decimals": 2
+  },
+  {
+   "label": "SQL: mean latency in network_delay (ms)",
+   "file": "sql/eda_1_channel_means.csv",
+   "col": "avg_latency",
+   "row": {
+    "scenario_name": "network_delay"
+   },
+   "paper": 105.56,
+   "decimals": 2
+  },
+  {
+   "label": "SQL: mean CPU in cpu_stress (%)",
+   "file": "sql/eda_1_channel_means.csv",
+   "col": "avg_cpu",
+   "row": {
+    "scenario_name": "cpu_stress"
+   },
+   "paper": 86.9,
+   "decimals": 2
+  },
+  {
+   "label": "SQL: mean CPU in normal_navigation (%)",
+   "file": "sql/eda_1_channel_means.csv",
+   "col": "avg_cpu",
+   "row": {
+    "scenario_name": "normal_navigation"
+   },
+   "paper": 5.82,
+   "decimals": 2
+  },
+  {
+   "label": "SQL: mean packet loss in packet_loss (%)",
+   "file": "sql/eda_2_packet_loss_above_1pct.csv",
+   "col": "avg_loss",
+   "row": {
+    "scenario_name": "packet_loss"
+   },
+   "paper": 8.54,
+   "decimals": 2
+  },
+  {
+   "label": "SQL: mean packet loss in multi_robot_interference (%)",
+   "file": "sql/eda_2_packet_loss_above_1pct.csv",
+   "col": "avg_loss",
+   "row": {
+    "scenario_name": "multi_robot_interference"
+   },
+   "paper": 2.19,
+   "decimals": 2
+  },
+  {
+   "label": "SQL: scenarios with mean packet loss > 1 %",
+   "file": "sql/eda_2_packet_loss_above_1pct.csv",
+   "count_rows": true,
+   "paper": 2,
+   "decimals": 0
+  },
+  {
+   "label": "SQL: anomalous share in normal_navigation (%)",
+   "file": "sql/eda_3_anomaly_share_per_scenario.csv",
+   "col": "anomaly_pct",
+   "row": {
+    "scenario_name": "normal_navigation"
+   },
+   "paper": 0.0,
+   "decimals": 1
+  },
+  {
+   "label": "SQL: anomalous share in emergency_stop (%)",
+   "file": "sql/eda_3_anomaly_share_per_scenario.csv",
+   "col": "anomaly_pct",
+   "row": {
+    "scenario_name": "emergency_stop"
+   },
+   "paper": 100.0,
+   "decimals": 1
+  },
+  {
+   "label": "SQL: anomalous share in wheel_slip (%)",
+   "file": "sql/eda_3_anomaly_share_per_scenario.csv",
+   "col": "anomaly_pct",
+   "row": {
+    "scenario_name": "wheel_slip"
+   },
+   "paper": 100.0,
+   "decimals": 1
+  },
+  {
+   "label": "SQL: anomalous share in low_battery (%)",
+   "file": "sql/eda_3_anomaly_share_per_scenario.csv",
+   "col": "anomaly_pct",
+   "row": {
+    "scenario_name": "low_battery"
+   },
+   "paper": 100.0,
+   "decimals": 1
+  },
+  {
+   "label": "SQL: anomalous share in cpu_stress (%)",
+   "file": "sql/eda_3_anomaly_share_per_scenario.csv",
+   "col": "anomaly_pct",
+   "row": {
+    "scenario_name": "cpu_stress"
+   },
+   "paper": 100.0,
+   "decimals": 1
+  },
+  {
+   "label": "SQL: anomalous share in packet_loss (%)",
+   "file": "sql/eda_3_anomaly_share_per_scenario.csv",
+   "col": "anomaly_pct",
+   "row": {
+    "scenario_name": "packet_loss"
+   },
+   "paper": 100.0,
+   "decimals": 1
+  },
+  {
+   "label": "SQL: anomalous share in multi_robot_interference (%)",
+   "file": "sql/eda_3_anomaly_share_per_scenario.csv",
+   "col": "anomaly_pct",
+   "row": {
+    "scenario_name": "multi_robot_interference"
+   },
+   "paper": 100.0,
+   "decimals": 1
+  },
+  {
+   "label": "SQL: anomalous share in network_delay (%)",
+   "file": "sql/eda_3_anomaly_share_per_scenario.csv",
+   "col": "anomaly_pct",
+   "row": {
+    "scenario_name": "network_delay"
+   },
+   "paper": 100.0,
+   "decimals": 1
+  },
+  {
+   "label": "SQL: anomalous share in lidar_noise (%)",
+   "file": "sql/eda_3_anomaly_share_per_scenario.csv",
+   "col": "anomaly_pct",
+   "row": {
+    "scenario_name": "lidar_noise"
+   },
+   "paper": 100.0,
+   "decimals": 1
+  },
+  {
+   "label": "SQL: anomalous share in obstacle_near (%)",
+   "file": "sql/eda_3_anomaly_share_per_scenario.csv",
+   "col": "anomaly_pct",
+   "row": {
+    "scenario_name": "obstacle_near"
+   },
+   "paper": 100.0,
+   "decimals": 1
+  },
+  {
+   "label": "SQL: per-run label pure runs",
+   "file": "sql/audit_1_label_purity.csv",
+   "col": "pure_runs",
+   "row": {
+    "target": "anomaly_label"
+   },
+   "paper": 100,
+   "decimals": 0
+  },
+  {
+   "label": "SQL: danger label mixed runs",
+   "file": "sql/audit_1_label_purity.csv",
+   "col": "mixed_runs",
+   "row": {
+    "target": "severity_high"
+   },
+   "paper": 40,
+   "decimals": 0
+  },
+  {
+   "label": "SQL: scenarios that ever cross 0.7",
+   "file": "sql/audit_2_severity_generator.csv",
+   "count_rows": true,
+   "paper": 5,
+   "decimals": 0
+  },
+  {
+   "label": "SQL: boundary runs in wheel_slip",
+   "file": "sql/audit_3_boundary_runs.csv",
+   "col": "n_boundary_runs",
+   "row": {
+    "scenario_name": "wheel_slip"
+   },
+   "paper": 10,
+   "decimals": 0
+  },
+  {
+   "label": "SQL: boundary runs in low_battery",
+   "file": "sql/audit_3_boundary_runs.csv",
+   "col": "n_boundary_runs",
+   "row": {
+    "scenario_name": "low_battery"
+   },
+   "paper": 10,
+   "decimals": 0
+  },
+  {
+   "label": "SQL: boundary runs in cpu_stress",
+   "file": "sql/audit_3_boundary_runs.csv",
+   "col": "n_boundary_runs",
+   "row": {
+    "scenario_name": "cpu_stress"
+   },
+   "paper": 10,
+   "decimals": 0
+  },
+  {
+   "label": "SQL: boundary runs in packet_loss",
+   "file": "sql/audit_3_boundary_runs.csv",
+   "col": "n_boundary_runs",
+   "row": {
+    "scenario_name": "packet_loss"
+   },
+   "paper": 10,
+   "decimals": 0
+  },
+  {
+   "label": "SQL: scenarios owning boundary runs",
+   "file": "sql/audit_3_boundary_runs.csv",
+   "count_rows": true,
+   "paper": 4,
+   "decimals": 0
+  },
+  {
+   "label": "SQL: mean min LiDAR distance, emergency_stop",
+   "file": "sql/audit_4_confusion_pair.csv",
+   "col": "lidar_min",
+   "row": {
+    "scenario_name": "emergency_stop"
+   },
+   "paper": 0.906,
+   "decimals": 3
+  },
+  {
+   "label": "SQL: mean min LiDAR distance, obstacle_near",
+   "file": "sql/audit_4_confusion_pair.csv",
+   "col": "lidar_min",
+   "row": {
+    "scenario_name": "obstacle_near"
+   },
+   "paper": 0.741,
+   "decimals": 3
+  },
+  {
+   "label": "SQL: mean obstacle density, emergency_stop",
+   "file": "sql/audit_4_confusion_pair.csv",
+   "col": "obst_density",
+   "row": {
+    "scenario_name": "emergency_stop"
+   },
+   "paper": 0.307,
+   "decimals": 3
+  },
+  {
+   "label": "SQL: mean obstacle density, obstacle_near",
+   "file": "sql/audit_4_confusion_pair.csv",
+   "col": "obst_density",
+   "row": {
+    "scenario_name": "obstacle_near"
+   },
+   "paper": 0.408,
+   "decimals": 3
+  },
+  {
+   "label": "SQL: low_battery severity_high=0: rows",
+   "file": "sql/audit_5_no_signal_within.csv",
+   "col": "n",
+   "row": {
+    "scenario_name": "low_battery",
+    "severity_high": 0
+   },
+   "paper": 6008,
+   "decimals": 0
+  },
+  {
+   "label": "SQL: low_battery severity_high=0: battery V",
+   "file": "sql/audit_5_no_signal_within.csv",
+   "col": "battery",
+   "row": {
+    "scenario_name": "low_battery",
+    "severity_high": 0
+   },
+   "paper": 10.512,
+   "decimals": 3
+  },
+  {
+   "label": "SQL: low_battery severity_high=0: slip",
+   "file": "sql/audit_5_no_signal_within.csv",
+   "col": "slip",
+   "row": {
+    "scenario_name": "low_battery",
+    "severity_high": 0
+   },
+   "paper": 0.0504,
+   "decimals": 4
+  },
+  {
+   "label": "SQL: low_battery severity_high=0: CPU %",
+   "file": "sql/audit_5_no_signal_within.csv",
+   "col": "cpu",
+   "row": {
+    "scenario_name": "low_battery",
+    "severity_high": 0
+   },
+   "paper": 39.03,
+   "decimals": 2
+  },
+  {
+   "label": "SQL: low_battery severity_high=1: rows",
+   "file": "sql/audit_5_no_signal_within.csv",
+   "col": "n",
+   "row": {
+    "scenario_name": "low_battery",
+    "severity_high": 1
+   },
+   "paper": 5992,
+   "decimals": 0
+  },
+  {
+   "label": "SQL: low_battery severity_high=1: battery V",
+   "file": "sql/audit_5_no_signal_within.csv",
+   "col": "battery",
+   "row": {
+    "scenario_name": "low_battery",
+    "severity_high": 1
+   },
+   "paper": 10.511,
+   "decimals": 3
+  },
+  {
+   "label": "SQL: low_battery severity_high=1: slip",
+   "file": "sql/audit_5_no_signal_within.csv",
+   "col": "slip",
+   "row": {
+    "scenario_name": "low_battery",
+    "severity_high": 1
+   },
+   "paper": 0.0501,
+   "decimals": 4
+  },
+  {
+   "label": "SQL: low_battery severity_high=1: CPU %",
+   "file": "sql/audit_5_no_signal_within.csv",
+   "col": "cpu",
+   "row": {
+    "scenario_name": "low_battery",
+    "severity_high": 1
+   },
+   "paper": 39.12,
+   "decimals": 2
+  },
+  {
+   "label": "hold-out train rows",
+   "json": "holdout.train_rows",
+   "paper": 96000,
+   "decimals": 0
+  },
+  {
+   "label": "hold-out test rows",
+   "json": "holdout.test_rows",
+   "paper": 24000,
+   "decimals": 0
+  },
+  {
+   "label": "hold-out train runs",
+   "json": "holdout.train_runs",
+   "paper": 80,
+   "decimals": 0
+  },
+  {
+   "label": "hold-out test runs",
+   "json": "holdout.test_runs",
+   "paper": 20,
+   "decimals": 0
+  },
+  {
+   "label": "hold-out scenarios in test",
+   "json": "holdout.scenarios_in_test",
+   "paper": 9,
+   "decimals": 0
+  },
+  {
+   "label": "hold-out danger positive rate in test (%)",
+   "json": "holdout.test_positive_rate_danger",
+   "paper": 30.4,
+   "decimals": 1,
+   "scale": 100
+  },
+  {
+   "label": "hold-out severity LightGBM R2",
+   "file": "holdout_scores.csv",
+   "col": "R2",
+   "row": {
+    "task": "severity",
+    "model": "LightGBM"
+   },
+   "paper": 0.7611,
+   "decimals": 4
+  },
+  {
+   "label": "hold-out scenario XGBoost macro-F1",
+   "file": "holdout_scores.csv",
+   "col": "F1",
+   "row": {
+    "task": "scenario",
+    "model": "XGBoost"
+   },
+   "paper": 0.8301,
+   "decimals": 4
+  },
+  {
+   "label": "hold-out danger XGBoost F1",
+   "file": "holdout_scores.csv",
+   "col": "F1",
+   "row": {
+    "task": "danger_per_timestamp",
+    "model": "XGBoost"
+   },
+   "paper": 0.6793,
+   "decimals": 4
+  },
+  {
+   "label": "hold-out danger XGBoost precision",
+   "file": "holdout_scores.csv",
+   "col": "Precision",
+   "row": {
+    "task": "danger_per_timestamp",
+    "model": "XGBoost"
+   },
+   "paper": 0.7572,
+   "decimals": 4
+  },
+  {
+   "label": "hold-out danger XGBoost recall",
+   "file": "holdout_scores.csv",
+   "col": "Recall",
+   "row": {
+    "task": "danger_per_timestamp",
+    "model": "XGBoost"
+   },
+   "paper": 0.616,
+   "decimals": 4
+  },
+  {
+   "label": "hold-out danger XGBoost TN",
+   "json": "holdout.danger_per_timestamp_detail.TN",
+   "paper": 15259,
+   "decimals": 0
+  },
+  {
+   "label": "hold-out danger XGBoost FP",
+   "json": "holdout.danger_per_timestamp_detail.FP",
+   "paper": 1442,
+   "decimals": 0
+  },
+  {
+   "label": "hold-out danger XGBoost FN",
+   "json": "holdout.danger_per_timestamp_detail.FN",
+   "paper": 2803,
+   "decimals": 0
+  },
+  {
+   "label": "hold-out danger XGBoost TP",
+   "json": "holdout.danger_per_timestamp_detail.TP",
+   "paper": 4496,
+   "decimals": 0
+  },
+  {
+   "label": "hold-out: predictions of the scenario absent from the test set",
+   "json": "holdout.scenario_detail.predicted_absent_class",
+   "paper": 21,
+   "decimals": 0,
+   "known_difference": "not reproduced: XGBoost predicts the absent scenario 47 times on the hold-out (LogisticRegression 86, RandomForest 72, LightGBM 54, KNN 222); no model gives 21. The paper should use 47."
+  },
+  {
+   "label": "hold-out per-run label LogisticRegression F1",
+   "file": "holdout_scores.csv",
+   "col": "F1",
+   "row": {
+    "task": "anomaly_per_run",
+    "model": "LogisticRegression"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "hold-out per-run label RandomForest F1",
+   "file": "holdout_scores.csv",
+   "col": "F1",
+   "row": {
+    "task": "anomaly_per_run",
+    "model": "RandomForest"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "hold-out per-run label XGBoost F1",
+   "file": "holdout_scores.csv",
+   "col": "F1",
+   "row": {
+    "task": "anomaly_per_run",
+    "model": "XGBoost"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "hold-out per-run label LightGBM F1",
+   "file": "holdout_scores.csv",
+   "col": "F1",
+   "row": {
+    "task": "anomaly_per_run",
+    "model": "LightGBM"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "hold-out per-run label KNN F1",
+   "file": "holdout_scores.csv",
+   "col": "F1",
+   "row": {
+    "task": "anomaly_per_run",
+    "model": "KNN"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "substitution: danger F1 direct (hold-out)",
+   "json": "holdout.substitution.danger_F1_direct",
+   "paper": 0.6793,
+   "decimals": 4
+  },
+  {
+   "label": "substitution: danger F1 from predicted scenario",
+   "json": "holdout.substitution.danger_F1_lookup_predicted_scenario",
+   "paper": 0.7014,
+   "decimals": 4
+  },
+  {
+   "label": "substitution: danger F1 from true scenario",
+   "json": "holdout.substitution.danger_F1_lookup_true_scenario",
+   "paper": 0.9054,
+   "decimals": 4
+  },
+  {
+   "label": "substitution: severity R2 direct (hold-out)",
+   "json": "holdout.substitution.severity_R2_direct",
+   "paper": 0.7611,
+   "decimals": 4
+  },
+  {
+   "label": "substitution: severity R2 hard lookup",
+   "json": "holdout.substitution.severity_R2_hard_lookup",
+   "paper": 0.5886,
+   "decimals": 4
+  },
+  {
+   "label": "substitution: corr(posterior lookup, LightGBM)",
+   "json": "holdout.substitution.corr_soft_lookup_vs_direct",
+   "paper": 0.9798,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run LogisticRegression Accuracy mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Accuracy_mean",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 1.0,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV anomaly_per_run LogisticRegression Accuracy SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Accuracy_sd",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.0,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV anomaly_per_run LogisticRegression Precision mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Precision_mean",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 1.0,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV anomaly_per_run LogisticRegression Precision SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Precision_sd",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.0,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV anomaly_per_run LogisticRegression Recall mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Recall_mean",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 1.0,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV anomaly_per_run LogisticRegression Recall SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Recall_sd",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.0,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV anomaly_per_run LogisticRegression F1 mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "F1_mean",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 1.0,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV anomaly_per_run LogisticRegression F1 SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "F1_sd",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.0,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV anomaly_per_run RandomForest Accuracy mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Accuracy_mean",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run RandomForest Accuracy SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Accuracy_sd",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run RandomForest Precision mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Precision_mean",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run RandomForest Precision SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Precision_sd",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run RandomForest Recall mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Recall_mean",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run RandomForest Recall SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Recall_sd",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run RandomForest F1 mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "F1_mean",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run RandomForest F1 SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "F1_sd",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run XGBoost Accuracy mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Accuracy_mean",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run XGBoost Accuracy SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Accuracy_sd",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run XGBoost Precision mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Precision_mean",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run XGBoost Precision SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Precision_sd",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run XGBoost Recall mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Recall_mean",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run XGBoost Recall SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Recall_sd",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run XGBoost F1 mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "F1_mean",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run XGBoost F1 SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "F1_sd",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run LightGBM Accuracy mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Accuracy_mean",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run LightGBM Accuracy SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Accuracy_sd",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run LightGBM Precision mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Precision_mean",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run LightGBM Precision SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Precision_sd",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run LightGBM Recall mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Recall_mean",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run LightGBM Recall SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Recall_sd",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run LightGBM F1 mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "F1_mean",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run LightGBM F1 SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "F1_sd",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run KNN Accuracy mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Accuracy_mean",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run KNN Accuracy SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Accuracy_sd",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run KNN Precision mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Precision_mean",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run KNN Precision SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Precision_sd",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run KNN Recall mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Recall_mean",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run KNN Recall SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "Recall_sd",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run KNN F1 mean",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "F1_mean",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 1.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV anomaly_per_run KNN F1 SD",
+   "file": "cv_summary_anomaly_per_run.csv",
+   "col": "F1_sd",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.0,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity LightGBM MAE mean",
+   "file": "cv_summary_severity.csv",
+   "col": "MAE_mean",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.0528,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity LightGBM MAE SD",
+   "file": "cv_summary_severity.csv",
+   "col": "MAE_sd",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.0011,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity LightGBM MSE mean",
+   "file": "cv_summary_severity.csv",
+   "col": "MSE_mean",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.008,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity LightGBM MSE SD",
+   "file": "cv_summary_severity.csv",
+   "col": "MSE_sd",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.0003,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity LightGBM RMSE mean",
+   "file": "cv_summary_severity.csv",
+   "col": "RMSE_mean",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.0893,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity LightGBM RMSE SD",
+   "file": "cv_summary_severity.csv",
+   "col": "RMSE_sd",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.0018,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity LightGBM R2 mean",
+   "file": "cv_summary_severity.csv",
+   "col": "R2_mean",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.8424,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity LightGBM R2 SD",
+   "file": "cv_summary_severity.csv",
+   "col": "R2_sd",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.0061,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity RandomForest MAE mean",
+   "file": "cv_summary_severity.csv",
+   "col": "MAE_mean",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.0518,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV severity RandomForest MAE SD",
+   "file": "cv_summary_severity.csv",
+   "col": "MAE_sd",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.0016,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV severity RandomForest MSE mean",
+   "file": "cv_summary_severity.csv",
+   "col": "MSE_mean",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.0083,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV severity RandomForest MSE SD",
+   "file": "cv_summary_severity.csv",
+   "col": "MSE_sd",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.0005,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV severity RandomForest RMSE mean",
+   "file": "cv_summary_severity.csv",
+   "col": "RMSE_mean",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.0912,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV severity RandomForest RMSE SD",
+   "file": "cv_summary_severity.csv",
+   "col": "RMSE_sd",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.0025,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV severity RandomForest R2 mean",
+   "file": "cv_summary_severity.csv",
+   "col": "R2_mean",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.8357,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV severity RandomForest R2 SD",
+   "file": "cv_summary_severity.csv",
+   "col": "R2_sd",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.0092,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV severity XGBoost MAE mean",
+   "file": "cv_summary_severity.csv",
+   "col": "MAE_mean",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.0577,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity XGBoost MAE SD",
+   "file": "cv_summary_severity.csv",
+   "col": "MAE_sd",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.0014,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity XGBoost MSE mean",
+   "file": "cv_summary_severity.csv",
+   "col": "MSE_mean",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.0086,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity XGBoost MSE SD",
+   "file": "cv_summary_severity.csv",
+   "col": "MSE_sd",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.0004,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity XGBoost RMSE mean",
+   "file": "cv_summary_severity.csv",
+   "col": "RMSE_mean",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.0925,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity XGBoost RMSE SD",
+   "file": "cv_summary_severity.csv",
+   "col": "RMSE_sd",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.002,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity XGBoost R2 mean",
+   "file": "cv_summary_severity.csv",
+   "col": "R2_mean",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.8309,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity XGBoost R2 SD",
+   "file": "cv_summary_severity.csv",
+   "col": "R2_sd",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.0075,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity LinearRegression MAE mean",
+   "file": "cv_summary_severity.csv",
+   "col": "MAE_mean",
+   "row": {
+    "model": "LinearRegression"
+   },
+   "paper": 0.067,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity LinearRegression MAE SD",
+   "file": "cv_summary_severity.csv",
+   "col": "MAE_sd",
+   "row": {
+    "model": "LinearRegression"
+   },
+   "paper": 0.0001,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity LinearRegression MSE mean",
+   "file": "cv_summary_severity.csv",
+   "col": "MSE_mean",
+   "row": {
+    "model": "LinearRegression"
+   },
+   "paper": 0.0099,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity LinearRegression MSE SD",
+   "file": "cv_summary_severity.csv",
+   "col": "MSE_sd",
+   "row": {
+    "model": "LinearRegression"
+   },
+   "paper": 0.0001,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity LinearRegression RMSE mean",
+   "file": "cv_summary_severity.csv",
+   "col": "RMSE_mean",
+   "row": {
+    "model": "LinearRegression"
+   },
+   "paper": 0.0997,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity LinearRegression RMSE SD",
+   "file": "cv_summary_severity.csv",
+   "col": "RMSE_sd",
+   "row": {
+    "model": "LinearRegression"
+   },
+   "paper": 0.0004,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity LinearRegression R2 mean",
+   "file": "cv_summary_severity.csv",
+   "col": "R2_mean",
+   "row": {
+    "model": "LinearRegression"
+   },
+   "paper": 0.8037,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity LinearRegression R2 SD",
+   "file": "cv_summary_severity.csv",
+   "col": "R2_sd",
+   "row": {
+    "model": "LinearRegression"
+   },
+   "paper": 0.0016,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity Ridge MAE mean",
+   "file": "cv_summary_severity.csv",
+   "col": "MAE_mean",
+   "row": {
+    "model": "Ridge"
+   },
+   "paper": 0.067,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity Ridge MAE SD",
+   "file": "cv_summary_severity.csv",
+   "col": "MAE_sd",
+   "row": {
+    "model": "Ridge"
+   },
+   "paper": 0.0001,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity Ridge MSE mean",
+   "file": "cv_summary_severity.csv",
+   "col": "MSE_mean",
+   "row": {
+    "model": "Ridge"
+   },
+   "paper": 0.0099,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity Ridge MSE SD",
+   "file": "cv_summary_severity.csv",
+   "col": "MSE_sd",
+   "row": {
+    "model": "Ridge"
+   },
+   "paper": 0.0001,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity Ridge RMSE mean",
+   "file": "cv_summary_severity.csv",
+   "col": "RMSE_mean",
+   "row": {
+    "model": "Ridge"
+   },
+   "paper": 0.0997,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity Ridge RMSE SD",
+   "file": "cv_summary_severity.csv",
+   "col": "RMSE_sd",
+   "row": {
+    "model": "Ridge"
+   },
+   "paper": 0.0004,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity Ridge R2 mean",
+   "file": "cv_summary_severity.csv",
+   "col": "R2_mean",
+   "row": {
+    "model": "Ridge"
+   },
+   "paper": 0.8037,
+   "decimals": 4
+  },
+  {
+   "label": "CV severity Ridge R2 SD",
+   "file": "cv_summary_severity.csv",
+   "col": "R2_sd",
+   "row": {
+    "model": "Ridge"
+   },
+   "paper": 0.0016,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario XGBoost Accuracy mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "Accuracy_mean",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.9382,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario XGBoost Accuracy SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "Accuracy_sd",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.0114,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario XGBoost Precision mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "Precision_mean",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.9375,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario XGBoost Precision SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "Precision_sd",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.0099,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario XGBoost Recall mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "Recall_mean",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.9388,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario XGBoost Recall SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "Recall_sd",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.0107,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario XGBoost F1 mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "F1_mean",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.937,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario XGBoost F1 SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "F1_sd",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.0102,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario LightGBM Accuracy mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "Accuracy_mean",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.9355,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario LightGBM Accuracy SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "Accuracy_sd",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.0128,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario LightGBM Precision mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "Precision_mean",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.936,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario LightGBM Precision SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "Precision_sd",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.0099,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario LightGBM Recall mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "Recall_mean",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.9366,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario LightGBM Recall SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "Recall_sd",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.0119,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario LightGBM F1 mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "F1_mean",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.9349,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario LightGBM F1 SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "F1_sd",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.0105,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario RandomForest Accuracy mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "Accuracy_mean",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.9291,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario RandomForest Accuracy SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "Accuracy_sd",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.0154,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario RandomForest Precision mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "Precision_mean",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.9376,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario RandomForest Precision SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "Precision_sd",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.0119,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario RandomForest Recall mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "Recall_mean",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.9326,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario RandomForest Recall SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "Recall_sd",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.009,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario RandomForest F1 mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "F1_mean",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.9283,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario RandomForest F1 SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "F1_sd",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.0076,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario LogisticRegression Accuracy mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "Accuracy_mean",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.9258,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV scenario LogisticRegression Accuracy SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "Accuracy_sd",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.013,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV scenario LogisticRegression Precision mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "Precision_mean",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.9287,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV scenario LogisticRegression Precision SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "Precision_sd",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.0091,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV scenario LogisticRegression Recall mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "Recall_mean",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.9285,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV scenario LogisticRegression Recall SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "Recall_sd",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.0091,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV scenario LogisticRegression F1 mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "F1_mean",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.9253,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV scenario LogisticRegression F1 SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "F1_sd",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.0089,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV scenario KNN Accuracy mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "Accuracy_mean",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.9145,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario KNN Accuracy SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "Accuracy_sd",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.0146,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario KNN Precision mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "Precision_mean",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.9213,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario KNN Precision SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "Precision_sd",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.0071,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario KNN Recall mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "Recall_mean",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.9154,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario KNN Recall SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "Recall_sd",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.0069,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario KNN F1 mean",
+   "file": "cv_summary_scenario.csv",
+   "col": "F1_mean",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.9165,
+   "decimals": 4
+  },
+  {
+   "label": "CV scenario KNN F1 SD",
+   "file": "cv_summary_scenario.csv",
+   "col": "F1_sd",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.0066,
+   "decimals": 4
+  },
+  {
+   "label": "KNN without scaler, scenario macro-F1 (earlier iteration, hold-out)",
+   "file": "holdout_scores.csv",
+   "col": "F1",
+   "row": {
+    "task": "scenario",
+    "model": "KNN_unscaled"
+   },
+   "paper": 0.4976,
+   "decimals": 4,
+   "note": "the paper says 'same folds'; the 0.4976 is the single hold-out, not cross-validation"
+  },
+  {
+   "label": "CV danger_per_timestamp XGBoost Accuracy mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Accuracy_mean",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.8684,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp XGBoost Accuracy SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Accuracy_sd",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.0116,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp XGBoost Precision mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Precision_mean",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.7278,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp XGBoost Precision SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Precision_sd",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.1081,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp XGBoost Recall mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Recall_mean",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.7405,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp XGBoost Recall SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Recall_sd",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.0717,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp XGBoost F1 mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "F1_mean",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.7278,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp XGBoost F1 SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "F1_sd",
+   "row": {
+    "model": "XGBoost"
+   },
+   "paper": 0.0688,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp RandomForest Accuracy mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Accuracy_mean",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.8655,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp RandomForest Accuracy SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Accuracy_sd",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.0152,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp RandomForest Precision mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Precision_mean",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.7185,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp RandomForest Precision SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Precision_sd",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.1122,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp RandomForest Recall mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Recall_mean",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.758,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp RandomForest Recall SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Recall_sd",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.0931,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp RandomForest F1 mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "F1_mean",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.7277,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp RandomForest F1 SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "F1_sd",
+   "row": {
+    "model": "RandomForest"
+   },
+   "paper": 0.0695,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp LightGBM Accuracy mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Accuracy_mean",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.8654,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp LightGBM Accuracy SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Accuracy_sd",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.015,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp LightGBM Precision mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Precision_mean",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.7239,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp LightGBM Precision SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Precision_sd",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.1116,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp LightGBM Recall mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Recall_mean",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.743,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp LightGBM Recall SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Recall_sd",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.0918,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp LightGBM F1 mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "F1_mean",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.7235,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp LightGBM F1 SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "F1_sd",
+   "row": {
+    "model": "LightGBM"
+   },
+   "paper": 0.0696,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp KNN Accuracy mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Accuracy_mean",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.8592,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp KNN Accuracy SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Accuracy_sd",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.0081,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp KNN Precision mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Precision_mean",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.7125,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp KNN Precision SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Precision_sd",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.0969,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp KNN Recall mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Recall_mean",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.716,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp KNN Recall SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Recall_sd",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.0609,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp KNN F1 mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "F1_mean",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.7091,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp KNN F1 SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "F1_sd",
+   "row": {
+    "model": "KNN"
+   },
+   "paper": 0.0588,
+   "decimals": 4
+  },
+  {
+   "label": "CV danger_per_timestamp LogisticRegression Accuracy mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Accuracy_mean",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.8563,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV danger_per_timestamp LogisticRegression Accuracy SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Accuracy_sd",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.0168,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV danger_per_timestamp LogisticRegression Precision mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Precision_mean",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.7099,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV danger_per_timestamp LogisticRegression Precision SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Precision_sd",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.101,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV danger_per_timestamp LogisticRegression Recall mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Recall_mean",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.7085,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV danger_per_timestamp LogisticRegression Recall SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "Recall_sd",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.0746,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV danger_per_timestamp LogisticRegression F1 mean",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "F1_mean",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.7024,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV danger_per_timestamp LogisticRegression F1 SD",
+   "file": "cv_summary_danger_per_timestamp.csv",
+   "col": "F1_sd",
+   "row": {
+    "model": "LogisticRegression"
+   },
+   "paper": 0.0646,
+   "decimals": 4,
+   "tolerance": 0.0003,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+  },
+  {
+   "label": "CV danger fold positive rate, min (%)",
+   "json": "cv_danger_fold_positive_rates",
+   "reduce": "min",
+   "paper": 15.5,
+   "decimals": 1,
+   "scale": 100
+  },
+  {
+   "label": "CV danger fold positive rate, max (%)",
+   "json": "cv_danger_fold_positive_rates",
+   "reduce": "max",
+   "paper": 29.6,
+   "decimals": 1,
+   "scale": 100
+  },
+  {
+   "label": "gap of best severity R2 to eta squared",
+   "json": "derived.gap_severity_to_eta2",
+   "paper": 0.135,
+   "decimals": 4
+  },
+  {
+   "label": "gap of best scenario macro-F1 to 1",
+   "json": "derived.gap_scenario_to_1",
+   "paper": 0.063,
+   "decimals": 4
+  },
+  {
+   "label": "gap of best danger F1 to the oracle ceiling",
+   "json": "derived.gap_danger_to_oracle",
+   "paper": 0.1526,
+   "decimals": 4
+  },
+  {
+   "label": "linear / best, severity (%)",
+   "json": "derived.linear_over_best_severity_pct",
+   "paper": 95.4,
+   "decimals": 1
+  },
+  {
+   "label": "linear / baseline, severity (%)",
+   "json": "derived.linear_over_baseline_severity_pct",
+   "paper": 95.6,
+   "decimals": 1
+  },
+  {
+   "label": "linear / best, scenario (%)",
+   "json": "derived.linear_over_best_scenario_pct",
+   "paper": 98.8,
+   "decimals": 1,
+   "tolerance": 0.1,
+   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded; carried into this ratio"
+  },
+  {
+   "label": "linear / best, danger (%)",
+   "json": "derived.linear_over_best_danger_pct",
+   "paper": 96.5,
+   "decimals": 1
+  },
+  {
+   "label": "scenario best minus baseline",
+   "json": "derived.scenario_best_minus_baseline",
+   "paper": 0.0103,
+   "decimals": 4
+  },
+  {
+   "label": "scenario spread over five models",
+   "json": "derived.scenario_spread_5_models",
+   "paper": 0.0205,
+   "decimals": 4,
+   "tolerance": 0.0001,
+   "known_difference": "the paper computed this from values already rounded to 4 decimals (or 1 decimal for fold rates); the unrounded difference is shown"
+  },
+  {
+   "label": "hold-out minus CV, severity",
+   "json": "derived.holdout_minus_cv_severity",
+   "paper": -0.0813,
+   "decimals": 4
+  },
+  {
+   "label": "hold-out minus CV, scenario",
+   "json": "derived.holdout_minus_cv_scenario",
+   "paper": -0.1069,
+   "decimals": 4
+  },
+  {
+   "label": "hold-out minus CV, danger",
+   "json": "derived.holdout_minus_cv_danger",
+   "paper": -0.0485,
+   "decimals": 4
+  },
+  {
+   "label": "CV fold positive-rate spread (pp)",
+   "json": "derived.cv_danger_fold_positive_rate_spread_pp",
+   "paper": 14.1,
+   "decimals": 1,
+   "tolerance": 0.1,
+   "known_difference": "the paper computed this from values already rounded to 4 decimals (or 1 decimal for fold rates); the unrounded difference is shown"
+  },
+  {
+   "label": "hold-out positive-rate gap quoted as 6.7 pp",
+   "json": "derived.holdout_train_minus_test_positive_rate_pp",
+   "paper": 6.7,
+   "decimals": 1,
+   "note": "6.7 pp is the train-test gap (23.7 % vs 30.4 %); the paper text calls it the distance of the test partition from the 25.0 % population rate, which is 5.4 pp"
+  }
+ ]
+}

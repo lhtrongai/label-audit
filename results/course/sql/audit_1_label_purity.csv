@@ -1,0 +1,3 @@
+target,pure_runs,mixed_runs
+anomaly_label,100,0
+severity_high,60,40
