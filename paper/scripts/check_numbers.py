@@ -17,6 +17,7 @@ import sys
 # Mau duoc phep, kem ly do
 ALLOW = [
     (r"F1", "ten chi so F1"),
+    (r"COVID-19", "ten benh, khong phai so"),
     (r"[Ff]aults 3, 9 and 15", "so hieu loi Tennessee Eastman, khong phai ket qua"),
     (r"12\\,kHz", "ten bo du lieu CWRU (tan so lay mau cong bo)"),
     (r"[Vv]ersion 0\.9|v0\.9", "phien ban SKAB"),

@@ -4,9 +4,9 @@
 \paragraph{Proposition~\ref{prop:eta}.}
 Since $y-f(\vx)=\bigl(\mu(d)-f(\vx)\bigr)+\varepsilon$,
 \[
-\E\bigl[(y-f(\vx))^2\bigr]=\E\bigl[(\mu(d)-f(\vx))^2\bigr]+2\,\E\bigl[(\mu(d)-f(\vx))\,\E[\varepsilon\mid\vx,d]\bigr]+\E[\varepsilon^2]\;\ge\;\E[\varepsilon^2],
+\E\bigl[(y-f(\vx))^2\bigr]=\E\bigl[(\mu(d)-f(\vx))^2\bigr]+2\,\E\bigl[\mu(d)\,\varepsilon\bigr]-2\,\E\bigl[f(\vx)\,\varepsilon\bigr]+\E[\varepsilon^2]\;\ge\;\E[\varepsilon^2],
 \]
-because the middle term vanishes under the condition $\E[\varepsilon\mid\vx,d]=0$. Equality holds when $f(\vx)=\mu(d)$ almost surely. Since $\E[\varepsilon\mid d]=0$, $\mu(d)$ and $\varepsilon$ are uncorrelated and $\Var(y)=\Var(\mu(d))+\E[\varepsilon^2]$. Hence $R^2(f)=1-\E[(y-f)^2]/\Var(y)\le 1-\E[\varepsilon^2]/\Var(y)=\Var(\mu(d))/\Var(y)$, the population value of $\eta^2$.
+because both middle terms vanish: $\E[\mu(d)\,\varepsilon]=\E\bigl[\mu(d)\,\E[\varepsilon\mid d]\bigr]=0$ and $\E[f(\vx)\,\varepsilon]=\E\bigl[f(\vx)\,\E[\varepsilon\mid\vx]\bigr]=0$. Equality holds when $f(\vx)=\mu(d)$ almost surely. Since $\E[\varepsilon\mid d]=0$, $\mu(d)$ and $\varepsilon$ are uncorrelated and $\Var(y)=\Var(\mu(d))+\E[\varepsilon^2]$. Hence $R^2(f)=1-\E[(y-f)^2]/\Var(y)\le 1-\E[\varepsilon^2]/\Var(y)=\Var(\mu(d))/\Var(y)$, the population value of $\eta^2$.
 
 \paragraph{Proposition~\ref{prop:sweep}.}
 Assume $P>0$. The function $F_1(t)$ in \eqref{eq:f1cells} is continuous on the compact set $[0,1]^M$, so it attains a maximum $F_1^\star$. For any $F$,
@@ -38,10 +38,10 @@ Table~\ref{tab:skab-schedule} lists, for every SKAB experiment, the length of th
 \end{table}
 
 \subsection{Tennessee Eastman}
-Table~\ref{tab:tep-details} summarizes the audit of both partitions. The onset check compares, at every sample, the mean and the log variance of each of the \teVariables{} variables in the faulty runs with the fault-free runs and flags shifts beyond a threshold corrected for the number of tests; before onset all differences are exactly zero, because the rows are copies. The fingerprint bound follows from \eqref{eq:fingerprint}, the onset bound counts only the pre-onset copies, and the binary F1 bound is the sorted sweep over process states (fault-free or faulty).
+Table~\ref{tab:tep-details} summarizes the audit of both partitions. The onset check compares, at every sample, the mean and the log variance of each of the \teVariables{} variables in the faulty runs with the fault-free runs and flags shifts beyond a threshold corrected for the number of tests; before onset all differences are exactly zero, because the rows are copies. The fingerprint bound follows from \eqref{eq:fingerprint}, the onset bound counts only the pre-onset copies, and the two-state binary F1 is the sorted sweep over process states (fault-free or faulty), which is a ceiling only if normal operation is stationary; the start-up transient breaks that assumption (Section~\ref{sec:known-te}).
 
 \begin{table}[h]
-\caption{Tennessee Eastman (data of \citet{rieth2017additional}): label audit per partition. Accuracy bounds are for the \teConditions-class task.}
+\caption{Tennessee Eastman (data of \citet{rieth2017additional}): label audit per partition. Accuracy bounds hold for causal models and are for the \teConditions-class task.}
 \label{tab:tep-details}
 \begin{center}
 \scriptsize
@@ -50,15 +50,15 @@ Table~\ref{tab:tep-details} summarizes the audit of both partitions. The onset c
 \end{table}
 
 \subsection{CWRU}
-We use the 12\,kHz drive-end recordings of one normal bearing and nine bearings with seeded faults, each recorded under \cwruLoads{} motor loads, giving \cwruRecordings{} recordings and \cwruRecordingsPerClass{} per class. Non-overlapping windows of \cwruWindowLen{} samples give \cwruNormalWindows{} normal windows and \cwruFaultWindowsMin{} to \cwruFaultWindowsMax{} windows per fault class. The root-mean-square amplitude of a window is explained by its recording ($\eta^2=\cwruRmsEtaSq$) but hardly by the load ($\eta^2=\cwruRmsEtaSqLoad$).
+We use the drive-end recordings of one normal bearing (\pending{sampling rate of the normal recordings, or their resampling}) and of nine bearings with seeded faults, recorded at 12\,kHz, each recorded under \cwruLoads{} motor loads, giving \cwruRecordings{} recordings and \cwruRecordingsPerClass{} per class. Non-overlapping windows of \cwruWindowLen{} samples give \cwruNormalWindows{} normal windows and \cwruFaultWindowsMin{} to \cwruFaultWindowsMax{} windows per fault class. The root-mean-square amplitude of a window is explained by its recording ($\eta^2=\cwruRmsEtaSq$) but hardly by the load ($\eta^2=\cwruRmsEtaSqLoad$).
 
 \section{Benchmarks checked and not used}
 \label{app:notused}
-We also examined voraus-AD \citep{brockmann2024voraus}, an anomaly detection dataset of a robot manipulator with \vorausSamples{} samples (robot cycles), \vorausAnomalous{} of them anomalous. Its labels are defined and scored per sample, so the failure studied here does not arise. Two columns must not serve as features or split keys: the sample identifiers are sorted into \vorausCategories{} category blocks, and a configuration column alone separates normal from anomalous samples (sorted-sweep F1 \vorausSettingOracle). The file has no recording-time field, so drift across recording sessions cannot be tested.
+We also examined voraus-AD \citep{brockmann2024voraus}, an anomaly detection dataset of a robot manipulator with \vorausSamples{} samples (robot cycles), \vorausAnomalous{} of them anomalous. Its labels are defined and scored per sample, so the failure studied here does not arise. Two columns must not serve as features or split keys: the sample identifiers are sorted into \vorausCategories{} category blocks, and every value of the configuration column \texttt{setting} occurs only in normal or only in anomalous samples, so that column encodes the label (sorted-sweep F1 \vorausSettingOracle). The file has no recording-time field, so drift across recording sessions cannot be tested.
 
 \section{Robotic IoT benchmark: protocol and full results}
 \label{app:course}
-The anomaly, danger and scenario tasks use stratified group $k$-fold cross-validation with five folds and runs as groups; severity uses group $k$-fold, since its target is continuous. In every fold the training and test runs are disjoint. Identifier and provenance columns are dropped, and every derived feature is computed from a single row, so that no run-level statistic enters the feature matrix. The classifiers are logistic regression, random forest, XGBoost, LightGBM and $k$-nearest neighbours; the regressors are least squares, ridge regression, random forest, XGBoost and LightGBM; logistic regression and $k$-nearest neighbours run on standardized features. The residual check of Section~\ref{sec:iot} uses a single split grouped by run with \iotHoldoutTrainRuns{} training and \iotHoldoutTestRuns{} test runs. A fault is active at a step when the mean of its signature channel over the streams of the fault departs from the other synthetic scenarios at that step by a large standardized difference; the nominal scenario is excluded from this reference because it alone is calibrated to the pilot recordings. Tables~\ref{tab:iot-full-anomaly} to~\ref{tab:iot-oracle} give the full results.
+The anomaly, danger and scenario tasks use stratified group $k$-fold cross-validation with five folds and runs as groups; severity uses group $k$-fold, since its target is continuous. In every fold the training and test runs are disjoint. Identifier and provenance columns are dropped, and every derived feature is computed from a single row, so that no run-level statistic enters the feature matrix. The classifiers are logistic regression, random forest, XGBoost, LightGBM and $k$-nearest neighbours; the regressors are least squares, ridge regression, random forest, XGBoost and LightGBM; logistic regression and $k$-nearest neighbours run on standardized features. The residual check of Section~\ref{sec:iot} uses a single split grouped by run with \iotHoldoutTrainRuns{} training and \iotHoldoutTestRuns{} test runs. A fault is active at a step when the mean of its signature channel over the streams of the fault departs from the other synthetic scenarios at that step by a large standardized difference; the nominal scenario is excluded from this reference because it alone is calibrated to the pilot recordings. Fold standard deviations divide by the number of folds. Tables~\ref{tab:iot-full-anomaly} to~\ref{tab:iot-oracle} give the full results.
 
 \begin{table}[h]
 \caption{Per-run anomaly label, mean $\pm$ standard deviation over five folds.}
@@ -106,7 +106,7 @@ The anomaly, danger and scenario tasks use stratified group $k$-fold cross-valid
 \end{table}
 
 \begin{table}[h]
-\caption{Sorted sweep over scenario cells for the danger label: the $k$ scenarios with the highest danger rate are flagged. Values are rounded to the nearest digit; ceilings quoted in the main text are rounded up, so that statements of the form ``at most'' remain true after rounding.}
+\caption{Sorted sweep over scenario cells for the danger label: the $k$ scenarios with the highest danger rate are flagged. Values are rounded to the nearest digit; ceilings quoted in the main text are rounded up, so that statements of the form ``at most'' remain true after rounding. Scenarios with a danger rate of zero are listed in arbitrary order.}
 \label{tab:iot-oracle}
 \begin{center}
 \footnotesize

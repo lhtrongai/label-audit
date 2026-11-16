@@ -156,7 +156,8 @@ def main(audit, schedule_path):
                     f"{up(cd['multiclass_accuracy_ceiling'])} & {f(cd['binary_f1_ceiling'])} & {f(cd['binary_f1_flag_every_row'])} \\\\")
     tables["tep_details"] = "\n".join([
         "\\begin{tabular}{lrrrrrrrr}", "\\toprule",
-        "Partition & Rows & Samples per run & Onset after & Rows in conflicting sets & Fingerprint bound & Onset bound & Binary F1 bound & Flag all \\\\",
+        "Partition & Rows & \\shortstack{Samples\\\\per run} & \\shortstack{Onset\\\\after} & \\shortstack{Rows in\\\\conflicting sets} & "
+        "\\shortstack{Fingerprint\\\\bound} & \\shortstack{Onset\\\\bound} & \\shortstack{Two-state\\\\binary F1} & \\shortstack{Flag\\\\all} \\\\",
         "\\midrule", *rows, "\\bottomrule", "\\end{tabular}"])
 
     # ------------------------------------------------------------------ SKAB
@@ -176,6 +177,8 @@ def main(audit, schedule_path):
         skabFlagAllFone=f(sk["f1_flag_every_test_row"]),
         skabClockRuleFone=f(sp["pooled_f1_clock_loeo"]), skabClockBin=str(sp["bin_width_s"]),
         skabClockBinMin=str(min(widths)), skabClockBinMax=str(max(widths)),
+        skabClockBinsTested=", ".join(str(w) for w in widths[:-1]) + f" and {widths[-1]}",
+        skabTestAnomalyShare=pct(sk["test_anomaly_share"], 0),
         skabClockRuleMin=f(min(loeo)), skabClockRuleMax=f(max(loeo)),
         skabPairedDiff=f(sp["clock_vs_flag_every_row_corrected_t"]["mean_diff"], 3),
         skabPairedLow=f(sp["clock_vs_flag_every_row_corrected_t"]["ci95_low"], 3),
@@ -272,7 +275,7 @@ def main(audit, schedule_path):
     tables["iot_main"] = "\n".join([
         "\\begin{tabular}{lcccc}", "\\toprule",
         "Model & Anomaly F1 & Danger F1 & Scenario macro-F1 & Severity $R^2$ \\\\", "\\midrule", *body, "\\midrule",
-        f"Ceiling & 1 (trivial) & {m['iotDangerOracle']} & 1 & {m['iotSevEtaSq']} \\\\",
+        f"Ceiling & 1 (trivial) & {m['iotDangerOracle']} & 1 (trivial) & {m['iotSevEtaSq']} \\\\",
         f"Published baseline & n/a & n/a & {CITED['iotBaselineMacroFone']} & {CITED['iotBaselineRsq']} \\\\",
         "\\bottomrule", "\\end{tabular}"])
 
@@ -291,6 +294,7 @@ def main(audit, schedule_path):
     tables["iot_full_severity"] = "\n".join(reg + ["\\bottomrule", "\\end{tabular}"])
 
     gen = pd.read_csv(os.path.join(res, "course", "severity_generator.csv"))
+    m["iotClosedFormMaxErr"] = f(gen.abs_error_pp.max(), 2)
     g = ["\\begin{tabular}{lcccc}", "\\toprule", "Scenario & $\\mu$ & $\\sigma$ & Danger \\% (closed form) & Danger \\% (observed) \\\\", "\\midrule"]
     for _, r in gen.iterrows():
         g.append(f"{r.scenario_name.replace('_', ' ')} & {r.mu:.3f} & {r.sigma:.3f} & {r.danger_pct_theory:.3f} & {r.danger_pct_observed:.3f} \\\\")
@@ -339,7 +343,7 @@ def main(audit, schedule_path):
     w = [int(x) for x in wins.group(1).split(",")]
     m.update(iotWinA=str(w[0]), iotWinB=str(w[1]), iotWinC=str(w[2]),
              iotWinASec=f"{w[0] / int(CITED['iotRateHz']):.1f}", iotWinCSec=f"{w[2] / int(CITED['iotRateHz']):.0f}")
-    task_rows = [("scenario", "Scenario macro-F1", "1"), ("severity", "Severity $R^2$", m["iotSevEtaSq"]),
+    task_rows = [("scenario", "Scenario macro-F1", "1 (trivial)"), ("severity", "Severity $R^2$", m["iotSevEtaSq"]),
                  ("danger_per_timestamp", "Danger F1", m["iotDangerOracle"])]
     tb = ["\\begin{tabular}{lcccc}", "\\toprule",
           "Task & Single row & Fixed windows & Whole past & Ceiling \\\\", "\\midrule"]
