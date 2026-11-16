@@ -37,6 +37,26 @@ ALSO_ACT_ON = {
 }
 
 
+# Fault windows written in the generator script released with the data
+# (scripts/generate_synthetic_robotic_iot_dataset_full.py in the Zenodo archive): the
+# emergency stop acts for 135 s < t < 185 s and the obstacle for 90 s < t < 210 s, t being
+# the elapsed time of the stream; every other fault acts on every row of its runs, and the
+# nominal scenario has none. At 2 Hz, t = step / 2.
+GENERATOR_WINDOWS_S = {"emergency_stop": (135.0, 185.0), "obstacle_near": (90.0, 210.0)}
+NOMINAL = "normal_navigation"
+
+
+def fault_active(df: pd.DataFrame, step: pd.Series | None = None) -> pd.Series:
+    """Per-row anomaly label from the generator: 1 where a fault acts on the row."""
+    step = add_step(df) if step is None else step
+    t = step / 2.0
+    active = (df["scenario_name"] != NOMINAL).astype(int)
+    for scen, (lo, hi) in GENERATOR_WINDOWS_S.items():
+        m = df["scenario_name"] == scen
+        active[m & ~((t > lo) & (t < hi))] = 0
+    return active
+
+
 def add_step(df: pd.DataFrame) -> pd.Series:
     """Position of each row inside its stream (0..599), in the original row order."""
     o = time_order(df)

@@ -1,0 +1,150 @@
+{
+ "n_rows": 120000,
+ "n_fault_rows": 108000,
+ "n_nominal_rows": 12000,
+ "calibrated_columns": [
+  "cpu_usage_percent",
+  "device_temperature_c",
+  "edge_processing_time_ms",
+  "gpu_usage_percent",
+  "lidar_distance_std_m",
+  "lidar_outlier_rate",
+  "mean_lidar_distance_m",
+  "min_lidar_distance_m",
+  "obstacle_density",
+  "ram_usage_percent",
+  "ros_topic_rate_hz"
+ ],
+ "n_calibrated_columns": 11,
+ "per_row_positive_rows": 90760,
+ "inactive_fault_rows": 17240,
+ "inactive_rows_by_scenario": {
+  "emergency_stop": 10020,
+  "obstacle_near": 7220
+ },
+ "flag_all_f1_per_run": 0.9473684210526315,
+ "single_feature": {
+  "features_with_threshold_f1_one": [
+   "lidar_distance_std_m",
+   "lidar_instability",
+   "ros_topic_rate_hz"
+  ],
+  "nominal_range": {
+   "lidar_distance_std_m": [
+    2.3939120909415683,
+    2.490892354920226
+   ],
+   "lidar_instability": [
+    0.8224548975182828,
+    0.8853053915881722
+   ],
+   "ros_topic_rate_hz": [
+    7.81021897810219,
+    7.81021897810219
+   ]
+  },
+  "fault_range": {
+   "lidar_distance_std_m": [
+    0.05,
+    1.748
+   ],
+   "lidar_instability": [
+    0.0,
+    0.5140719
+   ],
+   "ros_topic_rate_hz": [
+    0.35,
+    2.485
+   ]
+  },
+  "best_uncalibrated_file": {
+   "feature": "odom_y_m",
+   "f1": 0.947380886590613,
+   "f1_out_of_fold": 0.9473684210526315
+  },
+  "best_uncalibrated_file_binned": {
+   "feature": "odom_y_m",
+   "f1": 0.9473684210526315
+  },
+  "calibrated_features_binned_f1": {
+   "lidar_distance_std_m": 1.0,
+   "lidar_instability": 1.0,
+   "ros_topic_rate_hz": 1.0,
+   "lidar_outlier_rate": 0.9977476956660485,
+   "compute_stress": 0.9987037037037036,
+   "cpu_usage_percent": 0.9952407407407408,
+   "gpu_usage_percent": 0.9882865168539325,
+   "ram_usage_percent": 0.9947824315628169,
+   "min_lidar_distance_m": 0.9954310843652355,
+   "obstacle_density": 0.9869568450997527,
+   "mean_lidar_distance_m": 0.9668365324990792,
+   "device_temperature_c": 0.9856973307579531,
+   "edge_processing_time_ms": 0.9683573234325588
+  }
+ },
+ "inactive_feature_sets": {
+  "signature-free channels": [
+   "battery_voltage_v",
+   "cmd_odom_slip_ratio",
+   "lidar_distance_std_m",
+   "lidar_outlier_rate",
+   "ros_topic_rate_hz",
+   "cpu_usage_percent",
+   "ram_usage_percent",
+   "gpu_usage_percent",
+   "device_temperature_c",
+   "edge_processing_time_ms",
+   "network_latency_ms",
+   "packet_loss_percent",
+   "jitter_ms",
+   "dropped_message_count",
+   "synchronization_drift_ms",
+   "network_health",
+   "lidar_instability",
+   "compute_stress"
+  ],
+  "signature-free, calibrated only": [
+   "lidar_distance_std_m",
+   "lidar_outlier_rate",
+   "ros_topic_rate_hz",
+   "cpu_usage_percent",
+   "ram_usage_percent",
+   "gpu_usage_percent",
+   "device_temperature_c",
+   "edge_processing_time_ms",
+   "lidar_instability",
+   "compute_stress"
+  ],
+  "signature-free, uncalibrated only": [
+   "battery_voltage_v",
+   "cmd_odom_slip_ratio",
+   "network_latency_ms",
+   "packet_loss_percent",
+   "jitter_ms",
+   "dropped_message_count",
+   "synchronization_drift_ms",
+   "network_health"
+  ]
+ },
+ "zenodo_reports_random_row_split": {
+  "binary_random_forest": {
+   "accuracy": 0.9027,
+   "precision": 0.9193,
+   "recall": 0.9776,
+   "f1": 0.9476,
+   "roc_auc": 0.9275,
+   "balanced_accuracy": 0.6028
+  },
+  "binary_logistic_regression": {
+   "accuracy": 0.8415,
+   "precision": 0.994,
+   "recall": 0.8289,
+   "f1": 0.904,
+   "roc_auc": 0.9133,
+   "balanced_accuracy": 0.8918
+  },
+  "multiclass_macro_f1": 0.8513550940568955,
+  "multiclass_accuracy": 0.8502666666666666,
+  "multiclass_test_rows": 7500
+ }
+}

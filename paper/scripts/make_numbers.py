@@ -36,6 +36,15 @@ CITED = {
     "iotWarmupSeconds": "30",
     "iotBaselineRsq": "0.8406",
     "iotBaselineMacroFone": "0.9267",
+    # Aggul 2026, muc baseline: Random Forest, giu lai hai run cuoi cua moi kich ban lam
+    # tap test (96,000 dong train, 24,000 dong test); anomaly nhi phan: moi chi so 1.000
+    "iotBaselineBinaryFone": "1.000",
+    "iotBaselineHeldOutRuns": "two",
+    "iotBaselineTrainRows": "96{,}000",
+    "iotBaselineTestRows": "24{,}000",
+    "iotBaselineAccuracy": "0.9286",
+    "iotBaselineMAE": "0.0531",
+    "iotBaselineMSE": "0.0081",
 }
 # Leaderboard outlier detection cua SKAB (README cua repo waico/SKAB, tap test), doc 16/11/2026
 SKAB_LEADERBOARD = {
@@ -361,6 +370,83 @@ def main(audit, schedule_path):
              iotHistDanger=f(best_hist["danger_per_timestamp"], 3),
              iotSingleScenario=f(single_best["scenario"], 3), iotSingleSeverity=f(single_best["severity"], 3),
              iotSingleDanger=f(single_best["danger_per_timestamp"], 3))
+
+    # Nguon goc cua F1 = 1.0 (scripts/iot_provenance.py): chi kich ban nominal duoc
+    # calibrate theo ban ghi pilot, nen kenh calibrate tach nominal khoi moi dong loi
+    pv = load(os.path.join("iot_provenance", "summary.json"))
+    sf = pd.read_csv(os.path.join(res, "iot_provenance", "single_feature_sweep.csv"))
+    sfc = sf[sf.file == "calibrated"].set_index("feature")
+    sfu = sf[sf.file == "uncalibrated"].set_index("feature")
+    perfect_raw = [c for c in pv["single_feature"]["features_with_threshold_f1_one"]
+                   if c in pv["calibrated_columns"]]
+    assert set(perfect_raw) == {"ros_topic_rate_hz", "lidar_distance_std_m"}, perfect_raw
+    import math
+    floor2 = lambda x: f"{math.floor(x * 100 + 1e-9) / 100:.2f}"
+    m.update(
+        iotCalibratedColumns=str(pv["n_calibrated_columns"]),
+        iotInactiveRows=thousands(pv["inactive_fault_rows"]),
+        iotInactiveShare=pct(pv["inactive_fault_rows"] / pv["n_fault_rows"], 1),
+        iotInactiveStopRows=thousands(pv["inactive_rows_by_scenario"]["emergency_stop"]),
+        iotInactiveObstacleRows=thousands(pv["inactive_rows_by_scenario"]["obstacle_near"]),
+        iotPerRowPositives=thousands(pv["per_row_positive_rows"]),
+        iotFlagAllAnomalyFone=f(pv["flag_all_f1_per_run"]),
+        iotPerfectSingleFeatures=word(len(perfect_raw)),
+        iotRateNominal=f"{sfc.loc['ros_topic_rate_hz', 'nominal_min']:.2f}",
+        iotRateFaultMax=up(sfc.loc["ros_topic_rate_hz", "fault_max"], 2),
+        iotLidarStdNominalMin=floor2(sfc.loc["lidar_distance_std_m", "nominal_min"]),
+        iotLidarStdFaultMax=up(sfc.loc["lidar_distance_std_m", "fault_max"], 2),
+        iotMinLidarBinnedFone=f(sfc.loc["min_lidar_distance_m", "f1_binned_out_of_run"]),
+        iotEdgeBinnedFone=f(sfc.loc["edge_processing_time_ms", "f1_binned_out_of_run"]),
+        iotRamBinnedFone=f(sfc.loc["ram_usage_percent", "f1_binned_out_of_run"]),
+        iotBestSingleUncal=f(sfu.f1_threshold_in_sample.max()),
+        iotBestBinnedUncal=f(sfu.f1_binned_out_of_run.max()),
+    )
+    assert abs(sfu.f1_threshold_in_sample.max() - pv["flag_all_f1_per_run"]) < 5e-5
+    ina = pd.read_csv(os.path.join(res, "iot_provenance", "inactive_vs_nominal.csv"))
+    ia = lambda s, fl, fs: ina[(ina.scenario == s) & (ina.file == fl) & (ina.features == fs)].iloc[0]
+    for s, key in (("emergency_stop", "Stop"), ("obstacle_near", "Obstacle")):
+        a = ia(s, "calibrated", "signature-free channels")
+        c = ia(s, "calibrated", "signature-free, calibrated only")
+        u = ia(s, "calibrated", "signature-free, uncalibrated only")
+        uf = ia(s, "uncalibrated", "signature-free channels")
+        m.update({f"iotInactive{key}Acc": f(a.accuracy), f"iotInactive{key}Auc": f(a.auc),
+                  f"iotInactive{key}P": pval(a.p_permutation), f"iotInactive{key}NullMax": f(a.null_max),
+                  f"iotInactive{key}AccCalOnly": f(c.accuracy),
+                  f"iotInactive{key}AccUncalCh": f(u.accuracy), f"iotInactive{key}PUncalCh": pval(u.p_permutation),
+                  f"iotInactive{key}AccUncalFile": f(uf.accuracy), f"iotInactive{key}PUncalFile": pval(uf.p_permutation)})
+    m.update(iotInactivePerm=str(int(ina.n_perm.iloc[0])),
+             iotInactiveFeatSigFree=str(int(ia("emergency_stop", "calibrated", "signature-free channels").n_features)),
+             iotInactiveFeatUncal=str(int(ia("emergency_stop", "calibrated", "signature-free, uncalibrated only").n_features)))
+    rl = pd.read_csv(os.path.join(res, "iot_provenance", "relabel_summary.csv"))
+    cell = lambda fl, lb: rl[(rl.file == fl) & (rl.label == lb)].set_index("model")
+    cr, ur, cw, uw = cell("calibrated", "per run"), cell("uncalibrated", "per run"), cell("calibrated", "per row"), cell("uncalibrated", "per row")
+    assert (cr.F1_mean == 1).all()
+    m.update(iotRelabelCalRunFone="1.0",
+             iotRelabelUncalRunMin=f(ur.F1_mean.min()), iotRelabelUncalRunMax=f(ur.F1_mean.max()),
+             iotRelabelCalRowMin=f(cw.F1_mean.min()), iotRelabelCalRowMax=f(cw.F1_mean.max()),
+             iotRelabelUncalRowMin=f(uw.F1_mean.min()), iotRelabelUncalRowMax=f(uw.F1_mean.max()),
+             iotRelabelCalRowBest=f(cw.F1_mean.max()), iotRelabelCalRowBestModel=MODEL_NAMES[cw.F1_mean.idxmax()],
+             iotRunModelsOnRowTruth=f(cr.F1_against_per_row_mean.mean()),
+             iotUncalRunNominalFlagMin=pct(ur.flagged_share_nominal_mean.min(), 1),
+             iotUncalRunNominalFlagMax=pct(ur.flagged_share_nominal_mean.max(), 1),
+             iotUncalRunInactiveFlagMin=pct(ur.flagged_share_inactive_mean.min(), 1),
+             iotUncalRunInactiveFlagMax=pct(ur.flagged_share_inactive_mean.max(), 1))
+    assert cr.F1_against_per_row_mean.max() - cr.F1_against_per_row_mean.min() < 1e-9
+    zr = pv["zenodo_reports_random_row_split"]
+    m.update(iotZenodoRfFone=f(zr["binary_random_forest"]["f1"]),
+             iotZenodoRfBalAcc=f(zr["binary_random_forest"]["balanced_accuracy"]),
+             iotZenodoMacroFone=f(zr["multiclass_macro_f1"]))
+    pb = ["\\begin{tabular}{lcccc}", "\\toprule",
+          " & \\multicolumn{2}{c}{Per-run label} & \\multicolumn{2}{c}{Per-row label} \\\\",
+          "Model & Calibrated & Uncalibrated & Calibrated & Uncalibrated \\\\", "\\midrule"]
+    for model in cr.index:
+        pb.append(f"{MODEL_NAMES[model]} & {f(cr.loc[model, 'F1_mean'])} & {f(ur.loc[model, 'F1_mean'])} & "
+                  f"{f(cw.loc[model, 'F1_mean'])} & {f(uw.loc[model, 'F1_mean'])} \\\\")
+    pb += ["\\midrule", f"Flag every row & {m['iotFlagAllAnomalyFone']} & {m['iotFlagAllAnomalyFone']} & "
+           f"{f(2 * pv['per_row_positive_rows'] / (pv['n_rows'] + pv['per_row_positive_rows']))} & "
+           f"{f(2 * pv['per_row_positive_rows'] / (pv['n_rows'] + pv['per_row_positive_rows']))} \\\\",
+           "\\bottomrule", "\\end{tabular}"]
+    tables["iot_provenance"] = "\n".join(pb)
 
     # Kiem dinh cap (Nadeau-Bengio, Holm trong tung task)
     pt = pd.read_csv(os.path.join(res, "paired", "tests.csv"))

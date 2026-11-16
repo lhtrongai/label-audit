@@ -20,6 +20,13 @@ CSV_IN_ZIP = (
 )
 DEFAULT_ROOT = Path("data_raw/robotic_iot")
 DEFAULT_CSV = DEFAULT_ROOT / "extracted" / CSV_IN_ZIP
+# The same 120,000 rows before the nominal scenario was calibrated to the pilot recordings,
+# shipped in the same archive. Only the 11 columns in provenance.CALIBRATED of the
+# normal_navigation rows differ between the two files.
+UNCALIBRATED_IN_ZIP = (
+    "robotic_iot_pilot_real_calibrated_with_jetson/data/processed/merged_dataset.csv"
+)
+UNCALIBRATED_CSV = DEFAULT_ROOT / "extracted" / UNCALIBRATED_IN_ZIP
 
 
 def download(root: Path = DEFAULT_ROOT) -> Path:
@@ -50,4 +57,21 @@ def load(csv: Path | str = DEFAULT_CSV) -> pd.DataFrame:
         raise ValueError(f"unexpected shape {df.shape}, expected (120000, 38)")
     if df.groupby("run_id").size().std() != 0:
         raise ValueError("runs do not all have the same number of rows")
+    return df
+
+
+def load_uncalibrated(csv: Path | str = UNCALIBRATED_CSV,
+                      like: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Read the uncalibrated table (35 columns, no provenance columns).
+
+    With ``like`` (the calibrated table), check that both files hold the same rows in
+    the same order, so that folds computed on one apply to the other.
+    """
+    df = pd.read_csv(csv, low_memory=False)
+    if df.shape != (120_000, 35):
+        raise ValueError(f"unexpected shape {df.shape}, expected (120000, 35)")
+    if like is not None:
+        key = ["run_id", "robot_id", "timestamp", "scenario_name", "anomaly_label", "anomaly_severity"]
+        if not (df[key].to_numpy() == like[key].to_numpy()).all():
+            raise ValueError("the two files do not hold the same rows in the same order")
     return df

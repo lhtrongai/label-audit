@@ -19,6 +19,10 @@ used everywhere is
 38 columns, 10 scenarios x 10 runs, each run two robot streams (`robot_id`) of 600 rows
 at 2 Hz over the same 300 s.
 
+`scripts/iot_provenance.py` also reads `data/processed/merged_dataset.csv` from the same
+archive: the same rows in the same order before the nominal scenario was calibrated to the
+pilot recordings. The two files differ only in 11 columns of the `normal_navigation` rows.
+
 Two facts about the file that every script relies on:
 
 - timestamps mix two string formats (`...:00Z` and `...:00.500000Z`) and are shared by

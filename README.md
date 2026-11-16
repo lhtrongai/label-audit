@@ -67,6 +67,7 @@ behind those numbers.
 | Figures | run `notebooks/course_figures.ipynb` | `results/course/figures/` |
 | History features (temporal windows) against the ceilings | `python scripts/temporal_window.py` | `results/temporal/` |
 | Corrected resampled t-tests for every comparison | `python scripts/paired_tests.py` | `results/paired/` |
+| Where the anomaly score comes from: one-feature rules, rows outside the fault windows against nominal rows, the five classifiers with per-run and per-row labels on the calibrated and the uncalibrated file | `python scripts/iot_provenance.py` | `results/iot_provenance/` |
 
 The first command downloads the dataset when it is missing and takes about 20 minutes on
 two CPU cores; fold results are cached, so later runs take a minute unless `--force` is

@@ -24,7 +24,8 @@ def prepare(raw: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
     Every engineered feature uses one timestamp only, so no run-level statistic can
     enter X.
     """
-    df = raw.drop(columns=["calibration_reference"]).copy()
+    # the uncalibrated file of the same archive has no provenance columns
+    df = raw.drop(columns=["calibration_reference"], errors="ignore").copy()
     df["velocity_tracking_error"] = (df["cmd_linear_velocity_mps"] - df["odom_linear_velocity_mps"]).abs()
     # latency and jitter are delays and add; packet loss is a proportion and multiplies
     df["network_health"] = df["network_latency_ms"] * (1 + df["packet_loss_percent"] / 100) + df["jitter_ms"]

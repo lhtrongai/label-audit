@@ -147,3 +147,58 @@ def test_balanced_group_folds_give_equal_groups_per_stratum():
         assert not set(groups.iloc[a]) & set(groups.iloc[b])
         assert pd.Series(strata.iloc[b].to_numpy()).groupby(groups.iloc[b].to_numpy()).first().value_counts().tolist() == [1, 1, 1, 1]
     assert sorted(np.concatenate([b for _, b in split])) == list(range(60))
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_best_threshold_equals_brute_force(seed):
+    from robotic_iot import provenance
+    rng = np.random.default_rng(seed)
+    n = 40
+    x = rng.integers(0, 12, n).astype(float)  # ties on purpose
+    y = (rng.random(n) < 0.4 + 0.04 * x).astype(int)
+    if y.sum() == 0:
+        y[0] = 1
+    best = 0.0
+    for t in np.unique(x):
+        for pred in ((x >= t).astype(int), (x <= t).astype(int)):
+            tp = int(((pred == 1) & (y == 1)).sum())
+            best = max(best, 2 * tp / (pred.sum() + y.sum()))
+    r = provenance.best_threshold(x, y)
+    assert r["f1"] == pytest.approx(best)
+    # the returned rule reproduces its own score
+    assert provenance.pooled_f1(y, provenance.apply_threshold(x, r)) == pytest.approx(r["f1"])
+
+
+def test_best_threshold_separable_feature_reaches_one():
+    from robotic_iot import provenance
+    x = np.array([7.8] * 5 + [2.0, 1.9, 2.1, 1.7, 2.3])
+    y = np.array([0] * 5 + [1] * 5)
+    r = provenance.best_threshold(x, y)
+    assert r["f1"] == 1.0 and r["direction"] == "low" and 2.3 < r["threshold"] < 7.8
+
+
+def test_fault_active_follows_the_generator_windows():
+    from robotic_iot import temporal
+    steps = np.arange(600)
+    df = pd.DataFrame({"scenario_name": ["emergency_stop"] * 600 + ["obstacle_near"] * 600
+                       + ["normal_navigation"] * 600 + ["wheel_slip"] * 600})
+    a = temporal.fault_active(df, step=pd.Series(np.tile(steps, 4)))
+    stop, obst, nom, slip = (a.iloc[i * 600:(i + 1) * 600].to_numpy() for i in range(4))
+    assert np.flatnonzero(stop).tolist() == list(range(271, 370))     # 135 s < t < 185 s
+    assert np.flatnonzero(obst).tolist() == list(range(181, 420))     # 90 s < t < 210 s
+    assert nom.sum() == 0 and slip.sum() == 600
+
+
+def test_run_permutation_keeps_runs_whole():
+    from robotic_iot import provenance
+    groups = np.repeat(np.arange(6), 4)
+    y = np.repeat([0, 0, 0, 1, 1, 1], 4)
+    seen = []
+    provenance.run_permutation_null(lambda yp: seen.append(yp.copy()) or 0.0, y, groups, 5, seed=3)
+    for yp in seen:
+        assert yp.sum() == y.sum()
+        assert (pd.Series(yp).groupby(groups).nunique() == 1).all()
+        # the observed split of runs and its swapped version are never drawn
+        assert not (yp == y).all() and not (yp == 1 - y).all()
+    with pytest.raises(ValueError):
+        provenance.run_permutation_null(lambda yp: 0.0, np.r_[1, y[1:]], groups, 1)
