@@ -147,6 +147,38 @@ def main(audit, schedule_path):
         tePreOnsetToFaultFreeRatio=f((n_cond - 1) * on_test / n_test, 1),
         teVariables=str(te["onset_check"]["n_variables"]),
     )
+    # Chi tiet them (scripts/tep_details.py): xung dot sau onset, tran fingerprint nhi phan, qua do khoi dong
+    td = load("tep_details.json")
+    tdt, tdr = td["testing"], td["training"]
+    assert abs(tdt["post_onset_conflicts"]["share_post_onset_identical"]
+               - te["onset_check"]["share_post_onset_faulty_rows_identical_to_fault_free_row"]) < 1e-12
+    kt = pd.DataFrame(tdt["post_onset_conflicts"]["by_samples_since_onset"]).set_index("samples_since_onset").identical_share
+    kr = pd.DataFrame(tdr["post_onset_conflicts"]["by_samples_since_onset"]).set_index("samples_since_onset").identical_share
+    pf = pd.DataFrame(tdt["post_onset_conflicts"]["per_fault"]).set_index("fault")
+    pf = pf[pf.identical_rows > 0]
+    m.update(
+        tePostOnsetFaultsWithCopies=word(tdt["post_onset_conflicts"]["faults_with_identical_rows"]),
+        tePostOnsetFaultList=", ".join(str(i) for i in pf.index[:-1]) + " and " + str(pf.index[-1]),
+        tePostOnsetFirstShare=pct(kt.loc[1], 1), tePostOnsetTenthShare=pct(kt.loc[10], 1),
+        tePostOnsetFirstShareTrain=pct(kr.loc[1], 1),
+        tePostOnsetLatest=str(tdt["post_onset_conflicts"]["max_samples_since_onset_identical"]),
+        tePostOnsetLatestTrain=str(tdr["post_onset_conflicts"]["max_samples_since_onset_identical"]),
+        tePostOnsetStretchShare=down_pct(tdt["post_onset_conflicts"]["share_identical_rows_in_stretch_after_onset"], 2),
+        tePostOnsetTopFault=str(pf.identical_share.idxmax()), tePostOnsetTopShare=pct(pf.identical_share.max(), 2),
+        tePostOnsetTopStretch=f"{pf.loc[pf.identical_share.idxmax(), 'stretch_median']:.0f}",
+        teFingerprintBinaryTest=up(tdt["fingerprint_binary_bound"]["binary_f1_bound_any_per_sample_function"]),
+        teFingerprintBinaryTrain=up(tdr["fingerprint_binary_bound"]["binary_f1_bound_any_per_sample_function"]),
+        teTransientAucTest=f(tdt["transient"]["auc_early_vs_late"], 3),
+        teTransientAucTrain=f(tdr["transient"]["auc_early_vs_late"], 3),
+        teTransientFirstTenAucTest=f(tdt["transient"]["auc_first_10_vs_late"], 3),
+        teTransientFirstTenAucTrain=f(tdr["transient"]["auc_first_10_vs_late"], 3),
+        teTransientDetTest=f(tdt["transient_detector"]["binary_f1"], 5),
+        teTwoStateTest=f(tdt["transient_detector"]["two_state_value"], 5),
+        teTransientDetTrain=f(tdr["transient_detector"]["binary_f1"]),
+        teTwoStateTrain=f(tdr["transient_detector"]["two_state_value"]),
+    )
+    assert abs(tdt["transient_detector"]["two_state_value"] - te["ceiling_design_only"]["binary_f1_ceiling"]) < 1e-12
+    assert abs(tdr["transient_detector"]["two_state_value"] - tr["ceiling_design_only"]["binary_f1_ceiling"]) < 1e-12
     no_shift = [str(r["fault"]) for r in te["onset_check"]["per_fault"] if not r["shift_detected"]]
     m["teNoShiftFaults"] = " and ".join(no_shift)
     # So cua Coelho et al. (2026), tinh lai tu cung thiet ke; bai trich ho
