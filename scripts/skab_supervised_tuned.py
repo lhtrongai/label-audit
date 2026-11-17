@@ -17,6 +17,10 @@ the grid point and decision threshold with the best pooled inner F1 are chosen. 
 configuration is refitted on the 33 experiments and applied to the held-out experiment at
 the chosen threshold. Nothing is chosen on the held-out experiment.
 
+Optional further arguments name the feature sets to run (each set can run in its own
+process; its results go to results/skab_supervised_tuned_<set>.json and
+merge_parts() joins them).
+
 Writes results/skab_supervised_tuned.json.
 """
 
@@ -44,9 +48,9 @@ from skab_sensor_clock import SENSORS  # noqa: E402
 
 DIFFS, WINDOWS = (1, 5), (10, 30, 120)
 GRID = {
-    "LightGBM": [dict(n_estimators=300, num_leaves=l, learning_rate=0.05, min_child_samples=m)
+    "LightGBM": [dict(n_estimators=150, num_leaves=l, learning_rate=0.1, min_child_samples=m)
                  for l, m in product((15, 63), (20, 200))],
-    "RandomForest": [dict(n_estimators=200, max_depth=d, min_samples_leaf=s, max_features="sqrt")
+    "RandomForest": [dict(n_estimators=100, max_depth=d, min_samples_leaf=s, max_features="sqrt", max_samples=0.5)
                      for d, s in product((None, 12), (1, 20))],
 }
 THRESHOLDS = np.round(np.arange(0.1, 0.91, 0.05), 2)
@@ -54,8 +58,8 @@ THRESHOLDS = np.round(np.arange(0.1, 0.91, 0.05), 2)
 
 def make(family, params):
     if family == "LightGBM":
-        return LGBMClassifier(random_state=0, verbose=-1, n_jobs=2, **params)
-    return RandomForestClassifier(random_state=0, n_jobs=2, **params)
+        return LGBMClassifier(random_state=0, verbose=-1, n_jobs=1, **params)
+    return RandomForestClassifier(random_state=0, n_jobs=1, **params)
 
 
 def windowed(d: pd.DataFrame) -> pd.DataFrame:
@@ -76,11 +80,13 @@ def best_threshold(y, p):
     return float(THRESHOLDS[k]), float(scores[k])
 
 
-def main(skab: str) -> dict:
+def main(skab: str, only: list[str] | None = None) -> dict:
     d = load(Path(skab) / "data")
     d = d.sort_values(["experiment", "elapsed_s"]).reset_index(drop=True)
     F = windowed(d)
     sets = {"sensors_windowed": F, "sensors_windowed_plus_time": F.assign(elapsed_s=d["elapsed_s"])}
+    if only:
+        sets = {k: v for k, v in sets.items() if k in only}
     test = d["test_part"].to_numpy()
     y_all = d["anomaly"].to_numpy().astype(int)
     exp_all = d["experiment"].astype(str).to_numpy()
@@ -115,11 +121,26 @@ def main(skab: str) -> dict:
             res["threshold_counts"] = {str(k): int(v) for k, v in res["threshold_counts"].items()}
             out["results"][f"{set_name}|{family}"] = res
             print(set_name, family, res, flush=True)
-            (ROOT / "results" / "skab_supervised_tuned.json").write_text(json.dumps(out, indent=1) + "\n")
+            target = ROOT / "results" / ("skab_supervised_tuned.json" if not only else f"skab_supervised_tuned_{'_'.join(only)}.json")
+            target.write_text(json.dumps(out, indent=1) + "\n")
     return out
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) < 2:
         sys.exit(__doc__)
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2:] or None)
+
+
+def merge_parts():
+    """Join the per-set result files into results/skab_supervised_tuned.json."""
+    out = None
+    for f in sorted((ROOT / "results").glob("skab_supervised_tuned_*.json")):
+        part = json.loads(f.read_text())
+        if out is None:
+            out = part
+        else:
+            out["features"].update(part["features"])
+            out["results"].update(part["results"])
+    (ROOT / "results" / "skab_supervised_tuned.json").write_text(json.dumps(out, indent=1) + "\n")
+    return out

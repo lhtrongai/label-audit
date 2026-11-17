@@ -96,31 +96,27 @@
     "LightGBM": [
      {
       "class": "LGBMClassifier",
-      "learning_rate": 0.05,
-      "n_estimators": 300,
+      "n_estimators": 150,
       "num_leaves": 15,
       "random_state": 0
      },
      {
       "class": "LGBMClassifier",
-      "learning_rate": 0.05,
       "min_child_samples": 200,
-      "n_estimators": 300,
+      "n_estimators": 150,
       "num_leaves": 15,
       "random_state": 0
      },
      {
       "class": "LGBMClassifier",
-      "learning_rate": 0.05,
-      "n_estimators": 300,
+      "n_estimators": 150,
       "num_leaves": 63,
       "random_state": 0
      },
      {
       "class": "LGBMClassifier",
-      "learning_rate": 0.05,
       "min_child_samples": 200,
-      "n_estimators": 300,
+      "n_estimators": 150,
       "num_leaves": 63,
       "random_state": 0
      }
@@ -128,26 +124,26 @@
     "RandomForest": [
      {
       "class": "RandomForestClassifier",
-      "n_estimators": 200,
+      "max_samples": 0.5,
       "random_state": 0
      },
      {
       "class": "RandomForestClassifier",
+      "max_samples": 0.5,
       "min_samples_leaf": 20,
-      "n_estimators": 200,
       "random_state": 0
      },
      {
       "class": "RandomForestClassifier",
       "max_depth": 12,
-      "n_estimators": 200,
+      "max_samples": 0.5,
       "random_state": 0
      },
      {
       "class": "RandomForestClassifier",
       "max_depth": 12,
+      "max_samples": 0.5,
       "min_samples_leaf": 20,
-      "n_estimators": 200,
       "random_state": 0
      }
     ]

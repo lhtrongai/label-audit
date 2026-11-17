@@ -1036,6 +1036,21 @@ def main(audit, schedule_path):
     assert rv["p_value"] == 1 / (B + 1)
     m.update(permVorausBalAcc=f(rv["balanced_accuracy"], 3), permVorausNullMax=f(rv["null_max"], 3))
 
+    # SKAB: classifier co tinh chinh trong fold, feature cua so (scripts/skab_supervised_tuned.py)
+    st_ = load("skab_supervised_tuned.json")
+    key_ = {"sensors_windowed|LightGBM": "WinLgbm", "sensors_windowed|RandomForest": "WinRf",
+            "sensors_windowed_plus_time|LightGBM": "WinTimeLgbm", "sensors_windowed_plus_time|RandomForest": "WinTimeRf"}
+    for k, mk in key_.items():
+        m.update({f"skabTuned{mk}": f(st_["results"][k]["pooled_f1"])})
+    sens_best = max(st_["results"][k]["pooled_f1"] for k in key_ if k.startswith("sensors_windowed|"))
+    time_best = max(st_["results"][k]["pooled_f1"] for k in key_ if k.startswith("sensors_windowed_plus_time|"))
+    clock = load("skab_paired_test.json")["pooled_f1_clock_loeo"]
+    assert sens_best < clock
+    m.update(skabTunedSensorsBest=f(sens_best), skabTunedTimeBest=f(time_best),
+             skabTunedFeatures=str(st_["features"]["sensors_windowed"]),
+             skabTunedGridLgbm=word(len(st_["grid"]["LightGBM"])), skabTunedGridRf=word(len(st_["grid"]["RandomForest"])),
+             skabTunedGapToClock=f(clock - sens_best))
+
     # So test cua goi audit, dem tinh tu file test (khong chay code cua goi)
     import re
     src = open(os.path.join(audit, "tests", "test_diagnostics.py")).read()
