@@ -214,3 +214,21 @@ def test_generator_window_rows_and_bounds():
     assert window_rows(135, 185) == {"before": 271, "inside": 99, "after": 230}
     # nine fault scenarios of 600 rows against 600 nominal rows: flag-every-row F1 is 18/19
     assert abs(f1(5400, 600, 0) - 18 / 19) < 1e-15
+
+
+def test_provenance_columns_never_features():
+    from robotic_iot import features
+
+    raw = pd.DataFrame({c: [0.0, 1.0] for c in [
+        "cmd_linear_velocity_mps", "cmd_angular_velocity_rps", "odom_linear_velocity_mps", "odom_x_m", "odom_y_m",
+        "yaw_rad", "battery_voltage_v", "cmd_odom_slip_ratio", "emergency_stop_event", "min_lidar_distance_m",
+        "mean_lidar_distance_m", "lidar_distance_std_m", "obstacle_density", "lidar_outlier_rate", "ros_topic_rate_hz",
+        "cpu_usage_percent", "ram_usage_percent", "gpu_usage_percent", "device_temperature_c", "edge_processing_time_ms",
+        "network_latency_ms", "packet_loss_percent", "jitter_ms", "dropped_message_count", "synchronization_drift_ms",
+        "anomaly_label", "anomaly_severity"]})
+    for c in ["timestamp", "run_id", "scenario_id", "scenario_name", "robot_id", "device_id", "edge_device_id",
+              "network_device_id", "data_origin", "calibration_status", "calibration_reference"]:
+        raw[c] = ["a", "b"]
+    _, feats = features.prepare(raw)
+    assert len(feats) == 29
+    assert not {"data_origin", "calibration_status", "calibration_reference"} & set(feats)

@@ -1,0 +1,92 @@
+{
+ "raw_columns": 38,
+ "features": [
+  "cmd_linear_velocity_mps",
+  "cmd_angular_velocity_rps",
+  "odom_linear_velocity_mps",
+  "odom_x_m",
+  "odom_y_m",
+  "yaw_rad",
+  "battery_voltage_v",
+  "cmd_odom_slip_ratio",
+  "emergency_stop_event",
+  "min_lidar_distance_m",
+  "mean_lidar_distance_m",
+  "lidar_distance_std_m",
+  "obstacle_density",
+  "lidar_outlier_rate",
+  "ros_topic_rate_hz",
+  "cpu_usage_percent",
+  "ram_usage_percent",
+  "gpu_usage_percent",
+  "device_temperature_c",
+  "edge_processing_time_ms",
+  "network_latency_ms",
+  "packet_loss_percent",
+  "jitter_ms",
+  "dropped_message_count",
+  "synchronization_drift_ms",
+  "velocity_tracking_error",
+  "network_health",
+  "lidar_instability",
+  "compute_stress"
+ ],
+ "engineered": [
+  "velocity_tracking_error",
+  "network_health",
+  "lidar_instability",
+  "compute_stress"
+ ],
+ "left_out": {
+  "timestamp": "time stamp, identifier",
+  "run_id": "group key of every split",
+  "scenario_id": "encodes the scenario label",
+  "scenario_name": "scenario label",
+  "robot_id": "identifier",
+  "device_id": "identifier",
+  "edge_device_id": "identifier",
+  "network_device_id": "identifier",
+  "anomaly_label": "target",
+  "anomaly_severity": "target",
+  "data_origin": "provenance: synthetic or calibrated, separates the nominal scenario",
+  "calibration_status": "provenance: separates the nominal scenario",
+  "calibration_reference": "provenance: names the pilot source, empty outside the nominal scenario"
+ },
+ "provenance_columns": {
+  "data_origin": {
+   "dtype": "str",
+   "values": 2
+  },
+  "calibration_status": {
+   "dtype": "str",
+   "values": 2
+  },
+  "calibration_reference": {
+   "dtype": "str",
+   "values": 2
+  }
+ },
+ "column_sets": {
+  "29 features (every model)": {
+   "n": 29,
+   "contains_provenance": []
+  },
+  "archive generator columns": {
+   "n": 21,
+   "contains_provenance": []
+  },
+  "archive baseline script (every numeric column)": {
+   "n": 25,
+   "contains_provenance": []
+  },
+  "signature-free channels": {
+   "n": 18,
+   "contains_provenance": []
+  }
+ },
+ "features_separating_calibrated_rows_exactly": [
+  "lidar_distance_std_m",
+  "ros_topic_rate_hz",
+  "lidar_instability"
+ ]
+}
