@@ -3,7 +3,9 @@
 \toprule
 Rule or detector & Sensors & Labels & All test rows & Common rows \\
 \midrule
-Elapsed-time rule (ours) & no & yes & 0.9542 & 0.9540 \\
+Elapsed-time rule, 10 s bins (ours) & no & yes & 0.9542 & 0.9540 \\
+Elapsed-time rule, width chosen in each fold (ours) & no & yes & 0.9527 & -- \\
+Classifier on the sensors and elapsed time (ours) & yes & yes & 0.9335 & -- \\
 Classifier on the sensors (ours) & yes & yes & 0.7929 & 0.7951 \\
 Conv-AE & yes & no & 0.78 & 0.7851 \\
 MSET & yes & no & 0.78 & 0.7833 \\

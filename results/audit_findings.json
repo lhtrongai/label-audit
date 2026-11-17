@@ -127,7 +127,7 @@
  {
   "benchmark": "SHAD",
   "finding": "nominal (training) series differ from failure (test) series before any failure starts",
-  "flagged_by": "event_free_test: AUC 0.961 (p 0.020) on the first 30 minutes",
+  "flagged_by": "event-free-row test: AUC 0.961 (p 0.020) on the first 30 minutes",
   "auditor_choice": "compare recording dates; repeat the test within March-April",
   "confirmed_by": "71 of 83 nominal series recorded after the last failure series; within March-April AUC 0.832 (p 0.020)",
   "outcome": "partial",

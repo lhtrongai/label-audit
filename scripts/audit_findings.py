@@ -160,7 +160,7 @@ def main() -> list[Finding]:
     ss = sh["sessions"]
     out.append(Finding(
         benchmark="SHAD", finding="nominal (training) series differ from failure (test) series before any failure starts",
-        flagged_by="event_free_test: AUC {:.3f} (p {:.3f}) on the first {} minutes".format(e["auc"], e["p_value"], e["minutes"][1] + 1),
+        flagged_by="event-free-row test: AUC {:.3f} (p {:.3f}) on the first {} minutes".format(e["auc"], e["p_value"], e["minutes"][1] + 1),
         auditor_choice="compare recording dates; repeat the test within March-April",
         confirmed_by="{} of {} nominal series recorded after the last failure series; within March-April AUC {:.3f} (p {:.3f})".format(
             ss["nominal_series_after_may"], sh["nominal_series"], sh["event_free_march_april"]["auc"],

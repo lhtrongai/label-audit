@@ -324,8 +324,13 @@ def main(audit, schedule_path):
              "VanillaLSTM": "Vanilla LSTM", "VanillaAE": "Vanilla AE", "MSCRED": "MSCRED", "IForest": "Isolation Forest"}
     # Bang 2: giao thuc leaderboard (moi dong test) va cac dong ma moi bo du doan cong bo deu phu
     sup_all = sc["supervised_sensors_loeo_test_rows"]["raw"]["pooled_f1"]
-    entries = [("Elapsed-time rule (ours)", "no", "yes",
+    _nc = load("skab_nested_controls.json")
+    entries = [("Elapsed-time rule, width chosen in each fold (ours)", "no", "yes",
+                _nc["nested"]["pooled_f1"], f(_nc["nested"]["pooled_f1"]), "--"),
+               ("Elapsed-time rule, 10 s bins (ours)", "no", "yes",
                 sp["pooled_f1_clock_loeo"], f(sp["pooled_f1_clock_loeo"]), f(cr["clock_rule_pooled_f1"])),
+               ("Classifier on the sensors and elapsed time (ours)", "yes", "yes",
+                _nc["sensors_plus_time_pooled_f1"], f(_nc["sensors_plus_time_pooled_f1"]), "--"),
                ("Classifier on the sensors (ours)", "yes", "yes",
                 sup_all, f(sup_all), f(cr["supervised_sensors_raw_pooled_f1"])),
                ("Flag every test row (ours)", "no", "no",
@@ -648,8 +653,6 @@ def main(audit, schedule_path):
     m.update(iotDangerWithinModel=MODEL_NAMES[dz["model_within"]], iotDangerWithinPerm=str(dz["n_perm"]),
              iotDangerWithinAucMin=f(dz["within_auc_range"][0], 3), iotDangerWithinAucMax=f(dz["within_auc_range"][1], 3),
              iotDangerWithinPMin=p_bound(dz["within_min_p"], up=False))
-    low = wd["auc"].idxmin()
-    m["iotDangerWithinLowRows"] = str(int(round(wd.loc[low, "rows"] * wd.loc[low, "danger_rate"])))
     for scen, key in (("wheel_slip", "Slip"), ("low_battery", "Battery"), ("cpu_stress", "Cpu"), ("packet_loss", "Loss")):
         m[f"iotDangerWithinAuc{key}"] = f(wd.loc[scen, "auc"], 3)
         m[f"iotDangerWithinP{key}"] = f(wd.loc[scen, "p_two_sided"], 2)
