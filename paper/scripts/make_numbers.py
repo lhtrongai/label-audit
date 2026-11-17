@@ -814,6 +814,72 @@ def main(audit, schedule_path):
     tables["audited_benchmarks"] = "\n".join(rows + ["\\bottomrule", "\\end{tabular}"])
     m.update(auditBenchmarks=word(len({r["benchmark"] for r in af})), auditFindings=word(len(af)))
 
+    # Review fixes 5: SKAB be rong bin chon trong fold, cac doi chung (scripts/skab_nested_controls.py)
+    nc = load("skab_nested_controls.json")
+    ne = nc["nested"]
+    assert ne["pooled_f1"] > max(SKAB_LEADERBOARD.values()) and ne["pooled_f1"] > nc["sensors_pooled_f1"]
+    assert abs(ne["fixed_10s_pooled_f1"] - ne["sweep_max_f1"]) < 1e-12
+    m.update(skabNestedFone=f(ne["pooled_f1"]), skabNestedFixedFone=f(ne["fixed_10s_pooled_f1"]),
+             skabNestedSweepMin=f(ne["sweep_min_f1"]), skabNestedSweepMax=f(ne["sweep_max_f1"]),
+             skabNestedWidthMin=str(ne["chosen_width_min"]), skabNestedWidthMax=str(ne["chosen_width_max"]),
+             skabNestedTenCount=str(ne["chosen_width_counts"]["10"]),
+             skabNestedWidthsTried=f"{nc['widths_s'][0]}--{nc['widths_s'][1]}",
+             skabSensorsPlusTimeFone=f(nc["sensors_plus_time_pooled_f1"]), skabSensorsOnlyFone=f(nc["sensors_pooled_f1"]))
+    bs = nc["by_schedule"]
+    m.update(skabOnSchedule=word(bs["on_schedule_experiments"]), skabOffSchedule=word(bs["off_schedule_experiments"]),
+             skabOnRows=thousands(bs["common_rows_on"]), skabOffRows=thousands(bs["common_rows_off"]))
+    sched_key = {"elapsed_time_rule_nested": "RuleNested", "elapsed_time_rule_10s": "Rule", "sensors_only": "Sensors",
+                 "sensors_plus_time": "SensorsTime"}
+    for name, g in bs["pooled_f1"].items():
+        k = sched_key.get(name, name)
+        m.update({f"skabOn{k}": f(g["on_schedule"]), f"skabOff{k}": f(g["off_schedule"])})
+    lb = [k for k in SKAB_LEADERBOARD if k in bs["pooled_f1"]]
+    m.update(skabOffBestPublished=f(max(bs["pooled_f1"][k]["off_schedule"] for k in lb)),
+             skabOnBestPublished=f(max(bs["pooled_f1"][k]["on_schedule"] for k in lb)),
+             skabOffDropAll=word(sum(bs["pooled_f1"][k]["off_schedule"] < bs["pooled_f1"][k]["on_schedule"] for k in lb)),
+             skabPublishedScored=word(len(lb)))
+    sch_tex = json.load(open(schedule_path))
+    assert bs["on_schedule_experiments"] == sch_tex["onset_near_mark"]
+
+    # Robotic IoT: nhan theo dong lay tu cua so generator; luat du lieu theo nguong (scripts/iot_activity_rule.py)
+    ar = load("iot_activity_rule.json")
+    assert ar["inactive_fault_rows"] == ar["inactive_fault_rows_from_windows"] == pv["inactive_fault_rows"]
+    zs = sorted(int(z) for z in ar["data_rule_by_threshold"])
+    win_ok = {s: [z for z in zs if ar["data_rule_by_threshold"][str(z)][s]["matches_generator"]]
+              for s in ar["generator_active_steps"]}
+    assert win_ok["emergency_stop"] == zs and win_ok["obstacle_near"] == zs[1:]
+    z3 = ar["data_rule_by_threshold"][str(zs[0])]["obstacle_near"]
+    gobs = ar["generator_active_steps"]["obstacle_near"]
+    whole = {s: [ar["data_rule_by_threshold"][str(z)][s]["n_active"] for z in zs]
+             for s in ar["whole_run_match_every_threshold"]}
+    m.update(iotRuleZMin=str(zs[0]), iotRuleZMax=str(zs[-1]), iotRuleObsMatchFrom=str(win_ok["obstacle_near"][0]),
+             iotRuleObsExtraAtMin=word(z3["n_active"] - gobs["n"]), iotRuleObsFirstAtMin=str(z3["first"]),
+             iotRuleObsLastAtMin=str(z3["last"]), iotRuleStreams=str(ar["streams_per_scenario"]),
+             iotRuleEstopInactive=str(600 - ar["generator_active_steps"]["emergency_stop"]["n"]),
+             iotRuleObsInactive=str(600 - gobs["n"]),
+             iotRuleWholeRunAllZ=word(sum(ar["whole_run_match_every_threshold"].values())),
+             iotRuleWholeRunFaults=word(len(whole)),
+             iotRuleMriMinActive=str(min(whole["multi_robot_interference"])),
+             iotRuleMriMaxActive=str(max(whole["multi_robot_interference"])))
+
+    # Danger: so dong sau AUC trong tung scenario
+    dr = ar["danger_rows_by_scenario"]
+    m.update(iotDangerLossRows=str(dr["packet_loss"]["danger_rows"]), iotDangerLossRuns=word(dr["packet_loss"]["runs_with_danger"]),
+             iotDangerCpuRows=thousands(dr["cpu_stress"]["danger_rows"]))
+
+    # San cua phep hoan vi 1/(B+1), dung khi p bang dung san
+    tsu = load("tep_startup.json")
+
+    def floor_frac(p, n):
+        assert abs(p - 1 / (n + 1)) < 1e-12, (p, n)
+        return f"\\ensuremath{{1/{n + 1}}}"
+    m.update(iotEfPFloorFrac=floor_frac(ef["calibrated"]["before_window"]["p_value"], ef["n_permutations"]),
+             cwruPathPFloorFrac=floor_frac(cp["resampled_to_12k"]["log_band_power"]["p"], cp["n_permutations"]),
+             vorausPFloorFrac=floor_frac(vs["measured_channels"]["p_balanced_accuracy"], vs["n_permutations"]),
+             tepStartupPFloorFrac=floor_frac(tsu["testing"]["null_auc"]["p"], tsu["null_draws"]),
+             cwruPathPFloor=f(1 / (1 + cp["n_permutations"]), 3), vorausPFloor=f(1 / (1 + vs["n_permutations"]), 3),
+             tepStartupPFloor=f(1 / (1 + tsu["null_draws"]), 3))
+
     # So test cua goi audit, dem tinh tu file test (khong chay code cua goi)
     import re
     src = open(os.path.join(audit, "tests", "test_diagnostics.py")).read()
