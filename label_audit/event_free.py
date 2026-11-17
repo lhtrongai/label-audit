@@ -37,6 +37,10 @@ from .diagnostics import _Result, _as_series, _check_same_length
 __all__ = ["EventFreeTest", "event_free_test", "Finding", "findings_table"]
 
 
+OUTCOMES = ("design artifact", "documented", "worked example", "observation", "partial",
+            "none confirmed", "no artifact found")
+
+
 @dataclass(frozen=True)
 class EventFreeTest(_Result):
     auc: float
@@ -163,7 +167,10 @@ class Finding(_Result):
     auditor_choice : what the auditor decided to do with it (relabel, report a ceiling,
         compare with a rule, leave as is), in one sentence.
     confirmed_by : the model or rule that confirmed it, with its score.
-    outcome : ``design artifact``, ``partial`` or ``no artifact found``.
+    outcome : ``design artifact`` (confirmed by a test in the data), ``documented`` (the
+        documentation, not a test, supplies the fact), ``worked example`` (a target built by
+        the auditor), ``observation`` (not tested), ``partial``, ``none confirmed`` (no
+        candidate passed a test) or ``no artifact found``.
     """
 
     benchmark: str
@@ -175,7 +182,7 @@ class Finding(_Result):
     evidence: dict = field(default_factory=dict)
 
     def __post_init__(self):
-        if self.outcome not in ("design artifact", "partial", "no artifact found"):
+        if self.outcome not in OUTCOMES:
             raise ValueError(f"unknown outcome {self.outcome!r}")
 
 

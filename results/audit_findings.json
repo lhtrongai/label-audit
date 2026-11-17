@@ -32,7 +32,7 @@
   "flagged_by": "oracle sweep over scenarios, F1 0.8805",
   "auditor_choice": "report the ceiling",
   "confirmed_by": "within-scenario classifier no better than chance; out-of-run oracle 0.8805",
-  "outcome": "design artifact",
+  "outcome": "worked example",
   "evidence": {
    "oracle_f1": 0.8804301726749469,
    "oracle_f1_out_of_run": 0.8804301726749469
@@ -57,7 +57,7 @@
   "flagged_by": "sensor-clock regression (elapsed-time R2 0.50 from standardized channels)",
   "auditor_choice": "fit the leaderboard's detector on the anomaly-free recording",
   "confirmed_by": "T2 alarm rate 97.7% inside the scheduled window with no anomaly",
-  "outcome": "design artifact",
+  "outcome": "observation",
   "evidence": {
    "elapsed_r2": 0.5034106723747083,
    "anomaly_free_t2_window_alarm_rate": 0.9772151898734177
@@ -81,7 +81,7 @@
   "flagged_by": "label granularity (10 of 10 classes backed by one bearing)",
   "auditor_choice": "look for near-copies between windows",
   "confirmed_by": "nearest window from the same recording for 99.1% of windows",
-  "outcome": "design artifact",
+  "outcome": "documented",
   "evidence": {
    "nearest_same_recording": 0.9911953945140535
   }
@@ -89,7 +89,7 @@
  {
   "benchmark": "CWRU",
   "finding": "normal recordings come through the 48 kHz acquisition path",
-  "flagged_by": "recording lengths (normal about four times a 12 kHz fault recording)",
+  "flagged_by": "documented sampling rate of the normal recordings (48 kHz)",
   "auditor_choice": "hold the fault fixed and compare the two acquisition paths, then score the normal recordings",
   "confirmed_by": "path AUC on fault recordings 0.998 after resampling; normal windows placed on the 48 kHz side: 0.0% after resampling, 100.0% at the stored rate",
   "outcome": "partial",
@@ -118,7 +118,7 @@
   "flagged_by": "none: 132 of 132 failure series mixed, 0 conflicting inputs, 49 distinct onsets",
   "auditor_choice": "score the elapsed-time and scenario cells on held-out series",
   "confirmed_by": "out-of-group F1 0.257 (elapsed time), 0.298 (scenario) against flag-every-row 0.217",
-  "outcome": "no artifact found",
+  "outcome": "none confirmed",
   "evidence": {
    "elapsed_time_f1": 0.2567606582619575,
    "flag_all_f1": 0.2172524806473151

@@ -333,7 +333,7 @@ def main(audit, schedule_path):
                 _nc["sensors_plus_time_pooled_f1"], f(_nc["sensors_plus_time_pooled_f1"]), "--"),
                ("Classifier on the sensors (ours)", "yes", "yes",
                 sup_all, f(sup_all), f(cr["supervised_sensors_raw_pooled_f1"])),
-               ("Flag every test row (ours)", "no", "no",
+               ("Flag every test row", "no", "no",
                 sk["f1_flag_every_test_row"], f(sk["f1_flag_every_test_row"]), "--")]
     label["LSTMVAE"] = "LSTM-VAE"
     for k, v in SKAB_LEADERBOARD.items():
@@ -665,7 +665,7 @@ def main(audit, schedule_path):
     sw = ["\\begin{tabular}{lcccccc}", "\\toprule",
           "Threshold & Danger share & Flag all & Ceiling & Ceiling, pair pooled & Best model & Best F1 \\\\", "\\midrule"]
     for t, r in ts_d.iterrows():
-        sw.append(f"{t:.2f} & {pct(r.positive_rate, 1)} & {f(r.flag_all_f1)} & {f(r.ceiling_f1)} & "
+        sw.append(f"{t:.2f} & {pct(r.positive_rate, 1)} & {f(r.flag_all_f1)} & {up(r.ceiling_f1)} & "
                   f"{f(r.ceiling_f1_pair_inactive_pooled)} & {MODEL_NAMES[r.best_model]} & {f(r.best_f1)} \\\\")
     tables["iot_danger_thresholds"] = "\n".join(sw + ["\\bottomrule", "\\end{tabular}"])
 
@@ -812,7 +812,7 @@ def main(audit, schedule_path):
     esc = lambda x: x.replace("%", "\\%").replace("_", "\\_")
     col = lambda w: ">{\\raggedright\\arraybackslash}p{" + w + "}"
     rows = ["\\renewcommand{\\arraystretch}{1.15}%",
-            "\\begin{tabular}{" + "".join(col(w) for w in ("1.5cm", "2.9cm", "2.6cm", "2.7cm", "3.9cm", "1.3cm")) + "}",
+            "\\begin{tabular}{" + "".join(col(w) for w in ("1.5cm", "2.9cm", "2.6cm", "2.6cm", "3.6cm", "1.7cm")) + "}",
             "\\toprule",
             "Benchmark & Finding & Flagged by & Auditor's choice & Confirmed by & Outcome \\\\", "\\midrule"]
     for r in af:
@@ -820,6 +820,7 @@ def main(audit, schedule_path):
                                                    "confirmed_by", "outcome")) + " \\\\")
     tables["audited_benchmarks"] = "\n".join(rows + ["\\bottomrule", "\\end{tabular}"])
     m.update(auditBenchmarks=word(len({r["benchmark"] for r in af})), auditFindings=word(len(af)))
+    m["auditAlpha"] = f(load("shad_audit.json")["event_free"]["alpha"], 2)
 
     # Review fixes 5: SKAB be rong bin chon trong fold, cac doi chung (scripts/skab_nested_controls.py)
     nc = load("skab_nested_controls.json")

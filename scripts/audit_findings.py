@@ -71,7 +71,7 @@ def main() -> list[Finding]:
         flagged_by="oracle sweep over scenarios, F1 {}".format(up(ri["danger_oracle_by_scenario"]["best_f1"])),
         auditor_choice="report the ceiling",
         confirmed_by="within-scenario classifier no better than chance; out-of-run oracle {}".format(up(ri["danger_oracle_by_scenario_out_of_run"]["f1"])),
-        outcome="design artifact",
+        outcome="worked example",
         evidence={"oracle_f1": ri["danger_oracle_by_scenario"]["best_f1"],
                   "oracle_f1_out_of_run": ri["danger_oracle_by_scenario_out_of_run"]["f1"]}))
     # ---------------------------------------------------------------- SKAB
@@ -93,7 +93,7 @@ def main() -> list[Finding]:
             sc["elapsed_from_sensors_normal_rows"]["standardized_on_first_400_rows"]["elapsed_r2"]),
         auditor_choice="fit the leaderboard's detector on the anomaly-free recording",
         confirmed_by="T2 alarm rate {:.1%} inside the scheduled window with no anomaly".format(t2),
-        outcome="design artifact",
+        outcome="observation",
         evidence={"elapsed_r2": sc["elapsed_from_sensors_normal_rows"]["standardized_on_first_400_rows"]["elapsed_r2"],
                   "anomaly_free_t2_window_alarm_rate": t2}))
     # ---------------------------------------------------------------- Tennessee Eastman
@@ -117,11 +117,11 @@ def main() -> list[Finding]:
             len(cw["label_by_bearing"]["labels_with_single_group"]), len(cw["windows_per_class"])),
         auditor_choice="look for near-copies between windows",
         confirmed_by="nearest window from the same recording for {:.1%} of windows".format(nn),
-        outcome="design artifact", evidence={"nearest_same_recording": nn}))
+        outcome="documented", evidence={"nearest_same_recording": nn}))
     rs, nat = cp["resampled_to_12k"]["log_band_power"], cp["native_rate"]["log_band_power"]
     out.append(Finding(
         benchmark="CWRU", finding="normal recordings come through the 48 kHz acquisition path",
-        flagged_by="recording lengths (normal about four times a 12 kHz fault recording)",
+        flagged_by="documented sampling rate of the normal recordings (48 kHz)",
         auditor_choice="hold the fault fixed and compare the two acquisition paths, then score the normal recordings",
         confirmed_by="path AUC on fault recordings {:.3f} after resampling; normal windows placed on the 48 kHz side: "
                      "{:.1%} after resampling, {:.1%} at the stored rate".format(
@@ -154,7 +154,7 @@ def main() -> list[Finding]:
         auditor_choice="score the elapsed-time and scenario cells on held-out series",
         confirmed_by="out-of-group F1 {:.3f} (elapsed time), {:.3f} (scenario) against flag-every-row {:.3f}".format(
             sw["elapsed_time"]["out_of_group_f1"], sw["scenario"]["out_of_group_f1"], sw["flag_every_row_f1"]),
-        outcome="no artifact found",
+        outcome="none confirmed",
         evidence={"elapsed_time_f1": sw["elapsed_time"]["out_of_group_f1"], "flag_all_f1": sw["flag_every_row_f1"]}))
     e = sh["event_free"]
     ss = sh["sessions"]
