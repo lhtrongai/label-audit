@@ -325,14 +325,18 @@ def main(audit, schedule_path):
     # Bang 2: giao thuc leaderboard (moi dong test) va cac dong ma moi bo du doan cong bo deu phu
     sup_all = sc["supervised_sensors_loeo_test_rows"]["raw"]["pooled_f1"]
     _nc = load("skab_nested_controls.json")
+    # Bang 2 dung classifier da tinh chinh trong fold (scripts/skab_supervised_tuned.py); ban chua tinh chinh o phu luc
+    _tr = load("skab_supervised_tuned.json")["results"]
+    _tuned_sens = max(v["pooled_f1"] for k, v in _tr.items() if k.startswith("sensors_windowed|"))
+    _tuned_time = max(v["pooled_f1"] for k, v in _tr.items() if k.startswith("sensors_windowed_plus_time|"))
     entries = [("Elapsed-time rule, width chosen in each fold (ours)", "no", "yes",
                 _nc["nested"]["pooled_f1"], f(_nc["nested"]["pooled_f1"]), "--"),
                ("Elapsed-time rule, 10 s bins (ours)", "no", "yes",
                 sp["pooled_f1_clock_loeo"], f(sp["pooled_f1_clock_loeo"]), f(cr["clock_rule_pooled_f1"])),
-               ("Classifier on the sensors and elapsed time (ours)", "yes", "yes",
-                _nc["sensors_plus_time_pooled_f1"], f(_nc["sensors_plus_time_pooled_f1"]), "--"),
-               ("Classifier on the sensors (ours)", "yes", "yes",
-                sup_all, f(sup_all), f(cr["supervised_sensors_raw_pooled_f1"])),
+               ("Tuned classifier on the sensors and elapsed time (ours)", "yes", "yes",
+                _tuned_time, f(_tuned_time), "--"),
+               ("Tuned classifier on the sensors (ours)", "yes", "yes",
+                _tuned_sens, f(_tuned_sens), "--"),
                ("Flag every test row", "no", "no",
                 sk["f1_flag_every_test_row"], f(sk["f1_flag_every_test_row"]), "--")]
     label["LSTMVAE"] = "LSTM-VAE"
@@ -1007,10 +1011,13 @@ def main(audit, schedule_path):
         return "; ".join(f"{k}: {fmt_model(v)}" for k, v in mm.items())
 
     esc2 = lambda x: str(x).replace("_", "\\_").replace("%", "\\%")
-    rows_mt = ["\\begin{tabular}{p{3.0cm}p{5.6cm}p{3.0cm}p{2.6cm}}", "\\toprule",
+    rows_mt = ["\\begin{tabular}{>{\\raggedright\\arraybackslash}p{2.8cm}>{\\raggedright\\arraybackslash}p{6.0cm}"
+               ">{\\raggedright\\arraybackslash}p{3.0cm}>{\\raggedright\\arraybackslash}p{2.6cm}}", "\\toprule",
                "Step & Model and settings (non-default) & Split & Decision \\\\", "\\midrule"]
     for r in mt:
-        rows_mt.append(" & ".join(esc2(x) for x in (r["step"], fmt_model(r["model"]), r["split"], r["decision"])) + " \\\\")
+        cells_mt = [esc2(x) for x in (r["step"], fmt_model(r["model"]), r["split"], r["decision"])]
+        cells_mt[1] = cells_mt[1].replace("(", "(\\allowbreak{}")
+        rows_mt.append(" & ".join(cells_mt) + " \\\\")
     tables["model_table"] = "\n".join(rows_mt + ["\\bottomrule", "\\end{tabular}"])
 
     # Danger: F1 gop out-of-fold so voi tran gop, va tran theo fold (scripts/iot_danger_pooled.py)

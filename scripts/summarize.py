@@ -59,7 +59,7 @@ def main():
             "Label at the wrong unit (per run, also on pre-onset rows, which are exact copies "
             "of fault-free rows, and on some rows after onset); bounds below 1 for every causal model.",
         ))
-    s, sc = load("skab"), load("skab_sensor_clock")
+    s, sc, st = load("skab"), load("skab_sensor_clock"), load("skab_supervised_tuned")
     if s:
         oog = {c["bin_width_s"]: c for c in s["clock_oracle_test_rows"]}[10]
         rows.append((
@@ -70,8 +70,9 @@ def main():
             f"clock-only oracle, leave-one-experiment-out: {f4(oog['leave_one_experiment_out_f1'])} "
             f"vs leaderboard best {s['leaderboard_best_f1']}; flag-every-row "
             f"{f4(s['f1_flag_every_test_row'])}" + (
-                f"; classifier on the sensors with the same labels "
-                f"{f4(sc['supervised_sensors_loeo_test_rows']['raw']['pooled_f1'])}" if sc else ""),
+                f"; best tuned classifier on the sensors with the same labels "
+                f"{f4(max(v['pooled_f1'] for k, v in st['results'].items() if k.startswith('sensors_windowed|')))}"
+                f" (untuned {f4(sc['supervised_sensors_loeo_test_rows']['raw']['pooled_f1'])})" if sc and st else ""),
             f"Label placed by the protocol clock: {s['anomaly_onset_s']['n_experiments_onset_within_2s_of_600']}"
             f" of {s['n_experiments']} anomalies start within 2 s of 600 s after the recording starts.",
         ))
