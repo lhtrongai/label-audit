@@ -42,6 +42,7 @@ def main() -> list[Finding]:
     tp, ts, td = load("tep.json")["splits"]["testing"], load("tep_startup.json"), load("tep_details.json")
     cw, cd, cp = load("cwru.json"), load("cwru_details.json"), load("cwru_path.json")
     vm, vs = load("voraus_metadata.json"), load("voraus_setting.json")
+    sh = load("shad_audit.json")
 
     out = []
     # ---------------------------------------------------------------- robotic IoT
@@ -144,6 +145,28 @@ def main() -> list[Finding]:
         outcome="partial" if a["p_balanced_accuracy"] < 0.05 else "no artifact found",
         evidence={"balanced_accuracy": a["balanced_accuracy"], "p": a["p_balanced_accuracy"],
                   "setting_blocks_along_sample_id": vs["setting_blocks_along_sample_id"]}))
+    # ---------------------------------------------------------------- SHAD
+    sw, fd = sh["oracle_sweep"], sh["first_diagnostic"]
+    out.append(Finding(
+        benchmark="SHAD", finding="label set per minute from the injection log; onsets spread over the series",
+        flagged_by="none: {} of {} failure series mixed, {} conflicting inputs, {} distinct onsets".format(
+            fd["mixed_series"], sh["failure_series"], sh["fingerprints"]["conflicting_inputs"], sw["onsets"]["distinct"]),
+        auditor_choice="score the elapsed-time and scenario cells on held-out series",
+        confirmed_by="out-of-group F1 {:.3f} (elapsed time), {:.3f} (scenario) against flag-every-row {:.3f}".format(
+            sw["elapsed_time"]["out_of_group_f1"], sw["scenario"]["out_of_group_f1"], sw["flag_every_row_f1"]),
+        outcome="no artifact found",
+        evidence={"elapsed_time_f1": sw["elapsed_time"]["out_of_group_f1"], "flag_all_f1": sw["flag_every_row_f1"]}))
+    e = sh["event_free"]
+    ss = sh["sessions"]
+    out.append(Finding(
+        benchmark="SHAD", finding="nominal (training) series differ from failure (test) series before any failure starts",
+        flagged_by="event_free_test: AUC {:.3f} (p {:.3f}) on the first {} minutes".format(e["auc"], e["p_value"], e["minutes"][1] + 1),
+        auditor_choice="compare recording dates; repeat the test within March-April",
+        confirmed_by="{} of {} nominal series recorded after the last failure series; within March-April AUC {:.3f} (p {:.3f})".format(
+            ss["nominal_series_after_may"], sh["nominal_series"], sh["event_free_march_april"]["auc"],
+            sh["event_free_march_april"]["p_value"]),
+        outcome="partial",
+        evidence={"auc": e["auc"], "auc_march_april": sh["event_free_march_april"]["auc"]}))
     return out
 
 

@@ -880,6 +880,28 @@ def main(audit, schedule_path):
              cwruPathPFloor=f(1 / (1 + cp["n_permutations"]), 3), vorausPFloor=f(1 / (1 + vs["n_permutations"]), 3),
              tepStartupPFloor=f(1 / (1 + tsu["null_draws"]), 3))
 
+    # SHAD: Algorithm 1 khong doi (scripts/audit_shad.py)
+    sh = load("shad_audit.json")
+    sw, fd, se, ssn = sh["oracle_sweep"], sh["first_diagnostic"], sh["event_free"], sh["sessions"]
+    sem = sh["event_free_march_april"]
+    m.update(shadSeries=str(sh["series"]), shadNominal=str(sh["nominal_series"]), shadFailure=str(sh["failure_series"]),
+             shadMetrics=str(sh["metrics"]), shadRows=thousands(sh["rows"]), shadMixed=str(fd["mixed_series"]),
+             shadConflicts=word(sh["fingerprints"]["conflicting_inputs"]), shadPosShare=pct(fd["positive_share_test"], 1),
+             shadOnsets=str(sw["onsets"]["distinct"]), shadOnsetMin=str(sw["onsets"]["min"]), shadOnsetMax=str(sw["onsets"]["max"]),
+             shadOnsetMode=str(sw["onsets"]["most_common"]), shadOnsetModeCount=word(sw["onsets"]["most_common_count"]),
+             shadFlagAll=f(sw["flag_every_row_f1"], 3),
+             shadTimeIn=f(sw["elapsed_time"]["in_sample_f1"], 3), shadTimeOut=f(sw["elapsed_time"]["out_of_group_f1"], 3),
+             shadScenIn=f(sw["scenario"]["in_sample_f1"], 3), shadScenOut=f(sw["scenario"]["out_of_group_f1"], 3),
+             shadBothIn=f(sw["scenario_x_elapsed_time"]["in_sample_f1"], 3),
+             shadBothOut=f(sw["scenario_x_elapsed_time"]["out_of_group_f1"], 3),
+             shadEfAuc=f(se["auc"], 3), shadEfP=f(se["p_value"], 3), shadEfNullQ=f(se["null_q95"], 3),
+             shadEfMinutes=str(se["minutes"][1] + 1), shadEfPerms=str(se["n_permutations"]),
+             shadEfMaAuc=f(sem["auc"], 3), shadEfMaP=f(sem["p_value"], 3), shadEfMaNominal=word(sem["groups_per_class"]["0"]),
+             shadNominalLate=str(ssn["nominal_series_after_may"]), shadNominalEarly=word(ssn["nominal_series_march_april"]),
+             shadDateRuleFone=f(sh["date_rule_out_of_group_f1_failure_series"], 3),
+             shadEfPFloorFrac=f"\\ensuremath{{1/{se['n_permutations'] + 1}}}")
+    assert se["p_value"] == 1 / (1 + se["n_permutations"]) and sem["p_value"] == 1 / (1 + se["n_permutations"])
+
     # So test cua goi audit, dem tinh tu file test (khong chay code cua goi)
     import re
     src = open(os.path.join(audit, "tests", "test_diagnostics.py")).read()

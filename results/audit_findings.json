@@ -111,5 +111,29 @@
    "p": 0.0196078431372549,
    "setting_blocks_along_sample_id": 5
   }
+ },
+ {
+  "benchmark": "SHAD",
+  "finding": "label set per minute from the injection log; onsets spread over the series",
+  "flagged_by": "none: 132 of 132 failure series mixed, 0 conflicting inputs, 49 distinct onsets",
+  "auditor_choice": "score the elapsed-time and scenario cells on held-out series",
+  "confirmed_by": "out-of-group F1 0.257 (elapsed time), 0.298 (scenario) against flag-every-row 0.217",
+  "outcome": "no artifact found",
+  "evidence": {
+   "elapsed_time_f1": 0.2567606582619575,
+   "flag_all_f1": 0.2172524806473151
+  }
+ },
+ {
+  "benchmark": "SHAD",
+  "finding": "nominal (training) series differ from failure (test) series before any failure starts",
+  "flagged_by": "event_free_test: AUC 0.961 (p 0.020) on the first 30 minutes",
+  "auditor_choice": "compare recording dates; repeat the test within March-April",
+  "confirmed_by": "71 of 83 nominal series recorded after the last failure series; within March-April AUC 0.832 (p 0.020)",
+  "outcome": "partial",
+  "evidence": {
+   "auc": 0.96083476821786,
+   "auc_march_april": 0.8319678631494084
+  }
  }
 ]

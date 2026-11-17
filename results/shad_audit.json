@@ -1,0 +1,96 @@
+{
+ "series": 215,
+ "nominal_series": 83,
+ "failure_series": 132,
+ "rows": 221364,
+ "metrics": 171,
+ "first_diagnostic": {
+  "mixed_series": 132,
+  "pure_series": 0,
+  "pure_all_negative": 0,
+  "group_majority_accuracy": 0.8919081274705389,
+  "positive_share_test": 0.12186385244625071
+ },
+ "fingerprints": {
+  "distinct_inputs": 221364,
+  "duplicated_inputs": 0,
+  "conflicting_inputs": 0,
+  "rows_in_conflicting_inputs": 0
+ },
+ "oracle_sweep": {
+  "flag_every_row_f1": 0.2172524806473151,
+  "elapsed_time": {
+   "in_sample_f1": 0.2714574119239611,
+   "out_of_group_f1": 0.2567606582619575,
+   "levels": 108
+  },
+  "scenario": {
+   "in_sample_f1": 0.30169072628208726,
+   "out_of_group_f1": 0.297659554469405,
+   "levels": 9
+  },
+  "scenario_x_elapsed_time": {
+   "in_sample_f1": 0.4125714516552546,
+   "out_of_group_f1": 0.32015762105947354,
+   "levels": 964
+  },
+  "onsets": {
+   "min": 30,
+   "max": 991,
+   "distinct": 49,
+   "on_30_min_grid": 82,
+   "series": 132,
+   "most_common": 300,
+   "most_common_count": 9
+  }
+ },
+ "event_free": {
+  "auc": 0.96083476821786,
+  "null_mean": 0.49582100397640966,
+  "null_q95": 0.5967539661964604,
+  "p_value": 0.0196078431372549,
+  "n_permutations": 50,
+  "n_rows": 6254,
+  "n_groups": 215,
+  "groups_per_class": {
+   "0": 83,
+   "1": 132
+  },
+  "design_cue": true,
+  "alpha": 0.05,
+  "minutes": [
+   0,
+   29
+  ]
+ },
+ "sessions": {
+  "nominal_series_after_may": 71,
+  "nominal_series_march_april": 12,
+  "failure_series_after_may": 0,
+  "failure_series_march_april": 132,
+  "nominal_date_range": [
+   "2026-03-11",
+   "2026-07-08"
+  ],
+  "failure_date_range": [
+   "2026-03-12",
+   "2026-04-04"
+  ]
+ },
+ "date_rule_out_of_group_f1_failure_series": 0.9550181681493547,
+ "event_free_march_april": {
+  "auc": 0.8319678631494084,
+  "null_mean": 0.4943431741245209,
+  "null_q95": 0.635894836752665,
+  "p_value": 0.0196078431372549,
+  "n_permutations": 50,
+  "n_rows": 4170,
+  "n_groups": 144,
+  "groups_per_class": {
+   "0": 12,
+   "1": 132
+  },
+  "design_cue": true,
+  "alpha": 0.05
+ }
+}
