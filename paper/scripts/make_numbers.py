@@ -178,6 +178,7 @@ def main(audit, schedule_path):
         teTwoStateTrain=f(tdr["transient_detector"]["two_state_value"]),
         teTransientFirstN=str(tdt["transient"]["first_samples"]),
         teCausalAccTest=up(tdt["causal_bound"]["accuracy_bound_causal"]),
+        teTightenGap=f(te["ceiling_design_only"]["multiclass_accuracy_ceiling"] - tdt["causal_bound"]["accuracy_bound_causal"]),
         teCausalAccTrain=up(tdr["causal_bound"]["accuracy_bound_causal"]),
         teStoredDigits=word(max(v["max_significant_digits"] for v in td["stored_precision"].values())),
     )
@@ -232,6 +233,7 @@ def main(audit, schedule_path):
         skabPairedLow=f(sp["clock_vs_flag_every_row_corrected_t"]["ci95_low"], 3),
         skabPairedHigh=f(sp["clock_vs_flag_every_row_corrected_t"]["ci95_high"], 3),
         skabPairedP=pval(sp["clock_vs_flag_every_row_corrected_t"]["p"]),
+        skabPairedPBound="\\ensuremath{10^{-6}}" if sp["clock_vs_flag_every_row_corrected_t"]["p"] < 1e-6 else pval(sp["clock_vs_flag_every_row_corrected_t"]["p"]),
         skabBootLow=f(sp["pooled_f1_clock_bootstrap_95"][0], 3),
         skabBootHigh=f(sp["pooled_f1_clock_bootstrap_95"][1], 3),
     )
@@ -646,6 +648,8 @@ def main(audit, schedule_path):
     m.update(iotDangerWithinModel=MODEL_NAMES[dz["model_within"]], iotDangerWithinPerm=str(dz["n_perm"]),
              iotDangerWithinAucMin=f(dz["within_auc_range"][0], 3), iotDangerWithinAucMax=f(dz["within_auc_range"][1], 3),
              iotDangerWithinPMin=p_bound(dz["within_min_p"], up=False))
+    low = wd["auc"].idxmin()
+    m["iotDangerWithinLowRows"] = str(int(round(wd.loc[low, "rows"] * wd.loc[low, "danger_rate"])))
     for scen, key in (("wheel_slip", "Slip"), ("low_battery", "Battery"), ("cpu_stress", "Cpu"), ("packet_loss", "Loss")):
         m[f"iotDangerWithinAuc{key}"] = f(wd.loc[scen, "auc"], 3)
         m[f"iotDangerWithinP{key}"] = f(wd.loc[scen, "p_two_sided"], 2)
