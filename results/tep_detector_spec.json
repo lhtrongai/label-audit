@@ -1,0 +1,25 @@
+{
+ "first_samples_left_out": 10,
+ "training": {
+  "auc": 0.9407421108333333,
+  "tau": 0.03661677449893268,
+  "f1_tau_in_sample": 0.994836374361411,
+  "f1_flag_every_row": 0.975609756097561,
+  "f1_tau_from_other_half": 0.9948311473866337,
+  "f1_cell_oracle_with_sample_index": 0.999000999000999,
+  "normal_rows_flagged_share": 0.134708,
+  "committed_f1": 0.994836374361411,
+  "committed_auc": 0.9407421108333333
+ },
+ "testing": {
+  "auc": 0.6672477916833333,
+  "tau": 0.033552107848513577,
+  "f1_tau_in_sample": 0.975683811301621,
+  "f1_flag_every_row": 0.975609756097561,
+  "f1_tau_from_other_half": 0.9756001850042741,
+  "f1_cell_oracle_with_sample_index": 0.995850622406639,
+  "normal_rows_flagged_share": 0.9866520833333333,
+  "committed_f1": 0.975683811301621,
+  "committed_auc": 0.6672477916833333
+ }
+}

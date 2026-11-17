@@ -947,6 +947,16 @@ def main(audit, schedule_path):
         f"Features ({len(fl['features'])}) & {feat_tex} \\\\", "\\midrule",
         f"Left out ({len(fl['left_out'])}) & {left_tex} \\\\", "\\bottomrule", "\\end{tabular}"])
 
+    # TEP: detector viet ra va tai lap tu mo ta (scripts/tep_detector_spec.py)
+    tds = load("tep_detector_spec.json")
+    for split, key in (("training", "Train"), ("testing", "Test")):
+        r = tds[split]
+        assert abs(r["f1_tau_in_sample"] - r["committed_f1"]) < 1e-9
+        m.update({f"tepSpec{key}InSample": f(r["f1_tau_in_sample"], 5), f"tepSpec{key}OtherHalf": f(r["f1_tau_from_other_half"], 5),
+                  f"tepSpec{key}FlagAll": f(r["f1_flag_every_row"], 5), f"tepSpec{key}CellOracle": f(r["f1_cell_oracle_with_sample_index"], 5),
+                  f"tepSpec{key}Flagged": pct(r["normal_rows_flagged_share"], 1)})
+    m.update(tepSpecTestOtherHalfGain=signed(tds["testing"]["f1_tau_from_other_half"] - tds["testing"]["f1_flag_every_row"], 5))
+
     # So test cua goi audit, dem tinh tu file test (khong chay code cua goi)
     import re
     src = open(os.path.join(audit, "tests", "test_diagnostics.py")).read()
