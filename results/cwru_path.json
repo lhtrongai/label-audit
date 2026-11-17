@@ -1,0 +1,86 @@
+{
+ "resampled_to_12k": {
+  "log_band_power": {
+   "path_auc_fault_recordings": 0.9983983911513322,
+   "null_mean": 0.5003217702980695,
+   "null_q95": 0.6557156592384626,
+   "p": 0.009900990099009901,
+   "n_windows": 3880,
+   "recordings_per_path": {
+    "0": 36,
+    "1": 34
+   },
+   "normal_windows_scored_48k_share": 0.0,
+   "normal_mean_score_by_recording": {
+    "97": 0.003139784063518467,
+    "98": 0.0033648628994329276,
+    "99": 0.0023047345412806806,
+    "100": 0.001877986751463369
+   }
+  },
+  "spectral_shape": {
+   "path_auc_fault_recordings": 0.9971724484665662,
+   "null_mean": 0.49692192441546257,
+   "null_q95": 0.6389340013634701,
+   "p": 0.009900990099009901,
+   "n_windows": 3880,
+   "recordings_per_path": {
+    "0": 36,
+    "1": 34
+   },
+   "normal_windows_scored_48k_share": 0.07281553398058252,
+   "normal_mean_score_by_recording": {
+    "97": 0.39422828765018525,
+    "98": 0.23917414831374145,
+    "99": 0.1561387789047796,
+    "100": 0.08701131585786792
+   }
+  }
+ },
+ "native_rate": {
+  "log_band_power": {
+   "path_auc_fault_recordings": 0.9999994675850824,
+   "null_mean": 0.4847398152859093,
+   "null_q95": 0.6630922488194938,
+   "p": 0.009900990099009901,
+   "n_windows": 9196,
+   "recordings_per_path": {
+    "0": 36,
+    "1": 34
+   },
+   "normal_windows_scored_48k_share": 1.0,
+   "normal_mean_score_by_recording": {
+    "97": 0.9999734190066427,
+    "98": 0.9999733830075893,
+    "99": 0.999973395007018,
+    "100": 0.9999734124340365
+   }
+  },
+  "spectral_shape": {
+   "path_auc_fault_recordings": 1.0,
+   "null_mean": 0.4852781101461521,
+   "null_q95": 0.6462207612184564,
+   "p": 0.009900990099009901,
+   "n_windows": 9196,
+   "recordings_per_path": {
+    "0": 36,
+    "1": 34
+   },
+   "normal_windows_scored_48k_share": 1.0,
+   "normal_mean_score_by_recording": {
+    "97": 0.9998983684412991,
+    "98": 0.9999623940624818,
+    "99": 0.9999696195680984,
+    "100": 0.9999748035879985
+   }
+  }
+ },
+ "recordings_12k_fault": 36,
+ "recordings_48k_fault": 34,
+ "recordings_normal": 4,
+ "skipped_48k": [
+  174,
+  216
+ ],
+ "n_permutations": 100
+}
