@@ -910,6 +910,43 @@ def main(audit, schedule_path):
              shadEfPFloorFrac=f"\\ensuremath{{1/{se['n_permutations'] + 1}}}")
     assert se["p_value"] == 1 / (1 + se["n_permutations"]) and sem["p_value"] == 1 / (1 + se["n_permutations"])
 
+    # Review fixes 7: tran anomaly F1 tren file chua calibration theo tap thong tin (scripts/iot_causal_ceiling.py)
+    cc = load("iot_causal_ceiling.json")
+    b = cc["bounds"]
+    assert abs(b["row_no_step_after_separable"]["f1"] - ga["anomaly_bounds_uncalibrated"]["ceiling_if_only_before_rows_exchangeable"]) < 1e-12
+    m.update(iotCeilRowAfterSep=up(b["row_no_step_after_separable"]["f1"]),
+             iotCeilRowNothing=up(b["row_no_step_nothing_outside_separable"]["f1"]),
+             iotCeilRowStep=up(b["row_and_step_no_history"]["f1"]),
+             iotCeilCausal=up(b["row_step_and_history"]["f1"]),
+             iotCeilCausalFP=thousands(b["row_step_and_history"]["false_positives"]),
+             iotCeilRowStepFP=thousands(b["row_and_step_no_history"]["false_positives"]),
+             iotCeilRowAfterSepFN=thousands(b["row_no_step_after_separable"]["false_negatives"]))
+    lg = cc["lightgbm_uncalibrated"]
+    for key, mk in (("history|per_run", "HistRun"), ("history_and_step|per_run", "HistStepRun"),
+                    ("row_and_step|per_run", "StepRun"), ("history|per_row", "HistRow")):
+        r = lg[key]
+        m.update({f"iotUnc{mk}Fone": f(r["f1_mean"]), f"iotUnc{mk}Pooled": f(r["f1_pooled"]),
+                  f"iotUnc{mk}Sd": f(r["f1_sd"]), f"iotUnc{mk}NomFlag": pct(r["flagged_share_nominal"], 1),
+                  f"iotUnc{mk}Features": str(r["n_features"])})
+    efh = cc["event_free_history_before_windows"]
+    m.update(iotEfHistAuc=f(efh["auc"], 3), iotEfHistP=f(efh["p_value"], 3), iotEfHistNullQ=f(efh["null_q95"], 3),
+             iotEfHistPerms=str(efh["n_permutations"]),
+             iotUncHistStepOver=f(lg["history_and_step|per_run"]["f1_pooled"] - b["row_step_and_history"]["f1"]))
+
+    # Danh sach 29 feature va cot bi bo (scripts/iot_feature_list.py)
+    fl = load("iot_feature_list.json")
+    assert not any(v["contains_provenance"] for v in fl["column_sets"].values())
+    m.update(iotFeatCount=str(len(fl["features"])), iotFeatLeftOut=word(len(fl["left_out"])),
+             iotFeatRawColumns=str(fl["raw_columns"]), iotFeatEngineered=word(len(fl["engineered"])),
+             iotFeatSeparatingCal=word(len(fl["features_separating_calibrated_rows_exactly"])),
+             iotFeatSets=word(len(fl["column_sets"])))
+    feat_tex = ", ".join(c.replace("_", "\\_") for c in fl["features"])
+    left_tex = "; ".join(f"{c.replace('_', chr(92) + '_')} ({r})" for c, r in fl["left_out"].items())
+    tables["iot_feature_list"] = "\n".join([
+        "\\begin{tabular}{p{2.4cm}p{11.5cm}}", "\\toprule",
+        f"Features ({len(fl['features'])}) & {feat_tex} \\\\", "\\midrule",
+        f"Left out ({len(fl['left_out'])}) & {left_tex} \\\\", "\\bottomrule", "\\end{tabular}"])
+
     # So test cua goi audit, dem tinh tu file test (khong chay code cua goi)
     import re
     src = open(os.path.join(audit, "tests", "test_diagnostics.py")).read()
