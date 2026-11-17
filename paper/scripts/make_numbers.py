@@ -751,6 +751,21 @@ def main(audit, schedule_path):
              iotGenCeilAll=up(bd["ceiling_if_all_fault_free_rows_exchangeable"]))
     assert abs(bd["flag_every_row"] - pv["flag_all_f1_per_run"]) < 1e-12
 
+    # Test dong khong co event cua goi label_audit tren hai file (scripts/iot_event_free.py)
+    ef = load("iot_event_free.json")
+    vkey = {"before_window": "Before", "after_window": "After", "outside_window": "Outside",
+            "after_window_without_integrated_states": "AfterNoInt"}
+    for fname, fk in (("calibrated", "Cal"), ("uncalibrated", "Unc")):
+        for v, vk in vkey.items():
+            if v not in ef[fname]:
+                continue
+            r = ef[fname][v]
+            m.update({f"iotEf{fk}{vk}Auc": f(r["auc"], 3), f"iotEf{fk}{vk}NullQ": f(r["null_q95"], 3),
+                      f"iotEf{fk}{vk}P": f(r["p_value"], 3), f"iotEf{fk}{vk}Rows": thousands(r["n_rows"])})
+    m.update(iotEfPerms=str(ef["n_permutations"]), iotEfPFloor=f(1 / (1 + ef["n_permutations"]), 3),
+             iotEfRunsNominal=str(ef["calibrated"]["before_window"]["groups_per_class"]["0"]),
+             iotEfRunsFault=str(ef["calibrated"]["before_window"]["groups_per_class"]["1"]))
+
     # So test cua goi audit, dem tinh tu file test (khong chay code cua goi)
     import re
     src = open(os.path.join(audit, "tests", "test_diagnostics.py")).read()

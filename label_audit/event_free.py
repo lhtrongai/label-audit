@@ -15,6 +15,11 @@ null can sit somewhat below 0.5 when there are few groups, because the rows are 
 pool and holding out a group shifts the training class means away from it; observed
 and null share the procedure, so the permutation p-value, not 0.5, is the reference.
 
+The event-free rows of the two classes should be taken at the same positions in their
+runs (the same elapsed times, the same phase of a cycle): a quantity that drifts along a
+run, such as a battery voltage or an integrated position, makes rows at different
+positions differ for reasons that have nothing to do with how the classes were produced.
+
 ``Finding`` records, for one result of an audit, which step flagged it, what the
 auditor chose to do about it, and which model or rule confirmed it.
 """
