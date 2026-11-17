@@ -957,6 +957,24 @@ def main(audit, schedule_path):
                   f"tepSpec{key}Flagged": pct(r["normal_rows_flagged_share"], 1)})
     m.update(tepSpecTestOtherHalfGain=signed(tds["testing"]["f1_tau_from_other_half"] - tds["testing"]["f1_flag_every_row"], 5))
 
+    # Algorithm 1 tren truong hop nen qua: file chua calibration, nhan theo dong tu generator (scripts/audit_iot_per_row.py)
+    apr = load("audit_iot_per_row.json")
+    sw2 = apr["oracle_sweep"]
+    m.update(iotPassMixedRuns=str(apr["first_diagnostic"]["mixed_runs"]), iotPassRuns=str(apr["first_diagnostic"]["runs"]),
+             iotPassConflicts=word(apr["fingerprints"]["conflicting_inputs"]),
+             iotPassEta=f(apr["severity"]["eta_squared"]), iotPassResid=signed(apr["severity"]["residual_r2_out_of_run"], 4),
+             iotPassFlagAll=f(sw2["flag_every_row_f1"]), iotPassScen=f(sw2["scenario"]["out_of_group_f1"]),
+             iotPassTime=f(sw2["elapsed_time"]["out_of_group_f1"]), iotPassScenTime=f(sw2["scenario_x_elapsed_time"]["out_of_group_f1"]),
+             iotPassScenStep=f(sw2["scenario_x_step"]["out_of_group_f1"]),
+             iotPassEfAuc=f(apr["event_free"]["auc"], 3), iotPassEfP=f(apr["event_free"]["p_value"], 3),
+             iotPassEfNullQ=f(apr["event_free"]["null_q95"], 3), iotPassPositives=thousands(apr["positives"]))
+
+    # CWRU: eta binh phuong theo lop va theo ban ghi (scripts/cwru_eta.py)
+    ce = load("cwru_eta.json")
+    m.update(cwruEtaClassMedian=f(ce["by_class"]["median"], 3), cwruEtaRecMedian=f(ce["by_recording"]["median"], 3),
+             cwruEtaGapMedian=f(ce["gap_median"], 3), cwruEtaRmsClass=f(ce["rms_by_class"], 3),
+             cwruEtaRmsRec=f(ce["rms_by_recording"], 3), cwruEtaBands=str(ce["bands"]))
+
     # So test cua goi audit, dem tinh tu file test (khong chay code cua goi)
     import re
     src = open(os.path.join(audit, "tests", "test_diagnostics.py")).read()
