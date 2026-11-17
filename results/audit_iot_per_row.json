@@ -1,0 +1,70 @@
+{
+ "rows": 120000,
+ "positives": 90760,
+ "label": "per row, generator fault windows",
+ "first_diagnostic": {
+  "mixed_runs": 20,
+  "pure_runs": 80,
+  "runs": 100,
+  "mixed_scenarios": [
+   "emergency_stop",
+   "obstacle_near"
+  ],
+  "group_majority_accuracy": 0.9436666666666667,
+  "flags": "label varies within runs: not set per run"
+ },
+ "fingerprints": {
+  "duplicated_inputs": 0,
+  "conflicting_inputs": 0
+ },
+ "severity": {
+  "eta_squared": 0.9773923161805073,
+  "residual_r2_out_of_run": -0.004443468148072727
+ },
+ "oracle_sweep": {
+  "flag_every_row_f1": 0.8612639969633706,
+  "scenario": {
+   "in_sample_f1": 0.9613183794918746,
+   "out_of_group_f1": 0.9613183794918746,
+   "levels": 10
+  },
+  "elapsed_time": {
+   "in_sample_f1": 0.8612639969633706,
+   "out_of_group_f1": 0.8612639969633706,
+   "levels": 30
+  },
+  "scenario_x_elapsed_time": {
+   "in_sample_f1": 0.9977968715576118,
+   "out_of_group_f1": 0.9977968715576118,
+   "levels": 300
+  },
+  "scenario_x_step": {
+   "in_sample_f1": 1.0,
+   "out_of_group_f1": 1.0,
+   "levels": 6000
+  }
+ },
+ "event_free": {
+  "auc": 0.5451468777096554,
+  "null_mean": 0.5027107139294511,
+  "null_q95": 0.5996295009054565,
+  "p_value": 0.23529411764705882,
+  "n_permutations": 50,
+  "n_rows": 21660,
+  "n_groups": 30,
+  "groups_per_class": {
+   "0": 10,
+   "1": 20
+  },
+  "design_cue": false,
+  "alpha": 0.05
+ },
+ "label_equals_generator_event": true,
+ "flags_summary": {
+  "first_diagnostic": "label varies within the windowed runs (no coarse label)",
+  "fingerprints": "none",
+  "severity": "scenario explains most of severity; residual unpredictable (design target, as on the calibrated file)",
+  "oracle_sweep": "scenario x step reproduces the label: the label is the documented event",
+  "event_free": "none"
+ }
+}
