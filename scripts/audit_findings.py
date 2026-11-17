@@ -43,15 +43,32 @@ def main() -> list[Finding]:
     cw, cd, cp = load("cwru.json"), load("cwru_details.json"), load("cwru_path.json")
     vm, vs = load("voraus_metadata.json"), load("voraus_setting.json")
     sh = load("shad_audit.json")
+    ar, st = load("iot_activity_rule.json"), load("skab_supervised_tuned.json")
 
     out = []
     # ---------------------------------------------------------------- robotic IoT
     cal, unc = ef["calibrated"]["before_window"], ef["uncalibrated"]["before_window"]
+    zs = sorted(int(z) for z in ar["data_rule_by_threshold"])
+    whole_ok = sum(ar["whole_run_match_every_threshold"].values())
     out.append(Finding(
         benchmark="Robotic IoT", finding="anomaly label set per run, also on rows where no fault acts",
         flagged_by="label granularity ({} of {} runs carry one label)".format(
             ri["per_run_anomaly_label_by_run"]["n_pure"], ri["per_run_anomaly_label_by_run"]["n_groups"]),
-        auditor_choice="read the generator for the fault windows, test the rows outside them",
+        auditor_choice="read the generator for when each fault acts and compare with the label",
+        confirmed_by="the fault-activity rule recovers both windows (the obstacle window from threshold {} on); the {} "
+                     "always-active faults are taken from the generator script (the rule marks every step for only {} "
+                     "of them), so the {:.1%} share of fault rows labelled while no fault acts is generator-based".format(
+                         [z for z in zs if ar["data_rule_by_threshold"][str(z)]["obstacle_near"]["matches_generator"]][0],
+                         WORDS[len(ar["whole_run_match_every_threshold"])], WORDS[whole_ok],
+                         pv["inactive_fault_rows"] / pv["n_fault_rows"]),
+        outcome="design artifact",
+        evidence={"inactive_fault_rows": pv["inactive_fault_rows"], "n_fault_rows": pv["n_fault_rows"],
+                  "whole_run_faults_marked_at_every_threshold": whole_ok}))
+    out.append(Finding(
+        benchmark="Robotic IoT", finding="only the nominal scenario is calibrated, so calibrated channels separate it from "
+                                         "every fault row",
+        flagged_by="documented calibration status (a default candidate cue)",
+        auditor_choice="compare the released file with the same rows before calibration; test rows before any fault window",
         confirmed_by="event-free-row test: AUC {:.3f} (p {:.3f}) on the calibrated file, {:.3f} (p {:.3f}) on the "
                      "uncalibrated file".format(cal["auc"], cal["p_value"], unc["auc"], unc["p_value"]),
         outcome="design artifact",
@@ -80,9 +97,11 @@ def main() -> list[Finding]:
         benchmark="SKAB", finding="anomaly windows placed by the protocol clock",
         flagged_by="oracle sweep over elapsed-time bins ({} of {} onsets within {:.0f} s of {:.0f} s)".format(
             sch["onset_near_mark"], sch["experiments"], sch["tolerance_s"], sch["clock_mark_s"]),
-        auditor_choice="compare every published prediction set with an elapsed-time rule on the same rows",
-        confirmed_by="elapsed-time rule pooled F1 {:.4f}, best published {:.4f}, supervised sensors only {:.4f}".format(
-            cr["clock_rule_pooled_f1"], max(cr["pooled_f1"].values()), cr["supervised_sensors_raw_pooled_f1"]),
+        auditor_choice="compare every leaderboard prediction set with an elapsed-time rule on the same rows",
+        confirmed_by="on the common rows, elapsed-time rule pooled F1 {:.4f} against {:.4f} for the best leaderboard "
+                     "entry; on all test rows, best tuned sensor classifier {:.4f}".format(
+            cr["clock_rule_pooled_f1"], max(cr["pooled_f1"].values()),
+            max(v["pooled_f1"] for k, v in st["results"].items() if k.startswith("sensors_windowed|"))),
         outcome="design artifact",
         evidence={"clock_rule_f1": sp["pooled_f1_clock_loeo"], "clock_rule_f1_common_rows": cr["clock_rule_pooled_f1"],
                   "best_published_common_rows": max(cr["pooled_f1"].values())}))
@@ -102,8 +121,9 @@ def main() -> list[Finding]:
         benchmark="Tennessee Eastman", finding="pre-onset rows of faulty runs are exact copies of fault-free rows",
         flagged_by="row fingerprints ({:.4f} of test rows in inputs with conflicting labels)".format(
             ex["row_share_in_conflicting_inputs"]),
-        auditor_choice="report the exact per-sample bound and construct the best detector",
-        confirmed_by="binary F1 bound {}; best constructed detector {:.5f} against flag-every-row {:.5f}".format(
+        auditor_choice="report the per-sample bound and construct the best detector",
+        confirmed_by="binary F1 bound for deterministic per-sample detectors {}; best constructed detector "
+                     "(threshold in sample) {:.5f} against flag-every-row {:.5f}".format(
             up(td["testing"]["fingerprint_binary_bound"]["binary_f1_bound_any_per_sample_function"]),
             ts["testing"]["detector_with_this_score"]["binary_f1"], tp["ceiling_design_only"]["binary_f1_flag_every_row"]),
         outcome="design artifact",
@@ -139,8 +159,7 @@ def main() -> list[Finding]:
         flagged_by="oracle sweep over setting values, F1 {:.4f}".format(vm["setting_oracle_f1"]),
         auditor_choice="test whether the channels identify the setting among normal samples",
         confirmed_by="balanced accuracy {:.3f} on measured channels (chance {:.3f}, null max {:.3f}, p {:.3f}); the {} "
-                     "settings of normal samples lie in {} blocks of sample ids, so setting and recording session "
-                     "cannot be told apart".format(
+                     "settings lie in {} blocks of sample ids, so setting and session cannot be told apart".format(
             a["balanced_accuracy"], vs["chance_balanced_accuracy"], a["null_balanced_accuracy_max"], a["p_balanced_accuracy"],
             WORDS[len(vs["samples_per_setting"])], WORDS[vs["setting_blocks_along_sample_id"]]),
         outcome="partial" if a["p_balanced_accuracy"] < 0.05 else "no artifact found",
@@ -161,11 +180,14 @@ def main() -> list[Finding]:
     ss = sh["sessions"]
     out.append(Finding(
         benchmark="SHAD", finding="nominal (training) series differ from failure (test) series before any failure starts",
-        flagged_by="event-free-row test: AUC {:.3f} (p {:.3f}) on the first {} minutes".format(e["auc"], e["p_value"], e["minutes"][1] + 1),
-        auditor_choice="compare recording dates; repeat the test within March-April",
-        confirmed_by="{} of {} nominal series recorded after the last failure series; within March-April AUC {:.3f} (p {:.3f})".format(
-            ss["nominal_series_after_may"], sh["nominal_series"], sh["event_free_march_april"]["auc"],
-            sh["event_free_march_april"]["p_value"]),
+        flagged_by="default candidate cue: the recording session (the protocol trains on nominal series and tests on "
+                   "failure series)",
+        auditor_choice="run the event-free-row test on the first {} minutes; compare recording dates; repeat within "
+                       "March-April".format(e["minutes"][1] + 1),
+        confirmed_by="event-free-row test AUC {:.3f} (p {:.3f}); {} of {} nominal series recorded after the last failure "
+                     "series; within March-April AUC {:.3f} (p {:.3f})".format(
+            e["auc"], e["p_value"], ss["nominal_series_after_may"], sh["nominal_series"],
+            sh["event_free_march_april"]["auc"], sh["event_free_march_april"]["p_value"]),
         outcome="partial",
         evidence={"auc": e["auc"], "auc_march_april": sh["event_free_march_april"]["auc"]}))
     return out

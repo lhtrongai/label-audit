@@ -3,7 +3,20 @@
   "benchmark": "Robotic IoT",
   "finding": "anomaly label set per run, also on rows where no fault acts",
   "flagged_by": "label granularity (100 of 100 runs carry one label)",
-  "auditor_choice": "read the generator for the fault windows, test the rows outside them",
+  "auditor_choice": "read the generator for when each fault acts and compare with the label",
+  "confirmed_by": "the fault-activity rule recovers both windows (the obstacle window from threshold 4 on); the seven always-active faults are taken from the generator script (the rule marks every step for only two of them), so the 16.0% share of fault rows labelled while no fault acts is generator-based",
+  "outcome": "design artifact",
+  "evidence": {
+   "inactive_fault_rows": 17240,
+   "n_fault_rows": 108000,
+   "whole_run_faults_marked_at_every_threshold": 2
+  }
+ },
+ {
+  "benchmark": "Robotic IoT",
+  "finding": "only the nominal scenario is calibrated, so calibrated channels separate it from every fault row",
+  "flagged_by": "documented calibration status (a default candidate cue)",
+  "auditor_choice": "compare the released file with the same rows before calibration; test rows before any fault window",
   "confirmed_by": "event-free-row test: AUC 1.000 (p 0.020) on the calibrated file, 0.516 (p 0.353) on the uncalibrated file",
   "outcome": "design artifact",
   "evidence": {
@@ -42,8 +55,8 @@
   "benchmark": "SKAB",
   "finding": "anomaly windows placed by the protocol clock",
   "flagged_by": "oracle sweep over elapsed-time bins (29 of 34 onsets within 2 s of 600 s)",
-  "auditor_choice": "compare every published prediction set with an elapsed-time rule on the same rows",
-  "confirmed_by": "elapsed-time rule pooled F1 0.9540, best published 0.7851, supervised sensors only 0.7951",
+  "auditor_choice": "compare every leaderboard prediction set with an elapsed-time rule on the same rows",
+  "confirmed_by": "on the common rows, elapsed-time rule pooled F1 0.9540 against 0.7851 for the best leaderboard entry; on all test rows, best tuned sensor classifier 0.8711",
   "outcome": "design artifact",
   "evidence": {
    "clock_rule_f1": 0.9541883798708874,
@@ -67,8 +80,8 @@
   "benchmark": "Tennessee Eastman",
   "finding": "pre-onset rows of faulty runs are exact copies of fault-free rows",
   "flagged_by": "row fingerprints (0.1751 of test rows in inputs with conflicting labels)",
-  "auditor_choice": "report the exact per-sample bound and construct the best detector",
-  "confirmed_by": "binary F1 bound 0.9948; best constructed detector 0.97568 against flag-every-row 0.97561",
+  "auditor_choice": "report the per-sample bound and construct the best detector",
+  "confirmed_by": "binary F1 bound for deterministic per-sample detectors 0.9948; best constructed detector (threshold in sample) 0.97568 against flag-every-row 0.97561",
   "outcome": "design artifact",
   "evidence": {
    "conflicting_share": 0.1750999007936508,
@@ -104,7 +117,7 @@
   "finding": "the setting value alone separates anomalous from normal samples",
   "flagged_by": "oracle sweep over setting values, F1 1.0000",
   "auditor_choice": "test whether the channels identify the setting among normal samples",
-  "confirmed_by": "balanced accuracy 0.999 on measured channels (chance 0.200, null max 0.206, p 0.020); the five settings of normal samples lie in five blocks of sample ids, so setting and recording session cannot be told apart",
+  "confirmed_by": "balanced accuracy 0.999 on measured channels (chance 0.200, null max 0.206, p 0.020); the five settings lie in five blocks of sample ids, so setting and session cannot be told apart",
   "outcome": "partial",
   "evidence": {
    "balanced_accuracy": 0.9985351110405671,
@@ -127,9 +140,9 @@
  {
   "benchmark": "SHAD",
   "finding": "nominal (training) series differ from failure (test) series before any failure starts",
-  "flagged_by": "event-free-row test: AUC 0.961 (p 0.020) on the first 30 minutes",
-  "auditor_choice": "compare recording dates; repeat the test within March-April",
-  "confirmed_by": "71 of 83 nominal series recorded after the last failure series; within March-April AUC 0.832 (p 0.020)",
+  "flagged_by": "default candidate cue: the recording session (the protocol trains on nominal series and tests on failure series)",
+  "auditor_choice": "run the event-free-row test on the first 30 minutes; compare recording dates; repeat within March-April",
+  "confirmed_by": "event-free-row test AUC 0.961 (p 0.020); 71 of 83 nominal series recorded after the last failure series; within March-April AUC 0.832 (p 0.020)",
   "outcome": "partial",
   "evidence": {
    "auc": 0.96083476821786,

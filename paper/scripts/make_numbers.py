@@ -772,6 +772,29 @@ def main(audit, schedule_path):
              iotGenEstopAfter=str(win["emergency_stop"]["rows_per_run"]["after"]),
              iotGenFlagAll=f(bd["flag_every_row"]), iotGenCeilBefore=up(bd["ceiling_if_only_before_rows_exchangeable"]),
              iotGenCeilAll=up(bd["ceiling_if_all_fault_free_rows_exchangeable"]))
+    # Trich nguyen van cac dong cua script sinh du lieu va script calibration (phu luc), kem phien ban ban phat hanh
+    rec, ex = ga["record"], ga["excerpt"]
+    m.update(iotRecordVersion=rec["version"], iotRecordDate=rec["publication_date"],
+             iotGenWholeRunLines=", ".join(str(b["line"]) for b in ga["whole_run_fault_branches"][:-1])
+             + " and " + str(ga["whole_run_fault_branches"][-1]["line"]),
+             iotGenSetupLines="{}--{}".format(ex["generator"]["spans"][0]["first"],
+                                              ex["generator"]["spans"][0]["first"] + len(ex["generator"]["spans"][0]["lines"]) - 1),
+             iotGenBaselineLines=", ".join(
+                 "{}--{}".format(sp["first"], sp["first"] + len(sp["lines"]) - 1) if len(sp["lines"]) > 1 else str(sp["first"])
+                 for sp in ex["generator"]["spans"][4:]),
+             iotCalColumnsLines="{}--{}".format(ex["calibration"]["spans"][0]["first"],
+                                                ex["calibration"]["spans"][0]["first"] + len(ex["calibration"]["spans"][0]["lines"]) - 1))
+    mk_span = ex["generator"]["spans"][1]
+    x_line = mk_span["first"] + next(i for i, t in enumerate(mk_span["lines"]) if t.lstrip().startswith("x=np.cumsum(odom"))
+    assert x_line == ga["integrated_states"]["line"] + 1
+    m["iotGenIntegratedLines"] = f"{ga['integrated_states']['line']}--{x_line}"
+    xl = []
+    for part in ("generator", "calibration"):
+        xl.append("\\noindent\\texttt{" + ex[part]["file"].replace("_", "\\_") + "}")
+        for sp in ex[part]["spans"]:
+            assert all(ord(ch) < 128 for t in sp["lines"] for ch in t), "non-ASCII line in the excerpt"
+            xl += ["\\begin{lstlisting}[firstnumber=%d]" % sp["first"], *sp["lines"], "\\end{lstlisting}"]
+    tables["iot_generator_excerpt"] = "\n".join(xl)
     assert abs(bd["flag_every_row"] - pv["flag_all_f1_per_run"]) < 1e-12
 
     # Test dong khong co event cua goi label_audit tren hai file (scripts/iot_event_free.py)
@@ -815,8 +838,8 @@ def main(audit, schedule_path):
     af = load("audit_findings.json")
     esc = lambda x: x.replace("%", "\\%").replace("_", "\\_")
     col = lambda w: ">{\\raggedright\\arraybackslash}p{" + w + "}"
-    rows = ["\\renewcommand{\\arraystretch}{1.15}%",
-            "\\begin{tabular}{" + "".join(col(w) for w in ("1.5cm", "2.9cm", "2.6cm", "2.6cm", "3.6cm", "1.7cm")) + "}",
+    rows = ["\\renewcommand{\\arraystretch}{1.0}%",
+            "\\begin{tabular}{" + "".join(col(w) for w in ("1.4cm", "2.9cm", "2.6cm", "2.6cm", "3.9cm", "1.6cm")) + "}",
             "\\toprule",
             "Benchmark & Finding & Flagged by & Auditor's choice & Confirmed by & Outcome \\\\", "\\midrule"]
     for r in af:

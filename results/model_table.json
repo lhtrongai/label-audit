@@ -32,12 +32,12 @@
      }
     }
    },
-   "split": "course folds (GroupKFold by run, 5 folds)",
+   "split": "the 5 folds of the robotic IoT tables (GroupKFold by run, two runs of every scenario per fold); with history features, LightGBM on one split grouped by run (80 training and 20 test runs)",
    "decision": "none (out-of-run R2)",
    "null": "-"
   },
   {
-   "step": "course classifiers (robotic IoT tables)",
+   "step": "classifiers of the robotic IoT tables",
    "model": {
     "LogisticRegression": {
      "standardscaler": {
@@ -75,12 +75,12 @@
      }
     }
    },
-   "split": "course folds (stratified GroupKFold by run, 5 folds)",
+   "split": "stratified GroupKFold by run, 5 folds",
    "decision": "predict (probability 0.5)",
    "null": "-"
   },
   {
-   "step": "SKAB sensors-only and sensors-plus-time classifier",
+   "step": "SKAB untuned per-row classifier",
    "model": {
     "class": "LGBMClassifier",
     "n_estimators": 200,

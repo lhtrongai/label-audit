@@ -135,5 +135,140 @@
       "reason": "the label is set per run, and rows of obstacle_near and emergency_stop before the fault window are drawn exactly like nominal rows in the generator",
       "reached_when": "the scenario-wise calibration makes those rows separable (the calibrated file); on the uncalibrated generator the per-run anomaly F1 is at most the value in ceiling_if_only_before_rows_exchangeable"
     }
-  ]
+  ],
+  "excerpt": {
+    "generator": {
+      "file": "scripts/generate_synthetic_robotic_iot_dataset_full.py",
+      "spans": [
+        {
+          "first": 19,
+          "lines": [
+            "SEED=42",
+            "rng=np.random.default_rng(SEED)",
+            "sample_hz=2",
+            "duration_s=300",
+            "n_per_run=duration_s*sample_hz",
+            "scenario_names=['normal_navigation','obstacle_near','network_delay','packet_loss','cpu_stress','lidar_noise','multi_robot_interference','emergency_stop','low_battery','wheel_slip']",
+            "scenario_desc={",
+            "'normal_navigation':('Baseline indoor navigation without induced anomalies.',0.0),'obstacle_near':('Static/dynamic obstacle appears near robot path.',0.45),'network_delay':('Increased Wi-Fi/edge communication latency and jitter.',0.55),'packet_loss':('Unstable communication with dropped ROS/edge messages.',0.60),'cpu_stress':('Edge node or robot SBC under high CPU load.',0.65),'lidar_noise':('LiDAR measurements include outliers and increased range variance.',0.50),'multi_robot_interference':('Two robots share nearby space and network resources.',0.58),'emergency_stop':('Safety stop event; robot velocity forced to zero.',0.90),'low_battery':('Robot battery voltage drops near lower operational range.',0.70),'wheel_slip':('Odometry diverges from commanded velocity due to wheel slip.',0.75)}"
+          ]
+        },
+        {
+          "first": 47,
+          "lines": [
+            "def make_arrays(name,n):",
+            "    t=np.arange(n)/sample_hz",
+            "    lin=clip(0.11+0.035*np.sin(2*np.pi*t/55)+rng.normal(0,0.012,n),0,0.22)",
+            "    ang=clip(0.28*np.sin(2*np.pi*t/80)+rng.normal(0,0.08,n),-2.2,2.2)",
+            "    odom=clip(lin+rng.normal(0,0.008,n),0,0.22)",
+            "    minlid=clip(rng.normal(1.05,0.28,n),0.18,3.5); meanlid=clip(rng.normal(2.35,0.35,n),0.5,4.8)",
+            "    lstd=clip(rng.normal(0.30,0.07,n),0.05,1.2); dens=clip(rng.beta(2,8,n),0,1); out=clip(rng.normal(0.015,0.008,n),0,0.08)",
+            "    batt=clip(11.6-0.0009*t+rng.normal(0,0.035,n),10.2,12.4)",
+            "    cpu=clip(rng.normal(35,9,n),4,95); ram=clip(rng.normal(46,8,n),10,95); gpu=clip(rng.normal(18,9,n),0,90)",
+            "    temp=clip(rng.normal(48,5,n)+cpu*0.05,28,85); lat=clip(rng.normal(24,7,n),3,90); jit=clip(rng.normal(4,2,n),0,40)",
+            "    pl=clip(rng.normal(0.35,0.25,n),0,3); rate=clip(rng.normal(sample_hz,0.08,n),0,sample_hz+1); drop=rng.poisson(0.03,n); drift=clip(rng.normal(4,2,n),0,40); edge=clip(rng.normal(34,8,n)+cpu*0.15,5,140)",
+            "    estop=np.zeros(n,dtype=int); slip=clip(rng.normal(0.05,0.025,n),0,1)",
+            "    if name=='obstacle_near':",
+            "        e=(t>90)&(t<210); minlid[e]=clip(rng.normal(0.28,0.09,e.sum()),0.08,0.65); meanlid[e]=clip(rng.normal(1.25,0.25,e.sum()),0.35,2.2); dens[e]=clip(rng.normal(0.72,0.12,e.sum()),0.35,1); lin[e]*=0.55; odom[e]=clip(lin[e]+rng.normal(0,0.01,e.sum()),0,0.22)",
+            "    elif name=='network_delay':",
+            "        lat=clip(rng.normal(105,35,n),25,280); jit=clip(rng.normal(35,14,n),5,110); drift=clip(rng.normal(28,11,n),3,90); edge=clip(edge+rng.normal(18,7,n),5,200); rate=clip(rng.normal(sample_hz*0.86,0.20,n),0.5,sample_hz+0.5)",
+            "    elif name=='packet_loss':",
+            "        pl=clip(rng.normal(8.5,3.2,n),1,28); drop=rng.poisson(2.3,n); lat=clip(rng.normal(55,22,n),10,170); jit=clip(rng.normal(18,8,n),2,70); rate=clip(rng.normal(sample_hz*0.74,0.32,n),0.2,sample_hz+0.3)",
+            "    elif name=='cpu_stress':",
+            "        cpu=clip(rng.normal(86,7,n),55,100); ram=clip(rng.normal(72,9,n),40,98); temp=clip(rng.normal(72,6,n),48,91); edge=clip(rng.normal(118,28,n),45,260); rate=clip(rng.normal(sample_hz*0.91,0.15,n),0.8,sample_hz+0.2)",
+            "    elif name=='lidar_noise':",
+            "        lstd=clip(rng.normal(0.82,0.22,n),0.25,1.8); out=clip(rng.normal(0.18,0.07,n),0.03,0.45); minlid=clip(minlid+rng.normal(0,0.32,n),0.05,3.8); meanlid=clip(meanlid+rng.normal(0,0.45,n),0.3,5)",
+            "    elif name=='multi_robot_interference':",
+            "        dens=clip(rng.normal(0.55,0.16,n),0.1,1); minlid=clip(rng.normal(0.62,0.25,n),0.12,2); lat=clip(rng.normal(48,18,n),8,150); jit=clip(rng.normal(13,6,n),1,60); pl=clip(rng.normal(2.2,1.2,n),0,8); drop=rng.poisson(0.55,n); cpu=clip(cpu+rng.normal(10,5,n),10,98)",
+            "    elif name=='emergency_stop':",
+            "        e=(t>135)&(t<185); estop[e]=1; lin[e]=0; ang[e]=0; odom[e]=clip(rng.normal(0,0.002,e.sum()),0,0.01); minlid[e]=clip(rng.normal(0.18,0.05,e.sum()),0.05,0.35); dens[e]=clip(rng.normal(0.85,0.10,e.sum()),0.55,1)",
+            "    elif name=='low_battery':",
+            "        batt=clip(10.75-0.0016*t+rng.normal(0,0.05,n),9.9,11.15); inst=clip((11.1-batt)*0.08,0,0.12); odom=clip(lin+rng.normal(0,0.018,n)-inst,0,0.22); cpu=clip(cpu+rng.normal(3,3,n),5,99)",
+            "    elif name=='wheel_slip':",
+            "        slip=clip(rng.normal(0.32,0.12,n),0.08,0.72); odom=clip(lin*(1-slip)+rng.normal(0,0.018,n),0,0.22)",
+            "    yaw=np.cumsum(ang/sample_hz + rng.normal(0,0.01 if name!='wheel_slip' else 0.045,n)); yaw=(yaw+np.pi)%(2*np.pi)-np.pi",
+            "    x=np.cumsum(odom*np.cos(yaw)/sample_hz); y=np.cumsum(odom*np.sin(yaw)/sample_hz)",
+            "    return locals()"
+          ]
+        },
+        {
+          "first": 83,
+          "lines": [
+            "for si,s in enumerate(scenario_names,1):",
+            "  for r in range(1,11):",
+            "    run_ctr+=1; run_id=f'RUN_{run_ctr:04d}'; sid=f'S{si:02d}'; start=base+timedelta(minutes=7*run_ctr)",
+            "    times=pd.date_range(start=start, periods=n_per_run, freq=f'{int(1000/sample_hz)}ms', tz='UTC').strftime('%Y-%m-%dT%H:%M:%S.%fZ').str.replace('.000000Z','Z',regex=False)",
+            "    for robot_id in ['tb3_burger_01','tb3_burger_02']:",
+            "      a=make_arrays(s,n_per_run)"
+          ]
+        },
+        {
+          "first": 94,
+          "lines": [
+            "      label_dfs.append(pd.DataFrame({**common,'anomaly_label':int(s!='normal_navigation'),'anomaly_severity':np.round(np.clip(scenario_desc[s][1]+rng.normal(0,0.035,n_per_run),0,1),3),'emergency_stop_event_label':a['estop']}))"
+          ]
+        },
+        {
+          "first": 154,
+          "lines": [
+            "X=merged[features]; y=merged['anomaly_label']; Xtr,Xte,ytr,yte=train_test_split(X,y,test_size=.25,random_state=SEED,stratify=y)",
+            "models={'Logistic Regression':make_pipeline(StandardScaler(),LogisticRegression(max_iter=1000,class_weight='balanced')),'Random Forest':RandomForestClassifier(n_estimators=160,random_state=SEED,class_weight='balanced',n_jobs=-1),'SVM-RBF':make_pipeline(StandardScaler(),SVC(probability=True,class_weight='balanced',random_state=SEED))}"
+          ]
+        },
+        {
+          "first": 164,
+          "lines": [
+            "le=LabelEncoder(); ym=le.fit_transform(merged['scenario_name']); Xtr,Xte,ytr,yte=train_test_split(X,ym,test_size=.25,random_state=SEED,stratify=ym)",
+            "rf=RandomForestClassifier(n_estimators=180,random_state=SEED,n_jobs=-1,class_weight='balanced').fit(Xtr,ytr); pred=rf.predict(Xte)"
+          ]
+        },
+        {
+          "first": 171,
+          "lines": [
+            "reg=RandomForestRegressor(n_estimators=120,random_state=SEED,n_jobs=-1); Xtr,Xte,ytr,yte=train_test_split(X,merged['anomaly_severity'],test_size=.25,random_state=SEED); reg.fit(Xtr,ytr); pr=reg.predict(Xte)"
+          ]
+        }
+      ]
+    },
+    "calibration": {
+      "file": "ros/calibration/calibrate_synthetic_with_real.py",
+      "spans": [
+        {
+          "first": 26,
+          "lines": [
+            "CALIBRATION_COLUMNS = [",
+            "    \"cmd_linear_velocity_mps\",",
+            "    \"cmd_angular_velocity_rps\",",
+            "    \"odom_linear_velocity_mps\",",
+            "    \"battery_voltage_v\",",
+            "    \"min_lidar_distance_m\",",
+            "    \"mean_lidar_distance_m\",",
+            "    \"lidar_distance_std_m\",",
+            "    \"obstacle_density\",",
+            "    \"lidar_outlier_rate\",",
+            "    \"ros_topic_rate_hz\",",
+            "    \"cpu_usage_percent\",",
+            "    \"ram_usage_percent\",",
+            "    \"gpu_usage_percent\",",
+            "    \"device_temperature_c\",",
+            "    \"edge_processing_time_ms\",",
+            "    \"network_latency_ms\",",
+            "    \"packet_loss_percent\",",
+            "    \"jitter_ms\",",
+            "    \"dropped_message_count\",",
+            "    \"synchronization_drift_ms\",",
+            "]"
+          ]
+        }
+      ]
+    }
+  },
+  "record": {
+    "doi": "10.5281/zenodo.20346694",
+    "version": "v1.0.0",
+    "publication_date": "2026-05-22",
+    "license": "cc-by-4.0",
+    "archive": "robotic_iot_pilot_real_calibrated_with_jetson.zip",
+    "checksum": "md5:6b1c29f3c5e930117c63ecc854b1579a"
+  }
 }

@@ -53,7 +53,7 @@ def main():
             f"21-class accuracy bound for causal models {up4(td['testing']['causal_bound']['accuracy_bound_causal'])} "
             f"test / {up4(td['training']['causal_bound']['accuracy_bound_causal'])} train "
             f"({up4(te['ceiling_design_only']['multiclass_accuracy_ceiling'])} test from the pre-onset copies alone); "
-            f"binary F1 bound for any per-sample detector "
+            f"binary F1 bound for any deterministic per-sample detector "
             f"{up4(td['testing']['fingerprint_binary_bound']['binary_f1_bound_any_per_sample_function'])} test, "
             f"flag-every-row {f4(te['ceiling_design_only']['binary_f1_flag_every_row'])}",
             "Label at the wrong unit (per run, also on pre-onset rows, which are exact copies "

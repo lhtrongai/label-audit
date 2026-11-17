@@ -9,9 +9,15 @@ The generator script is read as text and never executed. The script records:
 3. the fault windows and the number of rows of each fault run that no fault acts on,
    split into rows before the window and rows after it;
 4. that the calibration step maps features only, never the severity column;
-5. the exact upper bounds that follow, with the condition under which each is reached.
+5. the exact upper bounds that follow, with the condition under which each is reached;
+6. a verbatim excerpt of the lines behind each claim the paper makes from the scripts,
+   with their line numbers, for the appendix.
 
-Usage: python -I scripts/iot_generator_audit.py <extracted archive folder>
+Usage: python -I scripts/iot_generator_audit.py <extracted archive folder> [<Zenodo record JSON>]
+
+The optional second argument is the record metadata saved from the Zenodo API
+(https://zenodo.org/api/records/20346694); its version, DOI and file checksum are copied
+into the output so that the excerpt names the release it quotes.
 """
 
 from __future__ import annotations
@@ -146,11 +152,42 @@ def main(archive: str) -> dict:
                          "uncalibrated generator the per-run anomaly F1 is at most the value in "
                          "ceiling_if_only_before_rows_exchangeable"},
     ]
+
+    # verbatim excerpt: the lines behind each claim made from the scripts, located by pattern
+    def span(first_pat: str, last_pat: str | None = None) -> list[int]:
+        a = find(lines, first_pat)[0]
+        return [a, find(lines, last_pat)[0] if last_pat else a]
+
+    gen_spans = [
+        span(r"^SEED=", r"^'normal_navigation':\('Baseline"),       # seed, sampling, run length, scenario defaults
+        [lo, hi],                                                     # make_arrays: every feature of a stream
+        span(r"^for si,s in enumerate\(scenario_names", r"a=make_arrays\("),  # runs and the call per stream
+        [sev[0], sev[0]],                                             # per-run label and severity draw
+        span(r"Xtr,Xte,ytr,yte=train_test_split\(X,y,", r"^models=\{'Logistic Regression'"),  # published baselines
+        span(r"^le=LabelEncoder\(\); ym=", r"^rf=RandomForestClassifier"),
+        span(r"^reg=RandomForestRegressor"),
+    ]
+    cal_lines = cal.splitlines()
+    c0 = [i + 1 for i, t in enumerate(cal_lines) if t.startswith("CALIBRATION_COLUMNS = [")][0]
+    c1 = c0 + next(k for k, t in enumerate(cal_lines[c0 - 1:]) if t.strip() == "]")
+    out["excerpt"] = {
+        "generator": {"file": GENERATOR, "spans": [{"first": a, "lines": lines[a - 1:b]} for a, b in gen_spans]},
+        "calibration": {"file": CALIBRATION, "spans": [{"first": c0, "lines": cal_lines[c0 - 1:c1]}]},
+    }
     return out
+
+
+def record_meta(path: str) -> dict:
+    r = json.loads(Path(path).read_text())
+    f = r["files"][0]
+    return {"doi": r["doi"], "version": r["metadata"]["version"], "publication_date": r["metadata"]["publication_date"],
+            "license": r["metadata"]["license"]["id"], "archive": f["key"], "checksum": f["checksum"]}
 
 
 if __name__ == "__main__":
     res = main(sys.argv[1])
+    if len(sys.argv) > 2:
+        res["record"] = record_meta(sys.argv[2])
     path = ROOT / "results" / "iot_generator_audit.json"
     path.write_text(json.dumps(res, indent=2) + "\n")
     print(json.dumps({k: res[k] for k in ("severity_draw", "fault_windows", "anomaly_bounds_uncalibrated")}, indent=1))
