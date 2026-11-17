@@ -1,4 +1,8 @@
 \documentclass[10pt]{article}
+% PDF an danh: khong ghi ngay tao, ID trailer va metadata cua PDF nhung vao
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
 \usepackage{tmlr}
 % Ban camera-ready: \usepackage[accepted]{tmlr}
 % Ban preprint (bo ten TMLR, hien tac gia): \usepackage[preprint]{tmlr}
@@ -25,13 +29,14 @@
 % Cho trong co danh dau; check_numbers.py se bao loi neu con sot khi nop
 \newcommand{\pending}[1]{{\color{red}\textbf{[PENDING:} #1\textbf{]}}}
 % Link repo an danh cho ban nop
-\newcommand{\AnonRepo}{Anonymized code and audit package: \pending{anonymous repository link}}
+\newcommand{\AnonRepoURL}{\url{https://anonymous.4open.science/r/label-audit-2B7E}}
+\newcommand{\AnonRepo}{Anonymized code, results and audit package: \AnonRepoURL.}
 
 \newtheorem{proposition}{Proposition}
 
 \title{When Labels Encode the Experimental Design:\\An Audit for Grouped and Semi-Synthetic Benchmarks}
 
-% Ban nop phai an danh. Ban camera-ready: Trong Hoang Le (tac gia dau) va tac gia lien he.
+% Ban nop phai an danh. Ban camera-ready: tac gia dau va tac gia lien he.
 \author{\name Anonymous authors \email anonymous@example.com \\
       \addr Paper under double-blind review}
 
