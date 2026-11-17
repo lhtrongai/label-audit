@@ -327,6 +327,26 @@ def main(audit, schedule_path):
         ct.append(f"{label[k]} & {SKAB_LEADERBOARD[k]:.2f} & {f(v)} \\\\")
     tables["skab_common_rows"] = "\n".join(ct + ["\\bottomrule", "\\end{tabular}"])
 
+    # TEP: sau start-up, doan truoc onset con tach duoc khoi doan sau onset khong (scripts/tep_startup.py)
+    ts = load("tep_startup.json")
+    for split, key in (("training", "Train"), ("testing", "Test")):
+        r = ts[split]
+        m.update({f"tepStartup{key}Auc": f(r["auc_after_startup_vs_after_onset"], 3),
+                  f"tepStartup{key}NullMax": f(r["null_auc"]["max"], 3),
+                  f"tepStartup{key}NullMean": f(r["null_auc"]["mean"], 3),
+                  f"tepStartup{key}P": f(r["null_auc"]["p"], 3),
+                  f"tepStartup{key}DetFone": f(r["detector_with_this_score"]["binary_f1"], 5),
+                  f"tepStartup{key}TwoState": f(r["detector_with_this_score"]["two_state_value"], 5),
+                  f"tepStartup{key}Gain": f(r["detector_with_this_score"]["binary_f1"]
+                                            - r["detector_with_this_score"]["two_state_value"], 5),
+                  f"tepStartup{key}PreCells": thousands(r["cells"]["pre_onset_cells"]),
+                  f"tepStartup{key}PostCells": thousands(r["cells"]["post_onset_normal_cells"]),
+                  f"tepStartup{key}FaultyRows": thousands(r["cells"]["faulty_post_onset_rows_in_one_cell"]),
+                  f"tepStartup{key}LastEarly": str(r["onset"])})
+        assert r["null_auc"]["p"] == 1 / (1 + ts["null_draws"])
+    m.update(tepStartupFirst=str(ts["first_samples_left_out"]), tepStartupFirstPlusOne=str(ts["first_samples_left_out"] + 1),
+             tepStartupNullDraws=str(ts["null_draws"]), tepStartupRowsPerCell=str(ts["testing"]["cells"]["rows_per_pre_onset_cell"]))
+
     # ------------------------------------------------------------------ CWRU
     cw = load("cwru.json")
     wpc = cw["windows_per_class"]

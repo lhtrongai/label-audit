@@ -1,0 +1,52 @@
+{
+ "first_samples_left_out": 10,
+ "null_draws": 20,
+ "training": {
+  "onset": 20,
+  "n_samples": 500,
+  "n_runs": 500,
+  "n_faults": 20,
+  "auc_after_startup_vs_after_onset": 0.9407421108333333,
+  "null_auc": {
+   "mean": 0.5010185544375,
+   "max": 0.5161570375000001,
+   "min": 0.47816068000000006,
+   "p": 0.047619047619047616
+  },
+  "detector_with_this_score": {
+   "binary_f1": 0.994836374361411,
+   "two_state_value": 0.9795918367346939,
+   "normal_rows_flagged_share": 0.134708
+  },
+  "cells": {
+   "pre_onset_cells": 10000,
+   "rows_per_pre_onset_cell": 21,
+   "post_onset_normal_cells": 240000,
+   "faulty_post_onset_rows_in_one_cell": 4800000
+  }
+ },
+ "testing": {
+  "onset": 160,
+  "n_samples": 960,
+  "n_runs": 500,
+  "n_faults": 20,
+  "auc_after_startup_vs_after_onset": 0.6672477916833333,
+  "null_auc": {
+   "mean": 0.49768532362999995,
+   "max": 0.5071730623999999,
+   "min": 0.48829802035000003,
+   "p": 0.047619047619047616
+  },
+  "detector_with_this_score": {
+   "binary_f1": 0.975683811301621,
+   "two_state_value": 0.975609756097561,
+   "normal_rows_flagged_share": 0.9866520833333333
+  },
+  "cells": {
+   "pre_onset_cells": 80000,
+   "rows_per_pre_onset_cell": 21,
+   "post_onset_normal_cells": 400000,
+   "faulty_post_onset_rows_in_one_cell": 8000000
+  }
+ }
+}
