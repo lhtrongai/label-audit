@@ -56,9 +56,35 @@ We use the drive-end recordings of one normal bearing, stored at 48\,kHz and res
 \label{app:notused}
 We also examined voraus-AD \citep{brockmann2024voraus}, an anomaly detection dataset of a robot manipulator with \vorausSamples{} samples (robot cycles), \vorausAnomalous{} of them anomalous. Its labels are defined and scored per sample, so the failure studied here does not arise. Two columns must not serve as features or split keys: the sample identifiers are sorted into \vorausCategories{} category blocks, and every value of the configuration column \texttt{setting} occurs only in normal or only in anomalous samples, so that column encodes the label (sorted-sweep F1 \vorausSettingOracle). The file has no recording-time field, so drift across recording sessions cannot be tested.
 
+\section{Provenance of each finding}
+\label{app:provenance}
+Table~\ref{tab:provenance} records, for every benchmark audited, the step that flagged each finding, the choices the auditor made and the check that confirmed it.
+
+\begin{table}[!ht]
+\caption{Every benchmark audited: the step that flagged each finding, the choices the auditor made, what confirmed it, and the outcome.}
+\label{tab:provenance}
+\begin{center}
+\scriptsize
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.3cm}}
+\toprule
+Benchmark and finding & Flagged by & Auditor's choice & Confirmed by & Outcome \\
+\midrule
+SKAB: label placed by the protocol clock & onset times against elapsed time & elapsed time as design variable, \skabClockBin-second bins, experiments as groups & out-of-group lookup rule on the test rows; the same test on labels rotated at random does not fire & new finding \\
+Robotic IoT: anomaly label & first diagnostic: every run pure & scenario, generator fault windows, calibration status & event-free-row test (gradient boosting, run permutations); per-row relabelling; uncalibrated file & new finding \\
+Robotic IoT: severity & $\eta^2$ by scenario & scenario as cell & residual check, three model families on every fold & ceiling under the residual condition \\
+Robotic IoT: danger (built target) & sorted sweep over scenario cells & threshold \iotDangerThreshold, swept from \iotDangerSweepLow{} to \iotDangerSweepHigh & within-scenario classifier against a permutation null & ceiling under the within-cell condition \\
+Tennessee Eastman: pre-onset rows labelled with the fault & first diagnostic: every run pure while onset is mid-run & fingerprints on single rows and on run prefixes & no model needed: identical inputs & reported; bound tightened, exact \\
+CWRU: class tied to one bearing & documentation & recording and load as design variables & $\eta^2$ of window amplitude, nearest neighbours; bearing identity from the documentation only & reported; no ceiling \\
+voraus-AD: identifiers and a configuration column encode the label & sorted sweep over column values & sample identifier and \texttt{setting} as design variables & not pursued & checked, not used \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+\FloatBarrier
+
 \section{Robotic IoT benchmark: protocol and full results}
 \label{app:course}
-The anomaly, danger and scenario tasks use stratified group $k$-fold cross-validation with five folds and runs as groups; severity uses group $k$-fold, since its target is continuous. In every fold the training and test runs are disjoint. Identifier and provenance columns are dropped, and every derived feature is computed from a single row, so that no run-level statistic enters the feature matrix. The classifiers are logistic regression, random forest, XGBoost, LightGBM and $k$-nearest neighbours; the regressors are least squares, ridge regression, random forest, XGBoost and LightGBM; logistic regression and $k$-nearest neighbours run on standardized features. The residual check of Section~\ref{sec:iot} uses a single split grouped by run with \iotHoldoutTrainRuns{} training and \iotHoldoutTestRuns{} test runs. A fault is active at a step when the mean of its signature channel over the streams of the fault departs from the other synthetic scenarios at that step by a large standardized difference; the nominal scenario is excluded from this reference because it alone is calibrated to the pilot recordings. Fold standard deviations divide by the number of folds. Tables~\ref{tab:iot-full-anomaly} to~\ref{tab:iot-oracle} give the full results.
+The anomaly, danger and scenario tasks use stratified group $k$-fold cross-validation with five folds and runs as groups; severity uses group $k$-fold, since its target is continuous. In every fold the training and test runs are disjoint. Identifier and provenance columns are dropped, and every derived feature is computed from a single row, so that no run-level statistic enters the feature matrix. The classifiers are logistic regression, random forest, XGBoost, LightGBM and $k$-nearest neighbours; the regressors are least squares, ridge regression, random forest, XGBoost and LightGBM; logistic regression and $k$-nearest neighbours run on standardized features. The residual check of Section~\ref{sec:iot} uses a single split grouped by run with \iotHoldoutTrainRuns{} training and \iotHoldoutTestRuns{} test runs. A fault is active at a step when the mean of its signature channel over the streams of the fault departs from the other synthetic scenarios at that step by more than \iotActiveZ{} pooled standard errors; the nominal scenario is excluded from this reference because it alone is calibrated to the pilot recordings. Fold standard deviations divide by the number of folds. Tables~\ref{tab:iot-full-anomaly} to~\ref{tab:iot-oracle} give the full results.
 
 \begin{table}[h]
 \caption{Per-run anomaly label, mean $\pm$ standard deviation over five folds.}

@@ -265,6 +265,11 @@ def main(audit, schedule_path):
     assert abs(best - sk["leaderboard_best_f1"]) < 1e-9
     m.update(skabEntries=str(len(SKAB_LEADERBOARD)), skabBestPublished=f"{best:.2f}",
              skabBelowFlagAll=word(sum(v < sk["f1_flag_every_test_row"] for v in SKAB_LEADERBOARD.values())))
+    # Muc LSTM-VAE la tu leaderboard cu (cham ca train va test), khong so cung giao thuc
+    comparable = {k: v for k, v in SKAB_LEADERBOARD.items() if k != "LSTMVAE"}
+    assert len(comparable) == len(SKAB_LEADERBOARD) - 1
+    m.update(skabEntriesComparable=word(len(comparable)),
+             skabBelowFlagAllComparable=word(sum(v < sk["f1_flag_every_test_row"] for v in comparable.values())))
     m.update({f"skabLb{k}": f"{v:.2f}" for k, v in SKAB_LEADERBOARD.items()})
 
     # ------------------------------------------------------------------ CWRU
@@ -432,6 +437,9 @@ def main(audit, schedule_path):
     # Kich thuoc cua so (so dong) doc tinh tu robotic_iot/temporal.py; 2 Hz nen 1 dong = 0.5 s
     import re as _re
     wins = _re.search(r"^WINDOWS = \(([\d, ]+)\)", open(os.path.join(audit, "robotic_iot", "temporal.py")).read(), _re.M)
+    # Nguong |z| de coi mot buoc la loi dang tac dong (onset_profile trong robotic_iot/temporal.py)
+    zdef = _re.search(r"def onset_profile\(df: pd.DataFrame, z: float = ([\d.]+)", open(os.path.join(audit, "robotic_iot", "temporal.py")).read())
+    m["iotActiveZ"] = word(int(float(zdef.group(1))))
     w = [int(x) for x in wins.group(1).split(",")]
     m.update(iotWinA=str(w[0]), iotWinB=str(w[1]), iotWinC=str(w[2]),
              iotWinASec=f"{w[0] / int(CITED['iotRateHz']):.1f}", iotWinCSec=f"{w[2] / int(CITED['iotRateHz']):.0f}")
