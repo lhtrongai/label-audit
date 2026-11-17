@@ -1,0 +1,229 @@
+{
+ "spearman_with_elapsed_normal_rows": {
+  "Accelerometer1RMS": {
+   "median": 0.04407179798690235,
+   "median_abs": 0.17864649729514925,
+   "experiments_abs_above_0.5": 4
+  },
+  "Accelerometer2RMS": {
+   "median": -0.0019363038134684895,
+   "median_abs": 0.196291746328199,
+   "experiments_abs_above_0.5": 0
+  },
+  "Current": {
+   "median": -0.012422583940350179,
+   "median_abs": 0.026737154366822544,
+   "experiments_abs_above_0.5": 0
+  },
+  "Pressure": {
+   "median": 0.0013292508472163749,
+   "median_abs": 0.02422967532231314,
+   "experiments_abs_above_0.5": 0
+  },
+  "Temperature": {
+   "median": -0.16708207289026264,
+   "median_abs": 0.39821433575149456,
+   "experiments_abs_above_0.5": 15
+  },
+  "Thermocouple": {
+   "median": -0.6602889253418472,
+   "median_abs": 0.6831642373916224,
+   "experiments_abs_above_0.5": 24
+  },
+  "Voltage": {
+   "median": 0.0035356675434338493,
+   "median_abs": 0.03176513588306744,
+   "experiments_abs_above_0.5": 0
+  },
+  "Volume Flow RateRMS": {
+   "median": -0.016023693340585447,
+   "median_abs": 0.2966117224265664,
+   "experiments_abs_above_0.5": 6
+  }
+ },
+ "spearman_with_elapsed_anomaly_free": {
+  "Accelerometer1RMS": 0.6401569490249623,
+  "Accelerometer2RMS": -0.6264956874186607,
+  "Current": -0.012065086774132747,
+  "Pressure": 0.0033016690668244506,
+  "Temperature": -0.8369570570718177,
+  "Thermocouple": 0.9977553113178796,
+  "Voltage": 0.01692308568870612,
+  "Volume Flow RateRMS": 0.7493776014973402
+ },
+ "n_experiments": 34,
+ "elapsed_from_sensors_normal_rows": {
+  "raw": {
+   "elapsed_r2": -1.5987213516727339,
+   "elapsed_spearman": -0.32368268967073227,
+   "inside_window_auc": 0.6105967913943071
+  },
+  "standardized_on_first_400_rows": {
+   "elapsed_r2": 0.5034106723747083,
+   "elapsed_spearman": 0.6211724291619779,
+   "inside_window_auc": 0.30300931531783765
+  },
+  "thermocouple_standardized": {
+   "elapsed_r2": 0.5171806025339409,
+   "elapsed_spearman": 0.5893961280034706,
+   "inside_window_auc": 0.32313965278991197
+  },
+  "without_temperatures_standardized": {
+   "elapsed_r2": 0.012784288015258771,
+   "elapsed_spearman": 0.18429355712031817,
+   "inside_window_auc": 0.4352557650642031
+  },
+  "normal_rows": 24334,
+  "normal_rows_inside_window": 619
+ },
+ "t2_anomaly_free": {
+  "0-400s": {
+   "rows": 376,
+   "alarm_rate": 0.010638297872340425
+  },
+  "400-600s": {
+   "rows": 186,
+   "alarm_rate": 0.22580645161290322
+  },
+  "600-1020s": {
+   "rows": 395,
+   "alarm_rate": 0.9772151898734177
+  },
+  "1020-1200s": {
+   "rows": 163,
+   "alarm_rate": 1.0
+  },
+  "1200-ends": {
+   "rows": 8285,
+   "alarm_rate": 1.0
+  }
+ },
+ "t2_experiments_normal_rows": {
+  "0-400s": {
+   "rows": 12592,
+   "alarm_rate": 0.008100381194409149
+  },
+  "400-600s": {
+   "rows": 6254,
+   "alarm_rate": 0.2217780620402942
+  },
+  "600-1020s": {
+   "rows": 619,
+   "alarm_rate": 0.31179321486268174
+  },
+  "1020-1200s": {
+   "rows": 4620,
+   "alarm_rate": 0.8090909090909091
+  },
+  "1200-ends": {
+   "rows": 249,
+   "alarm_rate": 0.9919678714859438
+  }
+ },
+ "supervised_sensors_loeo_test_rows": {
+  "raw": {
+   "pooled_f1": 0.7929088727951304
+  },
+  "standardized_on_first_400_rows": {
+   "pooled_f1": 0.7698569102904635
+  },
+  "without_temperatures_standardized": {
+   "pooled_f1": 0.7791976225854383
+  }
+ },
+ "published_false_alarms_normal_test_rows": {
+  "MSET": {
+   "before_600s": {
+    "normal_rows": 5542,
+    "false_alarms": 783
+   },
+   "inside_600_1020s": {
+    "normal_rows": 619,
+    "false_alarms": 96
+   },
+   "after_1020s": {
+    "normal_rows": 4869,
+    "false_alarms": 3503
+   },
+   "after_label_end_by_seconds": {
+    "(0, 10]": {
+     "rows": 294,
+     "alarm_rate": 0.7448979591836735
+    },
+    "(10, 30]": {
+     "rows": 593,
+     "alarm_rate": 0.760539629005059
+    },
+    "(30, 60]": {
+     "rows": 842,
+     "alarm_rate": 0.7042755344418052
+    },
+    "(60, 120]": {
+     "rows": 1686,
+     "alarm_rate": 0.6892052194543298
+    },
+    "(120, 400]": {
+     "rows": 1846,
+     "alarm_rate": 0.6359696641386782
+    }
+   }
+  },
+  "Conv_AE": {
+   "before_600s": {
+    "normal_rows": 5542,
+    "false_alarms": 472
+   },
+   "inside_600_1020s": {
+    "normal_rows": 619,
+    "false_alarms": 55
+   },
+   "after_1020s": {
+    "normal_rows": 4869,
+    "false_alarms": 968
+   },
+   "after_label_end_by_seconds": {
+    "(0, 10]": {
+     "rows": 294,
+     "alarm_rate": 0.6496598639455783
+    },
+    "(10, 30]": {
+     "rows": 593,
+     "alarm_rate": 0.6138279932546374
+    },
+    "(30, 60]": {
+     "rows": 842,
+     "alarm_rate": 0.5558194774346793
+    },
+    "(60, 120]": {
+     "rows": 1686,
+     "alarm_rate": 0.0
+    },
+    "(120, 400]": {
+     "rows": 1846,
+     "alarm_rate": 0.0
+    }
+   }
+  }
+ },
+ "published_common_rows": {
+  "rows": 22475,
+  "pooled_f1": {
+   "ConvAE": 0.7850555081127242,
+   "MSET": 0.7833416672619473,
+   "TsqQ": 0.7607298690995636,
+   "LSTMAE": 0.7449899602346549,
+   "Tsq": 0.661791920559693,
+   "VanillaLSTM": 0.5372777373401268,
+   "VanillaAE": 0.39194614291890556,
+   "MSCRED": 0.35669206675704734,
+   "IForest": 0.2878787878787879
+  },
+  "clock_rule_pooled_f1": 0.9540489936027461,
+  "supervised_sensors_raw_pooled_f1": 0.7950599606228745
+ },
+ "conv_ae_unflagged_tail_rows": {
+  "min": 118,
+  "median": 118,
+  "max": 748
+ }
+}

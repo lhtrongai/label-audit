@@ -272,6 +272,61 @@ def main(audit, schedule_path):
              skabBelowFlagAllComparable=word(sum(v < sk["f1_flag_every_test_row"] for v in comparable.values())))
     m.update({f"skabLb{k}": f"{v:.2f}" for k, v in SKAB_LEADERBOARD.items()})
 
+    # Kenh cam bien mang dong ho, false alarm theo doan, cham lai tren dong chung (scripts/skab_sensor_clock.py)
+    sc = load("skab_sensor_clock.json")
+    rho, rho_af = sc["spearman_with_elapsed_normal_rows"], sc["spearman_with_elapsed_anomaly_free"]
+    el = sc["elapsed_from_sensors_normal_rows"]
+    m.update(skabClockExperiments=str(sc["n_experiments"]),
+             skabRhoThermoMedian=signed(rho["Thermocouple"]["median"], 2),
+             skabRhoThermoExps=str(rho["Thermocouple"]["experiments_abs_above_0.5"]),
+             skabRhoTempExps=str(rho["Temperature"]["experiments_abs_above_0.5"]),
+             skabRhoOtherExpsMax=str(max(v["experiments_abs_above_0.5"] for k, v in rho.items()
+                                         if k not in ("Thermocouple", "Temperature"))),
+             skabRhoThermoFree=signed(rho_af["Thermocouple"], 3), skabRhoTempFree=signed(rho_af["Temperature"], 2),
+             skabElapsedRtwo=f(el["standardized_on_first_400_rows"]["elapsed_r2"], 2),
+             skabElapsedRtwoThermo=f(el["thermocouple_standardized"]["elapsed_r2"], 2),
+             skabElapsedRtwoNoTemp=f(el["without_temperatures_standardized"]["elapsed_r2"], 3),
+             skabElapsedRtwoRaw=signed(el["raw"]["elapsed_r2"], 2),
+             skabWindowAucStd=f(el["standardized_on_first_400_rows"]["inside_window_auc"], 2),
+             skabWindowAucRaw=f(el["raw"]["inside_window_auc"], 2),
+             skabWindowAucNoTemp=f(el["without_temperatures_standardized"]["inside_window_auc"], 2),
+             skabNormalRows=thousands(el["normal_rows"]), skabNormalRowsInside=str(el["normal_rows_inside_window"]))
+    names = {"0-400s": "Early", "400-600s": "Pre", "600-1020s": "Window", "1020-1200s": "Post", "1200-ends": "Late"}
+    for seg, key in names.items():
+        a, e = sc["t2_anomaly_free"][seg], sc["t2_experiments_normal_rows"][seg]
+        m.update({f"skabFreeTtwo{key}": pct(a["alarm_rate"], 1), f"skabExpTtwo{key}": pct(e["alarm_rate"], 1),
+                  f"skabExpTtwo{key}Rows": thousands(e["rows"])})
+    sup = sc["supervised_sensors_loeo_test_rows"]
+    m.update(skabSupRaw=f(sup["raw"]["pooled_f1"], 3), skabSupStd=f(sup["standardized_on_first_400_rows"]["pooled_f1"], 3),
+             skabSupNoTemp=f(sup["without_temperatures_standardized"]["pooled_f1"], 3),
+             skabSupMax=f(max(v["pooled_f1"] for v in sup.values()), 3))
+    seg_key = {"before_600s": "Before", "inside_600_1020s": "Inside", "after_1020s": "After"}
+    for name, key in (("MSET", "MSET"), ("Conv_AE", "ConvAE")):
+        fa = sc["published_false_alarms_normal_test_rows"][name]
+        for seg, sk_ in seg_key.items():
+            m.update({f"skabFa{key}{sk_}": thousands(fa[seg]["false_alarms"]),
+                      f"skabFa{key}{sk_}Rows": thousands(fa[seg]["normal_rows"]),
+                      f"skabFa{key}{sk_}Rate": pct(fa[seg]["false_alarms"] / fa[seg]["normal_rows"], 0)})
+        bins = fa["after_label_end_by_seconds"]
+        m.update({f"skabFa{key}EndFirst": pct(bins["(0, 10]"]["alarm_rate"], 0),
+                  f"skabFa{key}EndLast": pct(bins["(120, 400]"]["alarm_rate"], 0)})
+    m.update(skabFaConvAEEndSixty=pct(sc["published_false_alarms_normal_test_rows"]["Conv_AE"]
+                                      ["after_label_end_by_seconds"]["(30, 60]"]["alarm_rate"], 0),
+             skabConvAETailRows=str(sc["conv_ae_unflagged_tail_rows"]["min"]))
+    assert sc["conv_ae_unflagged_tail_rows"]["min"] == sc["conv_ae_unflagged_tail_rows"]["median"]
+    cr = sc["published_common_rows"]
+    m.update(skabCommonRows=thousands(cr["rows"]), skabCommonClock=f(cr["clock_rule_pooled_f1"]),
+             skabCommonSupRaw=f(cr["supervised_sensors_raw_pooled_f1"]),
+             skabCommonBest=f(max(cr["pooled_f1"].values())))
+    label = {"ConvAE": "Conv-AE", "MSET": "MSET", "TsqQ": "T$^2$ + Q", "LSTMAE": "LSTM-AE", "Tsq": "T$^2$",
+             "VanillaLSTM": "Vanilla LSTM", "VanillaAE": "Vanilla AE", "MSCRED": "MSCRED", "IForest": "Isolation Forest"}
+    ct = ["\\begin{tabular}{lcc}", "\\toprule", "Method & Leaderboard F1 & Pooled F1, common rows \\\\", "\\midrule",
+          f"Elapsed-time rule (no sensor) & -- & {f(cr['clock_rule_pooled_f1'])} \\\\",
+          f"Supervised, sensors only & -- & {f(cr['supervised_sensors_raw_pooled_f1'])} \\\\", "\\midrule"]
+    for k, v in sorted(cr["pooled_f1"].items(), key=lambda kv: -kv[1]):
+        ct.append(f"{label[k]} & {SKAB_LEADERBOARD[k]:.2f} & {f(v)} \\\\")
+    tables["skab_common_rows"] = "\n".join(ct + ["\\bottomrule", "\\end{tabular}"])
+
     # ------------------------------------------------------------------ CWRU
     cw = load("cwru.json")
     wpc = cw["windows_per_class"]
