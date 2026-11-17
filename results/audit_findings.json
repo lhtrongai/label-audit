@@ -2,9 +2,9 @@
  {
   "benchmark": "Robotic IoT",
   "finding": "anomaly label set per run, also on rows where no fault acts",
-  "flagged_by": "label_mixed_groups (label by run: 100 pure of 100)",
+  "flagged_by": "label granularity (100 of 100 runs carry one label)",
   "auditor_choice": "read the generator for the fault windows, test the rows outside them",
-  "confirmed_by": "event_free_test: AUC 1.000 (p 0.020) on the calibrated file, 0.516 (p 0.353) on the uncalibrated file",
+  "confirmed_by": "event-free-row test: AUC 1.000 (p 0.020) on the calibrated file, 0.516 (p 0.353) on the uncalibrated file",
   "outcome": "design artifact",
   "evidence": {
    "auc_calibrated": 1.0,
@@ -17,9 +17,9 @@
  {
   "benchmark": "Robotic IoT",
   "finding": "severity is the scenario default plus noise drawn after the features",
-  "flagged_by": "eta_squared (severity by scenario 0.9774)",
+  "flagged_by": "variance share of the scenario 0.9774",
   "auditor_choice": "report the ceiling and read the generator line that draws severity",
-  "confirmed_by": "residual R2 of LightGBM, random forest and kNN at most -0.0024; generator line 94",
+  "confirmed_by": "best residual R2 of LightGBM, random forest and kNN -0.0024; severity drawn after the features in generator line 94",
   "outcome": "design artifact",
   "evidence": {
    "eta_squared": 0.9773923161805073,
@@ -28,10 +28,10 @@
  },
  {
   "benchmark": "Robotic IoT",
-  "finding": "danger is a per-row draw independent of every feature given the scenario",
-  "flagged_by": "oracle_f1_sweep (danger by scenario 0.8804)",
+  "finding": "danger, a target built for this study, thresholds a per-row draw that no feature reads",
+  "flagged_by": "oracle sweep over scenarios, F1 0.8805",
   "auditor_choice": "report the ceiling",
-  "confirmed_by": "out-of-run oracle 0.8804",
+  "confirmed_by": "within-scenario classifier no better than chance; out-of-run oracle 0.8805",
   "outcome": "design artifact",
   "evidence": {
    "oracle_f1": 0.8804301726749469,
@@ -41,7 +41,7 @@
  {
   "benchmark": "SKAB",
   "finding": "anomaly windows placed by the protocol clock",
-  "flagged_by": "oracle_f1_sweep on elapsed-time bins (29 of 34 onsets within 2 s of 600 s)",
+  "flagged_by": "oracle sweep over elapsed-time bins (29 of 34 onsets within 2 s of 600 s)",
   "auditor_choice": "compare every published prediction set with an elapsed-time rule on the same rows",
   "confirmed_by": "elapsed-time rule pooled F1 0.9540, best published 0.7851, supervised sensors only 0.7951",
   "outcome": "design artifact",
@@ -68,7 +68,7 @@
   "finding": "pre-onset rows of faulty runs are exact copies of fault-free rows",
   "flagged_by": "row fingerprints (0.1751 of test rows in inputs with conflicting labels)",
   "auditor_choice": "report the exact per-sample bound and construct the best detector",
-  "confirmed_by": "binary F1 bound 0.9947; best constructed detector 0.97568 against flag-every-row 0.97561",
+  "confirmed_by": "binary F1 bound 0.9948; best constructed detector 0.97568 against flag-every-row 0.97561",
   "outcome": "design artifact",
   "evidence": {
    "conflicting_share": 0.1750999007936508,
@@ -78,7 +78,7 @@
  {
   "benchmark": "CWRU",
   "finding": "each class is one physical bearing, so the label is the bearing's identity",
-  "flagged_by": "label_mixed_groups (classes backed by one bearing: 10 of 10)",
+  "flagged_by": "label granularity (10 of 10 classes backed by one bearing)",
   "auditor_choice": "look for near-copies between windows",
   "confirmed_by": "nearest window from the same recording for 99.1% of windows",
   "outcome": "design artifact",
@@ -102,9 +102,9 @@
  {
   "benchmark": "voraus-AD",
   "finding": "the setting value alone separates anomalous from normal samples",
-  "flagged_by": "oracle_f1_sweep (setting 1.0000)",
+  "flagged_by": "oracle sweep over setting values, F1 1.0000",
   "auditor_choice": "test whether the channels identify the setting among normal samples",
-  "confirmed_by": "balanced accuracy 0.999 on measured channels (chance 0.200, null max 0.206, p 0.020); the 5 settings of normal samples lie in 5 blocks of sample ids, so setting and recording session cannot be told apart",
+  "confirmed_by": "balanced accuracy 0.999 on measured channels (chance 0.200, null max 0.206, p 0.020); the five settings of normal samples lie in five blocks of sample ids, so setting and recording session cannot be told apart",
   "outcome": "partial",
   "evidence": {
    "balanced_accuracy": 0.9985351110405671,

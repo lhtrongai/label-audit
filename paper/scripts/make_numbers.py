@@ -297,9 +297,9 @@ def main(audit, schedule_path):
         m.update({f"skabFreeTtwo{key}": pct(a["alarm_rate"], 1), f"skabExpTtwo{key}": pct(e["alarm_rate"], 1),
                   f"skabExpTtwo{key}Rows": thousands(e["rows"])})
     sup = sc["supervised_sensors_loeo_test_rows"]
-    m.update(skabSupRaw=f(sup["raw"]["pooled_f1"], 3), skabSupStd=f(sup["standardized_on_first_400_rows"]["pooled_f1"], 3),
-             skabSupNoTemp=f(sup["without_temperatures_standardized"]["pooled_f1"], 3),
-             skabSupMax=f(max(v["pooled_f1"] for v in sup.values()), 3))
+    m.update(skabSupRaw=f(sup["raw"]["pooled_f1"]), skabSupStd=f(sup["standardized_on_first_400_rows"]["pooled_f1"]),
+             skabSupNoTemp=f(sup["without_temperatures_standardized"]["pooled_f1"]),
+             skabSupMax=f(max(v["pooled_f1"] for v in sup.values())))
     seg_key = {"before_600s": "Before", "inside_600_1020s": "Inside", "after_1020s": "After"}
     for name, key in (("MSET", "MSET"), ("Conv_AE", "ConvAE")):
         fa = sc["published_false_alarms_normal_test_rows"][name]
@@ -320,11 +320,23 @@ def main(audit, schedule_path):
              skabCommonBest=f(max(cr["pooled_f1"].values())))
     label = {"ConvAE": "Conv-AE", "MSET": "MSET", "TsqQ": "T$^2$ + Q", "LSTMAE": "LSTM-AE", "Tsq": "T$^2$",
              "VanillaLSTM": "Vanilla LSTM", "VanillaAE": "Vanilla AE", "MSCRED": "MSCRED", "IForest": "Isolation Forest"}
-    ct = ["\\begin{tabular}{lcc}", "\\toprule", "Method & Leaderboard F1 & Pooled F1, common rows \\\\", "\\midrule",
-          f"Elapsed-time rule (no sensor) & -- & {f(cr['clock_rule_pooled_f1'])} \\\\",
-          f"Supervised, sensors only & -- & {f(cr['supervised_sensors_raw_pooled_f1'])} \\\\", "\\midrule"]
-    for k, v in sorted(cr["pooled_f1"].items(), key=lambda kv: -kv[1]):
-        ct.append(f"{label[k]} & {SKAB_LEADERBOARD[k]:.2f} & {f(v)} \\\\")
+    # Bang 2: giao thuc leaderboard (moi dong test) va cac dong ma moi bo du doan cong bo deu phu
+    sup_all = sc["supervised_sensors_loeo_test_rows"]["raw"]["pooled_f1"]
+    entries = [("Elapsed-time rule (ours)", "no", "yes",
+                sp["pooled_f1_clock_loeo"], f(sp["pooled_f1_clock_loeo"]), f(cr["clock_rule_pooled_f1"])),
+               ("Classifier on the sensors (ours)", "yes", "yes",
+                sup_all, f(sup_all), f(cr["supervised_sensors_raw_pooled_f1"])),
+               ("Flag every test row (ours)", "no", "no",
+                sk["f1_flag_every_test_row"], f(sk["f1_flag_every_test_row"]), "--")]
+    label["LSTMVAE"] = "LSTM-VAE"
+    for k, v in SKAB_LEADERBOARD.items():
+        entries.append((label[k], "yes", "no", v, f"{v:.2f}",
+                        f(cr["pooled_f1"][k]) if k in cr["pooled_f1"] else "--"))
+    assert set(cr["pooled_f1"]) == set(SKAB_LEADERBOARD) - {"LSTMVAE"}
+    entries.sort(key=lambda e: (-e[3], -(float(e[5]) if e[5] != "--" else 0)))
+    ct = ["\\begin{tabular}{lcccc}", "\\toprule",
+          "Rule or detector & Sensors & Labels & All test rows & Common rows \\\\", "\\midrule"]
+    ct += [f"{e[0]} & {e[1]} & {e[2]} & {e[4]} & {e[5]} \\\\" for e in entries]
     tables["skab_common_rows"] = "\n".join(ct + ["\\bottomrule", "\\end{tabular}"])
 
     # TEP: sau start-up, doan truoc onset con tach duoc khoi doan sau onset khong (scripts/tep_startup.py)
@@ -780,7 +792,7 @@ def main(audit, schedule_path):
     # voraus-AD: setting tu kenh cam bien tren mau binh thuong (scripts/voraus_setting.py)
     vs = load("voraus_setting.json")
     m.update(vorausNormalSamples=thousands(vs["n_normal_samples"]), vorausSettings=word(len(vs["samples_per_setting"])),
-             vorausSettingBlocks=str(vs["setting_blocks_along_sample_id"]), vorausPerms=str(vs["n_permutations"]),
+             vorausSettingBlocks=word(vs["setting_blocks_along_sample_id"]), vorausPerms=str(vs["n_permutations"]),
              vorausChance=f(vs["chance_balanced_accuracy"], 3))
     for name, k in (("all_channels", "All"), ("measured_channels", "Meas")):
         r = vs[name]
@@ -791,10 +803,14 @@ def main(audit, schedule_path):
     # Bang moi benchmark da audit va ket qua (scripts/audit_findings.py)
     af = load("audit_findings.json")
     esc = lambda x: x.replace("%", "\\%").replace("_", "\\_")
-    rows = ["\\begin{tabular}{p{2.1cm}p{3.6cm}p{3.4cm}p{4.6cm}p{1.8cm}}", "\\toprule",
-            "Benchmark & Finding & Flagged by & Confirmed by & Outcome \\\\", "\\midrule"]
+    col = lambda w: ">{\\raggedright\\arraybackslash}p{" + w + "}"
+    rows = ["\\renewcommand{\\arraystretch}{1.15}%",
+            "\\begin{tabular}{" + "".join(col(w) for w in ("1.5cm", "2.9cm", "2.6cm", "2.7cm", "3.9cm", "1.3cm")) + "}",
+            "\\toprule",
+            "Benchmark & Finding & Flagged by & Auditor's choice & Confirmed by & Outcome \\\\", "\\midrule"]
     for r in af:
-        rows.append(" & ".join(esc(r[k]) for k in ("benchmark", "finding", "flagged_by", "confirmed_by", "outcome")) + " \\\\")
+        rows.append(" & ".join(esc(r[k]) for k in ("benchmark", "finding", "flagged_by", "auditor_choice",
+                                                   "confirmed_by", "outcome")) + " \\\\")
     tables["audited_benchmarks"] = "\n".join(rows + ["\\bottomrule", "\\end{tabular}"])
     m.update(auditBenchmarks=word(len({r["benchmark"] for r in af})), auditFindings=word(len(af)))
 
@@ -807,6 +823,12 @@ def main(audit, schedule_path):
     brute = [int(n) for n, name in param if "brute_force" in name]
     assert len(brute) == 1
     m.update(auditTests=str(n_cases), auditBruteForceCases=str(brute[0]))
+    import ast
+    src = open(os.path.join(audit, "tests", "test_event_free.py")).read()
+    n_ef = len(re.findall(r"^def test_", src, flags=re.M))
+    for lst in re.findall(r"@pytest\.mark\.parametrize\(\s*\"[^\"]*\",\s*(\[[^\]]*\])\s*\)\s*\ndef test_", src):
+        n_ef += len(ast.literal_eval(lst)) - 1
+    m.update(auditEventFreeTests=word(n_ef))
 
     m.update(CITED)
 

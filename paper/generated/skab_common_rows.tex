@@ -1,19 +1,20 @@
 % Sinh tu dong boi scripts/make_numbers.py, khong sua tay
-\begin{tabular}{lcc}
+\begin{tabular}{lcccc}
 \toprule
-Method & Leaderboard F1 & Pooled F1, common rows \\
+Rule or detector & Sensors & Labels & All test rows & Common rows \\
 \midrule
-Elapsed-time rule (no sensor) & -- & 0.9540 \\
-Supervised, sensors only & -- & 0.7951 \\
-\midrule
-Conv-AE & 0.78 & 0.7851 \\
-MSET & 0.78 & 0.7833 \\
-T$^2$ + Q & 0.76 & 0.7607 \\
-LSTM-AE & 0.74 & 0.7450 \\
-T$^2$ & 0.66 & 0.6618 \\
-Vanilla LSTM & 0.54 & 0.5373 \\
-Vanilla AE & 0.39 & 0.3919 \\
-MSCRED & 0.36 & 0.3567 \\
-Isolation Forest & 0.29 & 0.2879 \\
+Elapsed-time rule (ours) & no & yes & 0.9542 & 0.9540 \\
+Classifier on the sensors (ours) & yes & yes & 0.7929 & 0.7951 \\
+Conv-AE & yes & no & 0.78 & 0.7851 \\
+MSET & yes & no & 0.78 & 0.7833 \\
+T$^2$ + Q & yes & no & 0.76 & 0.7607 \\
+LSTM-AE & yes & no & 0.74 & 0.7450 \\
+Flag every test row (ours) & no & no & 0.6984 & -- \\
+T$^2$ & yes & no & 0.66 & 0.6618 \\
+LSTM-VAE & yes & no & 0.56 & -- \\
+Vanilla LSTM & yes & no & 0.54 & 0.5373 \\
+Vanilla AE & yes & no & 0.39 & 0.3919 \\
+MSCRED & yes & no & 0.36 & 0.3567 \\
+Isolation Forest & yes & no & 0.29 & 0.2879 \\
 \bottomrule
 \end{tabular}

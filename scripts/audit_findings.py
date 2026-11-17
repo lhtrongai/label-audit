@@ -12,6 +12,7 @@ Writes results/audit_findings.json and results/audit_findings.csv.
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -19,6 +20,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from label_audit import Finding, findings_table  # noqa: E402
+
+
+WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
+
+
+def up(x: float, d: int = 4) -> str:
+    """A ceiling rounded up, so that 'cannot exceed x' stays true after rounding."""
+    return f"{math.ceil(x * 10 ** d - 1e-9) / 10 ** d:.{d}f}"
 
 
 def load(name: str) -> dict:
@@ -39,28 +48,28 @@ def main() -> list[Finding]:
     cal, unc = ef["calibrated"]["before_window"], ef["uncalibrated"]["before_window"]
     out.append(Finding(
         benchmark="Robotic IoT", finding="anomaly label set per run, also on rows where no fault acts",
-        flagged_by="label_mixed_groups (label by run: {} pure of {})".format(
+        flagged_by="label granularity ({} of {} runs carry one label)".format(
             ri["per_run_anomaly_label_by_run"]["n_pure"], ri["per_run_anomaly_label_by_run"]["n_groups"]),
         auditor_choice="read the generator for the fault windows, test the rows outside them",
-        confirmed_by="event_free_test: AUC {:.3f} (p {:.3f}) on the calibrated file, {:.3f} (p {:.3f}) on the "
+        confirmed_by="event-free-row test: AUC {:.3f} (p {:.3f}) on the calibrated file, {:.3f} (p {:.3f}) on the "
                      "uncalibrated file".format(cal["auc"], cal["p_value"], unc["auc"], unc["p_value"]),
         outcome="design artifact",
         evidence={"auc_calibrated": cal["auc"], "p_calibrated": cal["p_value"], "auc_uncalibrated": unc["auc"],
                   "p_uncalibrated": unc["p_value"], "flag_all_f1": pv["flag_all_f1_per_run"]}))
     out.append(Finding(
         benchmark="Robotic IoT", finding="severity is the scenario default plus noise drawn after the features",
-        flagged_by="eta_squared (severity by scenario {:.4f})".format(ri["severity_eta_squared_by_scenario"]["eta_squared"]),
+        flagged_by="variance share of the scenario {:.4f}".format(ri["severity_eta_squared_by_scenario"]["eta_squared"]),
         auditor_choice="report the ceiling and read the generator line that draws severity",
-        confirmed_by="residual R2 of LightGBM, random forest and kNN at most {:.4f}; generator line {}".format(
+        confirmed_by="best residual R2 of LightGBM, random forest and kNN {:.4f}; severity drawn after the features in generator line {}".format(
             sr["residual_r2_max_over_models_and_folds"], ga["severity_draw"]["line"]),
         outcome="design artifact",
         evidence={"eta_squared": ri["severity_eta_squared_by_scenario"]["eta_squared"],
                   "residual_r2_max": sr["residual_r2_max_over_models_and_folds"]}))
     out.append(Finding(
-        benchmark="Robotic IoT", finding="danger is a per-row draw independent of every feature given the scenario",
-        flagged_by="oracle_f1_sweep (danger by scenario {:.4f})".format(ri["danger_oracle_by_scenario"]["best_f1"]),
+        benchmark="Robotic IoT", finding="danger, a target built for this study, thresholds a per-row draw that no feature reads",
+        flagged_by="oracle sweep over scenarios, F1 {}".format(up(ri["danger_oracle_by_scenario"]["best_f1"])),
         auditor_choice="report the ceiling",
-        confirmed_by="out-of-run oracle {:.4f}".format(ri["danger_oracle_by_scenario_out_of_run"]["f1"]),
+        confirmed_by="within-scenario classifier no better than chance; out-of-run oracle {}".format(up(ri["danger_oracle_by_scenario_out_of_run"]["f1"])),
         outcome="design artifact",
         evidence={"oracle_f1": ri["danger_oracle_by_scenario"]["best_f1"],
                   "oracle_f1_out_of_run": ri["danger_oracle_by_scenario_out_of_run"]["f1"]}))
@@ -68,7 +77,7 @@ def main() -> list[Finding]:
     cr = sc["published_common_rows"]
     out.append(Finding(
         benchmark="SKAB", finding="anomaly windows placed by the protocol clock",
-        flagged_by="oracle_f1_sweep on elapsed-time bins ({} of {} onsets within {:.0f} s of {:.0f} s)".format(
+        flagged_by="oracle sweep over elapsed-time bins ({} of {} onsets within {:.0f} s of {:.0f} s)".format(
             sch["onset_near_mark"], sch["experiments"], sch["tolerance_s"], sch["clock_mark_s"]),
         auditor_choice="compare every published prediction set with an elapsed-time rule on the same rows",
         confirmed_by="elapsed-time rule pooled F1 {:.4f}, best published {:.4f}, supervised sensors only {:.4f}".format(
@@ -93,8 +102,8 @@ def main() -> list[Finding]:
         flagged_by="row fingerprints ({:.4f} of test rows in inputs with conflicting labels)".format(
             ex["row_share_in_conflicting_inputs"]),
         auditor_choice="report the exact per-sample bound and construct the best detector",
-        confirmed_by="binary F1 bound {:.4f}; best constructed detector {:.5f} against flag-every-row {:.5f}".format(
-            td["testing"]["fingerprint_binary_bound"]["binary_f1_bound_any_per_sample_function"],
+        confirmed_by="binary F1 bound {}; best constructed detector {:.5f} against flag-every-row {:.5f}".format(
+            up(td["testing"]["fingerprint_binary_bound"]["binary_f1_bound_any_per_sample_function"]),
             ts["testing"]["detector_with_this_score"]["binary_f1"], tp["ceiling_design_only"]["binary_f1_flag_every_row"]),
         outcome="design artifact",
         evidence={"conflicting_share": ex["row_share_in_conflicting_inputs"],
@@ -103,7 +112,7 @@ def main() -> list[Finding]:
     nn = cd["as_stored"]["nearest_neighbours"]["share_nearest_same_recording"]
     out.append(Finding(
         benchmark="CWRU", finding="each class is one physical bearing, so the label is the bearing's identity",
-        flagged_by="label_mixed_groups (classes backed by one bearing: {} of {})".format(
+        flagged_by="label granularity ({} of {} classes backed by one bearing)".format(
             len(cw["label_by_bearing"]["labels_with_single_group"]), len(cw["windows_per_class"])),
         auditor_choice="look for near-copies between windows",
         confirmed_by="nearest window from the same recording for {:.1%} of windows".format(nn),
@@ -125,13 +134,13 @@ def main() -> list[Finding]:
     a = vs["measured_channels"]
     out.append(Finding(
         benchmark="voraus-AD", finding="the setting value alone separates anomalous from normal samples",
-        flagged_by="oracle_f1_sweep (setting {:.4f})".format(vm["setting_oracle_f1"]),
+        flagged_by="oracle sweep over setting values, F1 {:.4f}".format(vm["setting_oracle_f1"]),
         auditor_choice="test whether the channels identify the setting among normal samples",
         confirmed_by="balanced accuracy {:.3f} on measured channels (chance {:.3f}, null max {:.3f}, p {:.3f}); the {} "
                      "settings of normal samples lie in {} blocks of sample ids, so setting and recording session "
                      "cannot be told apart".format(
             a["balanced_accuracy"], vs["chance_balanced_accuracy"], a["null_balanced_accuracy_max"], a["p_balanced_accuracy"],
-            len(vs["samples_per_setting"]), vs["setting_blocks_along_sample_id"]),
+            WORDS[len(vs["samples_per_setting"])], WORDS[vs["setting_blocks_along_sample_id"]]),
         outcome="partial" if a["p_balanced_accuracy"] < 0.05 else "no artifact found",
         evidence={"balanced_accuracy": a["balanced_accuracy"], "p": a["p_balanced_accuracy"],
                   "setting_blocks_along_sample_id": vs["setting_blocks_along_sample_id"]}))
