@@ -80,10 +80,10 @@
   "finding": "each class is one physical bearing, so the label is the bearing's identity",
   "flagged_by": "label granularity (10 of 10 classes backed by one bearing)",
   "auditor_choice": "look for near-copies between windows",
-  "confirmed_by": "nearest window from the same recording for 99.1% of windows",
+  "confirmed_by": "nearest window from the same recording for 99.3% of windows",
   "outcome": "documented",
   "evidence": {
-   "nearest_same_recording": 0.9911953945140535
+   "nearest_same_recording": 0.993
   }
  },
  {

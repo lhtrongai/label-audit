@@ -110,7 +110,8 @@ def main() -> list[Finding]:
         evidence={"conflicting_share": ex["row_share_in_conflicting_inputs"],
                   "startup_auc": ts["testing"]["auc_after_startup_vs_after_onset"]}))
     # ---------------------------------------------------------------- CWRU
-    nn = cd["as_stored"]["nearest_neighbours"]["share_nearest_same_recording"]
+    nn = cd["normal_resampled_to_12k"]["nearest_neighbours"]["share_nearest_same_recording"]
+    nn = int(nn * 1000) / 1000  # rounded down, as the macro in the text
     out.append(Finding(
         benchmark="CWRU", finding="each class is one physical bearing, so the label is the bearing's identity",
         flagged_by="label granularity ({} of {} classes backed by one bearing)".format(
