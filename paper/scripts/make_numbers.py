@@ -368,7 +368,7 @@ def main(audit, schedule_path):
         "\\begin{tabular}{lcccc}", "\\toprule",
         "Model & Anomaly F1 & Danger F1 & Scenario macro-F1 & Severity $R^2$ \\\\", "\\midrule", *body, "\\midrule",
         f"Ceiling & 1 (trivial) & {m['iotDangerOracle']} & 1 (trivial) & {m['iotSevEtaSq']} \\\\",
-        f"Published baseline & n/a & n/a & {CITED['iotBaselineMacroFone']} & {CITED['iotBaselineRsq']} \\\\",
+        f"Published baseline & {CITED['iotBaselineBinaryFone']} & n/a & {CITED['iotBaselineMacroFone']} & {CITED['iotBaselineRsq']} \\\\",
         "\\bottomrule", "\\end{tabular}"])
 
     def full_cls(df):
@@ -550,7 +550,7 @@ def main(audit, schedule_path):
     ts_d = pd.read_csv(os.path.join(res, "iot_danger", "threshold_sweep.csv")).set_index("threshold")
     m.update(iotDangerWithinModel=MODEL_NAMES[dz["model_within"]], iotDangerWithinPerm=str(dz["n_perm"]),
              iotDangerWithinAucMin=f(dz["within_auc_range"][0], 3), iotDangerWithinAucMax=f(dz["within_auc_range"][1], 3),
-             iotDangerWithinPMin=f(dz["within_min_p"], 2))
+             iotDangerWithinPMin=p_bound(dz["within_min_p"], up=False))
     for scen, key in (("wheel_slip", "Slip"), ("low_battery", "Battery"), ("cpu_stress", "Cpu"), ("packet_loss", "Loss")):
         m[f"iotDangerWithinAuc{key}"] = f(wd.loc[scen, "auc"], 3)
         m[f"iotDangerWithinP{key}"] = f(wd.loc[scen, "p_two_sided"], 2)

@@ -1,4 +1,4 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Benchmarks built from designed experiments can be solved by recognizing the design, and grouped validation does not prevent it when the label is inherited from a coarser unit or a design cue predicts it. The audit makes these known failures checkable: inexpensive diagnostics flag candidates before training, a confirmation step decides, and each confirmed failure gives an exact ceiling for a stated information set. It found a clock-placed label in SKAB and design-fixed labels in a robotic IoT benchmark, and it recovered two reported flaws. Every score on such benchmarks should be reported beside its ceiling, the information set of that ceiling, and the trivial baselines.
+Benchmarks built from designed experiments can be solved by recognizing the design, even under a grouped split, when the label is inherited from a coarser unit or a design cue predicts it. The audit makes both known failures checkable: inexpensive diagnostics flag candidates, a confirmation step in the data decides, and each confirmed failure gives an exact ceiling for a stated information set, beside which every score should be reported.

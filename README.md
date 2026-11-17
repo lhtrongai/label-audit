@@ -56,10 +56,15 @@ Data files are not redistributed here; each script states its source.
 ## Robotic IoT case study
 
 The audit started from one benchmark: the Pilot-Real-Calibrated Indoor Robotic IoT
-Benchmark (Zenodo 20346694, CC BY 4.0; see `data/README.md`). Its anomaly label is
-assigned per run, so five very different models all score F1 = 1.0 on it; labelled per
-timestamp, the best model scores 0.73. `robotic_iot/` holds the full modelling pipeline
-behind those numbers.
+Benchmark (Zenodo 20346694, CC BY 4.0; see `data/README.md`). Five very different
+models all score F1 = 1.0 on its anomaly label, and two design facts combine to give that
+score. The label is set per run, so it also marks the 16% of fault rows on which no fault
+acts, and only the nominal scenario is calibrated to the pilot recordings, so one
+calibrated channel (the middleware topic rate) separates every nominal row from every
+fault row. On the same rows before calibration the models score 0.94-0.95, about the score
+of flagging every row; with the label set per row from the generator's fault windows they
+score 0.986-0.998. On the per-timestamp danger label the best model scores 0.73.
+`robotic_iot/` holds the full modelling pipeline behind these numbers.
 
 | What | Command | Output |
 |---|---|---|

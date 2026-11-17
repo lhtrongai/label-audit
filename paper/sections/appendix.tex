@@ -41,7 +41,7 @@ Table~\ref{tab:skab-schedule} lists, for every SKAB experiment, the length of th
 Table~\ref{tab:tep-details} summarizes the audit of both partitions. The onset check compares, at every sample, the mean and the log variance of each of the \teVariables{} variables in the faulty runs with the fault-free runs and flags shifts beyond a threshold corrected for the number of tests; before onset all differences are exactly zero, because the rows are copies. The fingerprint bound follows from \eqref{eq:fingerprint}, the onset bound counts only the pre-onset copies, and the two-state binary F1 is the sorted sweep over process states (fault-free or faulty), which is a ceiling only if normal operation is stationary; the start-up transient breaks that assumption (Section~\ref{sec:known-te}).
 
 \begin{table}[h]
-\caption{Tennessee Eastman (data of \citet{rieth2017additional}): label audit per partition. Accuracy bounds hold for causal models and are for the \teConditions-class task.}
+\caption{Tennessee Eastman (data of \citet{rieth2017additional}): label audit per partition. Accuracy bounds are for the \teConditions-class task; the fingerprint and onset bounds are row-local, and for causal models the bound is \teCausalAccTest{} on test and \teCausalAccTrain{} on training.}
 \label{tab:tep-details}
 \begin{center}
 \scriptsize
@@ -50,7 +50,7 @@ Table~\ref{tab:tep-details} summarizes the audit of both partitions. The onset c
 \end{table}
 
 \subsection{CWRU}
-We use the drive-end recordings of one normal bearing (\pending{sampling rate of the normal recordings, or their resampling}) and of nine bearings with seeded faults, recorded at 12\,kHz, each recorded under \cwruLoads{} motor loads, giving \cwruRecordings{} recordings and \cwruRecordingsPerClass{} per class. Non-overlapping windows of \cwruWindowLen{} samples give \cwruNormalWindows{} normal windows and \cwruFaultWindowsMin{} to \cwruFaultWindowsMax{} windows per fault class. The root-mean-square amplitude of a window is explained by its recording ($\eta^2=\cwruRmsEtaSq$) but hardly by the load ($\eta^2=\cwruRmsEtaSqLoad$).
+We use the drive-end recordings of one normal bearing, stored at 48\,kHz and resampled to 12\,kHz with a polyphase anti-aliasing filter, and of nine bearings with seeded faults, recorded at 12\,kHz, each recorded under \cwruLoads{} motor loads, giving \cwruRecordings{} recordings and \cwruRecordingsPerClass{} per class. Non-overlapping windows of \cwruWindowLen{} samples give \cwruTwelveNormalWindows{} normal windows and \cwruFaultWindowsMin{} to \cwruFaultWindowsMax{} windows per fault class. The root-mean-square amplitude of a window is explained by its recording ($\eta^2=\cwruTwelveRmsEtaSq$) but hardly by the load ($\eta^2=\cwruTwelveRmsEtaSqLoad$); at the stored rates the values are \cwruRmsEtaSq{} and \cwruRmsEtaSqLoad. Each window is also described by its log power in \cwruNNBands{} frequency bands: the nearest other window of \cwruNNSameRecording{} of windows lies in the same recording, and of \cwruNNOtherClass{} in another class.
 
 \section{Benchmarks checked and not used}
 \label{app:notused}
@@ -113,3 +113,25 @@ The anomaly, danger and scenario tasks use stratified group $k$-fold cross-valid
 \input{generated/iot_oracle_sweep.tex}
 \end{center}
 \end{table}
+
+\begin{table}[h]
+\caption{Danger label at thresholds from \iotDangerSweepLow{} to \iotDangerSweepHigh: share of dangerous rows, flag-all F1, the ceiling over scenario cells, the same ceiling with the emergency-stop and obstacle rows outside their windows pooled, and the best of the five classifiers under the folds of Table~\ref{tab:iot}.}
+\label{tab:iot-danger-thresholds}
+\begin{center}
+\small
+\input{generated/iot_danger_thresholds.tex}
+\end{center}
+\end{table}
+
+\begin{table}[h]
+\caption{Scores with history features, XGBoost / LightGBM, under the folds of Table~\ref{tab:iot}. Fixed windows add changes and rolling statistics; the whole past adds the mean over all earlier rows of the stream.}
+\label{tab:iot-window}
+\begin{center}
+\small
+\input{generated/iot_temporal.tex}
+\end{center}
+\end{table}
+
+\subsection{Paired comparisons}
+\label{sec:iot-tests}
+Every comparison in this section but the last is tested with the corrected resampled $t$-test of \citet{nadeau2003inference}, over \iotTestRepeats{} repetitions of \iotTestFolds-fold cross-validation grouped by run (\iotTestResamples{} resamples, the first repetition being the folds of Table~\ref{tab:iot}), with Holm's correction within each task; for severity, every repetition keeps two runs of each scenario in every fold. Against each ceiling, the null hypothesis is that the model's expected score equals the ceiling, that is, that no room is left, tested two-sided; it is rejected for both (Holm $p=\iotTestSevCeilP$ for severity and $p=\iotTestDangerCeilP$ for danger). Gradient boosting beats least squares on severity (\iotTestSevLinDiff{} in $R^2$, Holm $p=\iotTestSevLinP$). Replacing the danger model by the scenario classifier and the oracle's three flagged scenarios scores higher on average (difference \iotTestLookupDiff{} in F1), though not significantly (Holm $p=\iotTestLookupP$), consistent with a danger model that acts as a scenario classifier. Features from the whole past improve on single rows for all three tasks (Holm $p\le\iotTestHistSevPMax$ for severity, $p\le\iotTestHistScenPMax$ for the scenario and $p\le\iotTestHistDangerPMax$ for danger), whereas fixed windows alone do not significantly improve danger (Holm $p\ge\iotTestDangerWindowPMin$). The published baseline was scored on another protocol: the final \iotBaselineHeldOutRuns{} runs of each scenario held out, with columns and settings not stated. A Random Forest configured as in the generator script, fitted on that split, comes close to the published scores (scenario macro-F1 \iotRepMacroFone{} against \iotBaselineMacroFone, severity $R^2$ \iotRepRsq{} against \iotBaselineRsq). On the same \iotRepTestRuns{} test runs our best models are not distinguishable from it (macro-F1 \iotRepScenDiff, $p=\iotRepScenP$; $R^2$ \iotRepSevDiff, $p=\iotRepSevP$; permutation of predictions run by run), which does not show that they are equal.

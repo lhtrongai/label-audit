@@ -20,6 +20,7 @@ ALLOW = [
     (r"COVID-19", "ten benh, khong phai so"),
     (r"[Ff]aults 3, 9 and 15", "so hieu loi Tennessee Eastman, khong phai ket qua"),
     (r"12\\,kHz", "ten bo du lieu CWRU (tan so lay mau cong bo)"),
+    (r"48\\,kHz", "tan so luu file normal CWRU (results/cwru_details.json)"),
     (r"[Vv]ersion 0\.9|v0\.9", "phien ban SKAB"),
     (r"95\\%", "muc tin cay cua khoang"),
     (r"counted from 0|from step 0", "quy uoc danh so buoc tu 0"),
