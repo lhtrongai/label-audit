@@ -1,0 +1,31 @@
+{
+ "n_normal_samples": 1367,
+ "samples_per_setting": {
+  "72": 948,
+  "73": 319,
+  "74": 37,
+  "75": 44,
+  "76": 19
+ },
+ "setting_blocks_along_sample_id": 5,
+ "n_permutations": 50,
+ "chance_balanced_accuracy": 0.2,
+ "all_channels": {
+  "n_features": 260,
+  "balanced_accuracy": 0.9985351110405671,
+  "macro_f1": 0.9987417958951961,
+  "null_balanced_accuracy_mean": 0.200077642421597,
+  "null_balanced_accuracy_max": 0.2043291932859807,
+  "p_balanced_accuracy": 0.0196078431372549,
+  "null_macro_f1_max": 0.18066907359041326
+ },
+ "measured_channels": {
+  "n_features": 188,
+  "balanced_accuracy": 0.9985351110405671,
+  "macro_f1": 0.9987417958951961,
+  "null_balanced_accuracy_mean": 0.19988758382603863,
+  "null_balanced_accuracy_max": 0.20623387960795206,
+  "p_balanced_accuracy": 0.0196078431372549,
+  "null_macro_f1_max": 0.18333727698641805
+ }
+}
