@@ -1,0 +1,170 @@
+{
+ "rows": [
+  {
+   "step": "event-free-row test (robotic IoT, SHAD, CWRU path)",
+   "model": {
+    "class": "HistGradientBoostingClassifier",
+    "random_state": 0
+   },
+   "split": "5 folds of whole groups, class-balanced, rebuilt for every draw",
+   "decision": "none (ROC AUC of out-of-fold probabilities)",
+   "null": "whole groups swapped between classes"
+  },
+  {
+   "step": "residual check, severity (robotic IoT)",
+   "model": {
+    "LightGBM": {
+     "class": "LGBMRegressor",
+     "random_state": 42
+    },
+    "RandomForest": {
+     "class": "RandomForestRegressor",
+     "max_depth": 20,
+     "n_estimators": 50,
+     "random_state": 42
+    },
+    "KNN": {
+     "standardscaler": {
+      "class": "StandardScaler"
+     },
+     "kneighborsregressor": {
+      "class": "KNeighborsRegressor"
+     }
+    }
+   },
+   "split": "course folds (GroupKFold by run, 5 folds)",
+   "decision": "none (out-of-run R2)",
+   "null": "-"
+  },
+  {
+   "step": "course classifiers (robotic IoT tables)",
+   "model": {
+    "LogisticRegression": {
+     "standardscaler": {
+      "class": "StandardScaler"
+     },
+     "logisticregression": {
+      "class": "LogisticRegression",
+      "max_iter": 1000,
+      "random_state": 42
+     }
+    },
+    "RandomForest": {
+     "class": "RandomForestClassifier",
+     "max_depth": 20,
+     "n_estimators": 50,
+     "random_state": 42
+    },
+    "XGBoost": {
+     "class": "XGBClassifier",
+     "missing": NaN,
+     "n_estimators": 100,
+     "random_state": 42,
+     "tree_method": "hist"
+    },
+    "LightGBM": {
+     "class": "LGBMClassifier",
+     "random_state": 42
+    },
+    "KNN": {
+     "standardscaler": {
+      "class": "StandardScaler"
+     },
+     "kneighborsclassifier": {
+      "class": "KNeighborsClassifier"
+     }
+    }
+   },
+   "split": "course folds (stratified GroupKFold by run, 5 folds)",
+   "decision": "predict (probability 0.5)",
+   "null": "-"
+  },
+  {
+   "step": "SKAB sensors-only and sensors-plus-time classifier",
+   "model": {
+    "class": "LGBMClassifier",
+    "n_estimators": 200,
+    "random_state": 42
+   },
+   "split": "leave one experiment out, test rows",
+   "decision": "probability >= 0.5",
+   "null": "-"
+  },
+  {
+   "step": "SKAB tuned classifiers",
+   "model": {
+    "LightGBM": [
+     {
+      "class": "LGBMClassifier",
+      "learning_rate": 0.05,
+      "n_estimators": 300,
+      "num_leaves": 15,
+      "random_state": 0
+     },
+     {
+      "class": "LGBMClassifier",
+      "learning_rate": 0.05,
+      "min_child_samples": 200,
+      "n_estimators": 300,
+      "num_leaves": 15,
+      "random_state": 0
+     },
+     {
+      "class": "LGBMClassifier",
+      "learning_rate": 0.05,
+      "n_estimators": 300,
+      "num_leaves": 63,
+      "random_state": 0
+     },
+     {
+      "class": "LGBMClassifier",
+      "learning_rate": 0.05,
+      "min_child_samples": 200,
+      "n_estimators": 300,
+      "num_leaves": 63,
+      "random_state": 0
+     }
+    ],
+    "RandomForest": [
+     {
+      "class": "RandomForestClassifier",
+      "n_estimators": 200,
+      "random_state": 0
+     },
+     {
+      "class": "RandomForestClassifier",
+      "min_samples_leaf": 20,
+      "n_estimators": 200,
+      "random_state": 0
+     },
+     {
+      "class": "RandomForestClassifier",
+      "max_depth": 12,
+      "n_estimators": 200,
+      "random_state": 0
+     },
+     {
+      "class": "RandomForestClassifier",
+      "max_depth": 12,
+      "min_samples_leaf": 20,
+      "n_estimators": 200,
+      "random_state": 0
+     }
+    ]
+   },
+   "split": "leave one experiment out; grid and threshold chosen by 3-fold GroupKFold on the 33 training experiments",
+   "decision": "threshold from 0.1 to 0.9 in steps of 0.05",
+   "null": "-"
+  },
+  {
+   "step": "Tennessee Eastman start-up score and detector",
+   "model": {
+    "class": "LGBMClassifier",
+    "random_state": 42
+   },
+   "split": "GroupKFold by simulationRun, 5 folds, no shuffling, fault-free runs of the partition",
+   "decision": "one threshold on the score, exact sweep on the scored partition (also chosen on the other half of the runs)",
+   "null": "block of the same length shifted to a random offset per run, 20 draws"
+  }
+ ]
+}

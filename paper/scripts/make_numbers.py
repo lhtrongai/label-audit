@@ -975,6 +975,44 @@ def main(audit, schedule_path):
              cwruEtaGapMedian=f(ce["gap_median"], 3), cwruEtaRmsClass=f(ce["rms_by_class"], 3),
              cwruEtaRmsRec=f(ce["rms_by_recording"], 3), cwruEtaBands=str(ce["bands"]))
 
+    # Rung tai lap, bo kenh da calibration (scripts/iot_forest_ablation.py)
+    fa_ = load("iot_forest_ablation.json")["scores"]
+    m.update(iotForestCalAll=f(fa_["calibrated|generator_columns"]["f1"]),
+             iotForestCalNoCal=f(fa_["calibrated|generator_columns_without_calibrated"]["f1"]),
+             iotForestCalOnlyCal=f(fa_["calibrated|calibrated_channels_only"]["f1"]),
+             iotForestUncAll=f(fa_["uncalibrated|generator_columns"]["f1"]),
+             iotForestUncNoCal=f(fa_["uncalibrated|generator_columns_without_calibrated"]["f1"]),
+             iotForestUncOnlyCal=f(fa_["uncalibrated|calibrated_channels_only"]["f1"]),
+             iotForestCalNoCalBalAcc=f(fa_["calibrated|generator_columns_without_calibrated"]["balanced_accuracy"]))
+
+    # SKAB: suy dien theo ho thi nghiem (scripts/skab_family.py)
+    sf_ = load("skab_family.json")
+    lofo = sf_["leave_one_family_out"]
+    m.update(skabFamStratLo=f(sf_["stratified_bootstrap_95"][0], 3), skabFamStratHi=f(sf_["stratified_bootstrap_95"][1], 3),
+             skabFamClusterLo=f(sf_["cluster_bootstrap_95"][0], 3), skabFamClusterHi=f(sf_["cluster_bootstrap_95"][1], 3),
+             skabFamClusters=str(sf_["clusters"]), skabFamValveOne=str(sf_["families"]["valve1"]),
+             skabFamLofo=f(lofo["pooled_f1"]), skabFamLofoOther=f(lofo["per_family"]["other"]),
+             skabFamLofoValveOne=f(lofo["per_family"]["valve1"]), skabFamLofoValveTwo=f(lofo["per_family"]["valve2"]),
+             skabFamFlagAllOther=f(lofo["flag_all_per_family"]["other"]), skabFamBoot=thousands(sf_["n_boot"]))
+
+    # Bang moi model, sieu tham so va nguong cua cac buoc xac nhan (scripts/model_table.py)
+    mt = load("model_table.json")["rows"]
+
+    def fmt_model(mm):
+        if isinstance(mm, list):
+            return "; ".join(fmt_model(x) for x in mm)
+        if "class" in mm:
+            kv = ", ".join(f"{k}={v}" for k, v in mm.items() if k != "class")
+            return f"{mm['class']}({kv})"
+        return "; ".join(f"{k}: {fmt_model(v)}" for k, v in mm.items())
+
+    esc2 = lambda x: str(x).replace("_", "\\_").replace("%", "\\%")
+    rows_mt = ["\\begin{tabular}{p{3.0cm}p{5.6cm}p{3.0cm}p{2.6cm}}", "\\toprule",
+               "Step & Model and settings (non-default) & Split & Decision \\\\", "\\midrule"]
+    for r in mt:
+        rows_mt.append(" & ".join(esc2(x) for x in (r["step"], fmt_model(r["model"]), r["split"], r["decision"])) + " \\\\")
+    tables["model_table"] = "\n".join(rows_mt + ["\\bottomrule", "\\end{tabular}"])
+
     # So test cua goi audit, dem tinh tu file test (khong chay code cua goi)
     import re
     src = open(os.path.join(audit, "tests", "test_diagnostics.py")).read()
