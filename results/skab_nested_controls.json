@@ -1,0 +1,241 @@
+{
+ "widths_s": [
+  1,
+  60
+ ],
+ "nested": {
+  "pooled_f1": 0.9526769756779858,
+  "fixed_10s_pooled_f1": 0.9541883798708874,
+  "sweep_min_f1": 0.9075034106412004,
+  "sweep_max_f1": 0.9541883798708874,
+  "chosen_width_counts": {
+   "1": 1,
+   "6": 1,
+   "10": 30,
+   "15": 1,
+   "20": 1
+  },
+  "chosen_width_min": 1,
+  "chosen_width_max": 20,
+  "per_experiment": {
+   "other/1.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9541277166410287
+   },
+   "other/10.csv": {
+    "width_s": 20,
+    "inner_pooled_f1": 0.9605247175999029
+   },
+   "other/11.csv": {
+    "width_s": 1,
+    "inner_pooled_f1": 0.9559804000321311
+   },
+   "other/12.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9531853858719471
+   },
+   "other/13.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9553592742898066
+   },
+   "other/14.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9543025759629955
+   },
+   "other/2.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9633408470755724
+   },
+   "other/3.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9528052010594751
+   },
+   "other/4.csv": {
+    "width_s": 15,
+    "inner_pooled_f1": 0.9726837510560405
+   },
+   "other/5.csv": {
+    "width_s": 6,
+    "inner_pooled_f1": 0.952973276623064
+   },
+   "other/6.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9527517963951668
+   },
+   "other/7.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9549787711287351
+   },
+   "other/8.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9528320822126771
+   },
+   "other/9.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9527555894512905
+   },
+   "valve1/0.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.952713551701991
+   },
+   "valve1/1.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9527517963951668
+   },
+   "valve1/10.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.952713551701991
+   },
+   "valve1/11.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9527631737368062
+   },
+   "valve1/12.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9527631737368062
+   },
+   "valve1/13.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9527211430406165
+   },
+   "valve1/14.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9527211430406165
+   },
+   "valve1/15.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9527442084554543
+   },
+   "valve1/2.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9529552715654952
+   },
+   "valve1/3.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9527862534125582
+   },
+   "valve1/4.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9529101375119923
+   },
+   "valve1/5.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9527059579251647
+   },
+   "valve1/6.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.952740413571572
+   },
+   "valve1/7.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.952740413571572
+   },
+   "valve1/8.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9527976238259613
+   },
+   "valve1/9.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9527517963951668
+   },
+   "valve2/0.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9527401107277541
+   },
+   "valve2/1.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9529702970297029
+   },
+   "valve2/2.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9527363184079602
+   },
+   "valve2/3.csv": {
+    "width_s": 10,
+    "inner_pooled_f1": 0.9527783350050151
+   }
+  }
+ },
+ "sensors_pooled_f1": 0.7929088727951304,
+ "sensors_plus_time_pooled_f1": 0.9334595511379324,
+ "by_schedule": {
+  "on_schedule_experiments": 29,
+  "off_schedule_experiments": 5,
+  "off_schedule_names": [
+   "other/1.csv",
+   "other/13.csv",
+   "other/2.csv",
+   "other/4.csv",
+   "valve1/2.csv"
+  ],
+  "common_rows_on": 19956,
+  "common_rows_off": 2519,
+  "pooled_f1": {
+   "elapsed_time_rule_nested": {
+    "on_schedule": 0.9806147397834439,
+    "off_schedule": 0.7191582002902758,
+    "all": 0.9525331254871395
+   },
+   "elapsed_time_rule_10s": {
+    "on_schedule": 0.9823426573426574,
+    "off_schedule": 0.7191582002902758,
+    "all": 0.9540489936027461
+   },
+   "sensors_only": {
+    "on_schedule": 0.7994040228457909,
+    "off_schedule": 0.7555354722096701,
+    "all": 0.7950599606228745
+   },
+   "sensors_plus_time": {
+    "on_schedule": 0.9610769162644467,
+    "off_schedule": 0.6998514115898959,
+    "all": 0.9332542037586548
+   },
+   "ConvAE": {
+    "on_schedule": 0.8017555327294799,
+    "off_schedule": 0.6063936063936064,
+    "all": 0.7850555081127242
+   },
+   "MSET": {
+    "on_schedule": 0.7902180783817951,
+    "off_schedule": 0.7185405807892777,
+    "all": 0.7833416672619473
+   },
+   "TsqQ": {
+    "on_schedule": 0.7670933636244485,
+    "off_schedule": 0.6979750107712193,
+    "all": 0.7607298690995636
+   },
+   "LSTMAE": {
+    "on_schedule": 0.7602101338756143,
+    "off_schedule": 0.5448467966573816,
+    "all": 0.7449899602346549
+   },
+   "Tsq": {
+    "on_schedule": 0.6694115284193614,
+    "off_schedule": 0.5940151853506029,
+    "all": 0.661791920559693
+   },
+   "VanillaLSTM": {
+    "on_schedule": 0.5745899360578259,
+    "off_schedule": 0.0,
+    "all": 0.5372777373401268
+   },
+   "VanillaAE": {
+    "on_schedule": 0.4241775875902648,
+    "off_schedule": 0.0016194331983805667,
+    "all": 0.39194614291890556
+   },
+   "MSCRED": {
+    "on_schedule": 0.3687493392536209,
+    "off_schedule": 0.2644561261625556,
+    "all": 0.35669206675704734
+   },
+   "IForest": {
+    "on_schedule": 0.2992034757422158,
+    "off_schedule": 0.17372262773722627,
+    "all": 0.2878787878787879
+   }
+  }
+ }
+}
