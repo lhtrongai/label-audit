@@ -1,12 +1,12 @@
 """Corrected resampled t-tests for every comparison the robotic IoT text makes.
 
 Each comparison is scored on three repeats of five-fold run-grouped CV (15 resamples).
-Repeat 1 uses the course folds (seed 42), so its means are the reported numbers; repeats
+Repeat 1 uses the pipeline folds (seed 42), so its means are the reported numbers; repeats
 2 and 3 use seeds 43 and 44. Severity repeats stratify runs by scenario so that every
-fold keeps two runs per scenario, as the course folds do (see evaluate.folds). Both sides of a paired comparison always see the same folds.
+fold keeps two runs per scenario, as the pipeline folds do (see evaluate.folds). Both sides of a paired comparison always see the same folds.
 Comparisons against a fixed number (a published baseline, a ceiling) use the one-sample
 form of the same test. p-values are Holm-adjusted within each task; the unadjusted
-value from the five course folds alone (4 degrees of freedom) is reported next to it.
+value from the five pipeline folds alone (4 degrees of freedom) is reported next to it.
 
     python scripts/paired_tests.py [--repeats 3] [--force]
 
@@ -70,9 +70,9 @@ def lookup_rows(df, base, task, split, oracle_subset):
 
 
 def repeat_from_caches(df, base, oracle_subset):
-    """Repeat 1 uses the course folds: reuse the fold results of reproduce_course.py and
+    """Repeat 1 uses the pipeline folds: reuse the fold results of reproduce_iot_pipeline.py and
     temporal_window.py instead of refitting, and fit only the lookups."""
-    cdir, tpath = ROOT / "results" / "course" / "cv", ROOT / "results" / "temporal" / "cv_folds.csv"
+    cdir, tpath = ROOT / "results" / "iot_pipeline" / "cv", ROOT / "results" / "temporal" / "cv_folds.csv"
     if not all((cdir / f"{t}.csv").exists() for t in TASKS) or not tpath.exists():
         return None
     tf = pd.read_csv(tpath)
@@ -90,7 +90,7 @@ def repeat_from_caches(df, base, oracle_subset):
         parts.append(f)
     out = pd.concat(parts, ignore_index=True)
     out["repeat"] = 1
-    log("seed 42: assembled from the course and temporal results")
+    log("seed 42: assembled from the pipeline and temporal results")
     return out
 
 
@@ -153,7 +153,7 @@ def main():
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     import json
-    course = json.loads((ROOT / "results" / "course" / "summary.json").read_text())
+    pipe = json.loads((ROOT / "results" / "iot_pipeline" / "summary.json").read_text())
     df, base = features.prepare(data.load(ROOT / data.DEFAULT_CSV))
     df["scenario_code"] = LabelEncoder().fit_transform(df["scenario_name"])
     X_hist = temporal.history_features(df, base, expanding=True)
@@ -163,7 +163,7 @@ def main():
         p = OUT / f"folds_seed{seed}.csv"
         if p.exists() and args.refit_task and seed != SEEDS[0]:
             old = pd.read_csv(p)
-            new = run_repeat(df, base, X_hist, seed, course["oracle_subset"], only=args.refit_task)
+            new = run_repeat(df, base, X_hist, seed, pipe["oracle_subset"], only=args.refit_task)
             f = pd.concat([old[~old.task.isin(args.refit_task)], new], ignore_index=True)
             f.to_csv(p, index=False)
             folds.append(f)
@@ -172,26 +172,26 @@ def main():
             folds.append(pd.read_csv(p))
             log(f"seed {seed}: cached")
             continue
-        f = run_repeat(df, base, X_hist, seed, course["oracle_subset"])
+        f = run_repeat(df, base, X_hist, seed, pipe["oracle_subset"])
         f.to_csv(p, index=False)
         folds.append(f)
     allf = pd.concat(folds, ignore_index=True)
     allf.to_csv(OUT / "all_folds.csv", index=False)
 
     rows = []
-    ceilings = {"severity": course["eta_squared"], "danger_per_timestamp": course["oracle_best_F1"]}
+    ceilings = {"severity": pipe["eta_squared"], "danger_per_timestamp": pipe["oracle_best_F1"]}
     for task, (_, kind, _, metric) in TASKS.items():
         t = allf[allf.task == task]
         r1 = t[t.repeat == 1]
-        course_models = list(models.regressors() if kind == "regression" else models.classifiers())
-        best = r1[r1.model.isin(course_models)].groupby("model")[metric].mean().idxmax()
+        pipeline_models = list(models.regressors() if kind == "regression" else models.classifiers())
+        best = r1[r1.model.isin(pipeline_models)].groupby("model")[metric].mean().idxmax()
         tests = []
         for a, b, kind_ in comparisons(task, best):
-            for frame, tag in [(t, "all"), (r1, "course")]:
+            for frame, tag in [(t, "all"), (r1, "pipeline")]:
                 r = paired_tests.compare(frame, a, b, metric)
                 tests.append({"task": task, "comparison": kind_, **r, "resamples": tag})
         if task == "severity":
-            for frame, tag in [(t, "all"), (r1, "course")]:
+            for frame, tag in [(t, "all"), (r1, "pipeline")]:
                 r = paired_tests.compare(frame, "RandomForest", best, "MAE")
                 tests.append({"task": task, "comparison": "MAE, RandomForest vs best R2 model", **r,
                               "resamples": tag})
@@ -199,23 +199,23 @@ def main():
                             (ceilings.get(task), "best vs ceiling")]:
             if const is None:
                 continue
-            for frame, tag in [(t, "all"), (r1, "course")]:
+            for frame, tag in [(t, "all"), (r1, "pipeline")]:
                 r = paired_tests.against_constant(frame, best, const, metric)
                 tests.append({"task": task, "comparison": what, **r, "resamples": tag})
         tt = pd.DataFrame(tests)
-        for tag in ["all", "course"]:
+        for tag in ["all", "pipeline"]:
             m = tt.resamples == tag
             tt.loc[m, "p_holm"] = paired_tests.holm(tt.loc[m, "p"])
         rows.append(tt)
     res = pd.concat(rows, ignore_index=True)
     res.to_csv(OUT / "tests_long.csv", index=False)
     wide = res[res.resamples == "all"].drop(columns="resamples").merge(
-        res[res.resamples == "course"][["task", "a", "b", "metric", "mean_diff", "p", "p_holm"]],
-        on=["task", "a", "b", "metric"], suffixes=("", "_course_folds"))
+        res[res.resamples == "pipeline"][["task", "a", "b", "metric", "mean_diff", "p", "p_holm"]],
+        on=["task", "a", "b", "metric"], suffixes=("", "_pipeline_folds"))
     wide.to_csv(OUT / "tests.csv", index=False)
     pd.set_option("display.width", 250)
     print(wide[["task", "a", "b", "metric", "mean_diff", "ci95_low", "ci95_high", "p", "p_holm",
-                "p_course_folds"]].round(4).to_string(index=False))
+                "p_pipeline_folds"]].round(4).to_string(index=False))
 
 
 if __name__ == "__main__":

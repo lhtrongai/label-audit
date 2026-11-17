@@ -3,7 +3,7 @@ the ceiling and the best model move with the danger threshold?
 
 The generator draws severity as the scenario's default level plus N(0, 0.035), row by
 row and independently of the telemetry, and danger is severity above a threshold
-(0.7 in the course version). Two checks:
+(0.7 in the pipeline). Two checks:
 
 1. within-scenario test: in each of the four scenarios whose severity straddles 0.7, an
    XGBoost classifier predicts danger from the 29 single-row features under five-fold
@@ -11,7 +11,7 @@ row and independently of the telemetry, and danger is severity above a threshold
    label is shuffled within each run (the per-run danger counts are kept);
 2. threshold sweep: for thresholds 0.60 to 0.80 the sorted-sweep ceiling over scenario
    cells (in sample and chosen on other runs) and the flag-every-row score; at 0.60,
-   0.65, 0.70, 0.75 and 0.80 the five course classifiers under run-grouped CV.
+   0.65, 0.70, 0.75 and 0.80 the five pipeline classifiers under run-grouped CV.
 
     python scripts/iot_danger.py [--n-perm 100] [--force]
 
@@ -163,10 +163,10 @@ def main():
     table["gap_to_pooled"] = table.ceiling_f1_pair_inactive_pooled - table.best_f1
     table.reset_index().to_csv(OUT / "threshold_sweep.csv", index=False)
 
-    # check the course numbers at 0.7
-    course = pd.read_csv(ROOT / "results" / "course" / "cv_summary_danger_per_timestamp.csv").set_index("model")
+    # check the pipeline numbers at 0.7
+    pipe = pd.read_csv(ROOT / "results" / "iot_pipeline" / "cv_summary_danger_per_timestamp.csv").set_index("model")
     at07 = summ[summ.threshold == 0.70].set_index("model")
-    assert (abs(at07.F1_mean - course.F1_mean.reindex(at07.index)) < 1e-9).all(), "0.7 does not reproduce"
+    assert (abs(at07.F1_mean - pipe.F1_mean.reindex(at07.index)) < 1e-9).all(), "0.7 does not reproduce"
 
     wpath = OUT / "within_scenario.csv"
     if wpath.exists() and not args.force and int(pd.read_csv(wpath).n_perm.iloc[0]) == args.n_perm:

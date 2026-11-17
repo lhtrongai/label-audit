@@ -111,7 +111,8 @@ def p_bound(p, up):
     return f"{v:.{d}f}"
 
 
-def main(audit, schedule_path):
+def compute(audit, schedule_path):
+    """Tra ve (macro, bang); khong ghi file. scripts/summarize.py cua repo cung goi ham nay."""
     res = os.path.join(audit, "results")
     load = lambda name: json.load(open(os.path.join(res, name)))
     m = {}
@@ -410,7 +411,7 @@ def main(audit, schedule_path):
 
     # ------------------------------------------------------------------ Robotic IoT
     ri = load("robotic_iot.json")
-    cs = load(os.path.join("course", "summary.json"))
+    cs = load(os.path.join("iot_pipeline", "summary.json"))
     ts = load(os.path.join("temporal", "summary.json"))
     sev = pd.DataFrame(ri["severity_eta_squared_by_scenario"]["table"]).set_index("level")
     fault_sev = sev.drop(index="normal_navigation")
@@ -439,15 +440,15 @@ def main(audit, schedule_path):
         iotResidRsq=f(cs["holdout"]["residual_R2"]),
         iotResidRsqHistory=f(ts["residual_R2_holdout_lightgbm"]["window_all"]),
         iotHoldoutTrainRuns=str(cs["holdout"]["train_runs"]), iotHoldoutTestRuns=str(cs["holdout"]["test_runs"]),
-        iotModels=word(len(pd.read_csv(os.path.join(res, "course", "cv_summary_anomaly_per_run.csv")))),
+        iotModels=word(len(pd.read_csv(os.path.join(res, "iot_pipeline", "cv_summary_anomaly_per_run.csv")))),
     )
-    lb = pd.read_csv(os.path.join(res, "course", "sql", "audit_5_no_signal_within.csv"))
+    lb = pd.read_csv(os.path.join(res, "iot_pipeline", "sql", "audit_5_no_signal_within.csv"))
     lb = lb[lb.scenario_name == "low_battery"].set_index("severity_high")
     m.update(iotLowBatSafe=thousands(lb.loc[0, "n"]), iotLowBatDanger=thousands(lb.loc[1, "n"]),
              iotLowBatVoltSafe=f"{lb.loc[0, 'battery']:.3f}", iotLowBatVoltDanger=f"{lb.loc[1, 'battery']:.3f}")
 
     # Bang CV cua tung task
-    cv = {k: pd.read_csv(os.path.join(res, "course", f"cv_summary_{k}.csv")).set_index("model")
+    cv = {k: pd.read_csv(os.path.join(res, "iot_pipeline", f"cv_summary_{k}.csv")).set_index("model")
           for k in ("anomaly_per_run", "danger_per_timestamp", "scenario", "severity")}
     an = cv["anomaly_per_run"]
     assert (an.F1_mean == 1).all() and (an.F1_sd == 0).all()
@@ -488,7 +489,7 @@ def main(audit, schedule_path):
         reg.append(f"{MODEL_NAMES[model]} & {f(r.MAE_mean)} $\\pm$ {f(r.MAE_sd)} & {f(r.RMSE_mean)} $\\pm$ {f(r.RMSE_sd)} & {f(r.R2_mean)} $\\pm$ {f(r.R2_sd)} \\\\")
     tables["iot_full_severity"] = "\n".join(reg + ["\\bottomrule", "\\end{tabular}"])
 
-    gen = pd.read_csv(os.path.join(res, "course", "severity_generator.csv"))
+    gen = pd.read_csv(os.path.join(res, "iot_pipeline", "severity_generator.csv"))
     m["iotClosedFormMaxErr"] = f(gen.abs_error_pp.max(), 2)
     g = ["\\begin{tabular}{lcccc}", "\\toprule", "Scenario & $\\mu$ & $\\sigma$ & Danger \\% (closed form) & Danger \\% (observed) \\\\", "\\midrule"]
     for _, r in gen.iterrows():
@@ -706,16 +707,16 @@ def main(audit, schedule_path):
     rb = row_(cfg, "binary")
     assert all(rb[k] == 1.0 for k in ("accuracy", "precision", "recall", "f1", "roc_auc", "balanced_accuracy"))
     rs, rv = row_(cfg, "scenario"), row_(cfg, "severity")
-    ps_, pv_ = pb_s["paired_on_descriptor_split"]["scenario_macro_f1_course_xgboost_minus_forest"], \
-        pb_s["paired_on_descriptor_split"]["severity_r2_course_lightgbm_minus_forest"]
+    ps_, pv_ = pb_s["paired_on_descriptor_split"]["scenario_macro_f1_pipeline_xgboost_minus_forest"], \
+        pb_s["paired_on_descriptor_split"]["severity_r2_pipeline_lightgbm_minus_forest"]
     m.update(
         iotRepColumns=str(int(rb.n_columns)), iotRepBinary="1.000",
         iotRepAccuracy=f(rs.accuracy), iotRepMacroFone=f(rs.macro_f1),
         iotRepRsq=f(rv.r2), iotRepMAE=f(rv.mae), iotRepMSE=f(rv.mse),
         iotRepScriptMacroFone=f(row_("archive_baseline_script", "scenario").macro_f1),
-        iotRepCourseRfMacroFone=f(row_("course", "scenario").macro_f1), iotRepCourseRfRsq=f(row_("course", "severity").r2),
-        iotRepXgbMacroFone=f(row_("course XGBoost", "scenario").macro_f1),
-        iotRepLgbRsq=f(row_("course LightGBM", "severity").r2),
+        iotRepPipelineRfMacroFone=f(row_("pipeline", "scenario").macro_f1), iotRepPipelineRfRsq=f(row_("pipeline", "severity").r2),
+        iotRepXgbMacroFone=f(row_("pipeline XGBoost", "scenario").macro_f1),
+        iotRepLgbRsq=f(row_("pipeline LightGBM", "severity").r2),
         iotRepScenDiff=signed(ps_["diff"], 3), iotRepScenLow=signed(ps_["boot_ci95"][0], 3),
         iotRepScenHigh=signed(ps_["boot_ci95"][1], 3), iotRepScenP=pval(ps_["p_permutation"]),
         iotRepSevDiff=signed(pv_["diff"], 3), iotRepSevLow=signed(pv_["boot_ci95"][0], 3),
@@ -849,7 +850,7 @@ def main(audit, schedule_path):
     m.update(auditBenchmarks=word(len({r["benchmark"] for r in af})), auditFindings=word(len(af)))
     m["auditAlpha"] = f(load("shad_audit.json")["event_free"]["alpha"], 2)
 
-    # Review fixes 5: SKAB be rong bin chon trong fold, cac doi chung (scripts/skab_nested_controls.py)
+    # SKAB: be rong bin chon trong fold, cac doi chung (scripts/skab_nested_controls.py)
     nc = load("skab_nested_controls.json")
     ne = nc["nested"]
     assert ne["pooled_f1"] > max(SKAB_LEADERBOARD.values()) and ne["pooled_f1"] > nc["sensors_pooled_f1"]
@@ -937,7 +938,7 @@ def main(audit, schedule_path):
              shadEfPFloorFrac=f"\\ensuremath{{1/{se['n_permutations'] + 1}}}")
     assert se["p_value"] == 1 / (1 + se["n_permutations"]) and sem["p_value"] == 1 / (1 + se["n_permutations"])
 
-    # Review fixes 7: tran anomaly F1 tren file chua calibration theo tap thong tin (scripts/iot_causal_ceiling.py)
+    # Robotic IoT: tran anomaly F1 tren file chua calibration theo tap thong tin (scripts/iot_causal_ceiling.py)
     cc = load("iot_causal_ceiling.json")
     b = cc["bounds"]
     assert abs(b["row_no_step_after_separable"]["f1"] - ga["anomaly_bounds_uncalibrated"]["ceiling_if_only_before_rows_exchangeable"]) < 1e-12
@@ -1098,7 +1099,11 @@ def main(audit, schedule_path):
     m.update(auditEventFreeTests=word(n_ef))
 
     m.update(CITED)
+    return m, tables
 
+
+def main(audit, schedule_path):
+    m, tables = compute(audit, schedule_path)
     # ------------------------------------------------------------------ ghi file
     lines = ["% Sinh tu dong boi scripts/make_numbers.py tu label-audit/results va generated/skab_schedule.json.",
              "% Khong sua tay: chay lai script."]

@@ -1,5 +1,5 @@
 """Robotic IoT benchmark: reproduce the published Random Forest baseline on the split the
-data descriptor states, and compare it with the course models on the same rows.
+data descriptor states, and compare it with the pipeline models on the same rows.
 
 The descriptor (Aggul 2026, Data 11(7):165, Section 5.3) holds out the final two runs
 of every scenario (96,000 training and 24,000 test rows) and reports, for a Random
@@ -13,9 +13,9 @@ nor the hyperparameters, so three configurations are fitted:
 - archive_baseline_script: every numeric column except the two targets, as in
   scripts/baseline_ml.py of the archive, with the same forests (binary and scenario;
   that script fits no severity model);
-- course: the 29 course features and the course forest (50 trees, depth 20).
+- pipeline: the 29 pipeline features and the pipeline forest (50 trees, depth 20).
 
-The course models (XGBoost for the scenario, LightGBM for severity, all five for the
+The pipeline models (XGBoost for the scenario, LightGBM for severity, all five for the
 binary label) are fitted on the same training runs. Paired comparisons on the 20 test
 runs: a bootstrap that resamples the two test runs of each scenario, and a permutation
 test that swaps the two models' predictions run by run.
@@ -76,7 +76,7 @@ def descriptor_split(df):
 
 
 def forests(cfg):
-    if cfg == "course":
+    if cfg == "pipeline":
         c = models.classifiers()["RandomForest"]
         return {"binary": c, "scenario": c, "severity": models.regressors()["RandomForest"]}
     return {
@@ -138,7 +138,7 @@ def main():
     numeric = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])
                and c not in ("anomaly_label", "anomaly_severity", "severity_high", "scenario_code")
                and c not in features.ENGINEERED]
-    configs = {"archive_generator": GENERATOR_COLUMNS, "archive_baseline_script": numeric, "course": feats}
+    configs = {"archive_generator": GENERATOR_COLUMNS, "archive_baseline_script": numeric, "pipeline": feats}
     test = df.iloc[te]
     runs, scen = test.run_id.to_numpy(), test.scenario_name.to_numpy()
 
@@ -166,25 +166,25 @@ def main():
         preds[cfg] = {"scenario": ps, "severity": pv, "binary": pb}
         log(f"forest {cfg}: done")
 
-    # course models on the same split
+    # pipeline models on the same split
     t0 = time.time()
     xgb = models.classifiers()["XGBoost"]().fit(df[feats].iloc[tr], df.scenario_code.iloc[tr])
     ps_x = xgb.predict(df[feats].iloc[te])
-    rows.append({"config": "course XGBoost", "task": "scenario", "n_columns": len(feats),
+    rows.append({"config": "pipeline XGBoost", "task": "scenario", "n_columns": len(feats),
                  **scenario_scores(test.scenario_code, ps_x), "time_s": time.time() - t0})
     t0 = time.time()
     lgb = models.regressors()["LightGBM"]().fit(df[feats].iloc[tr], df.anomaly_severity.iloc[tr])
     pv_l = lgb.predict(df[feats].iloc[te])
-    rows.append({"config": "course LightGBM", "task": "severity", "n_columns": len(feats),
+    rows.append({"config": "pipeline LightGBM", "task": "severity", "n_columns": len(feats),
                  **severity_scores(test.anomaly_severity, pv_l), "time_s": time.time() - t0})
     for name, make in models.classifiers().items():
         m = make().fit(df[feats].iloc[tr], df.anomaly_label.iloc[tr])
-        rows.append({"config": f"course {name}", "task": "binary", "n_columns": len(feats),
+        rows.append({"config": f"pipeline {name}", "task": "binary", "n_columns": len(feats),
                      **binary_scores(test.anomaly_label, m.predict(df[feats].iloc[te]),
                                      m.predict_proba(df[feats].iloc[te])[:, 1])})
     scores = pd.DataFrame(rows)
     scores.to_csv(OUT / "scores.csv", index=False)
-    log("course models: done")
+    log("pipeline models: done")
 
     # which configuration reproduces the published numbers
     sc = scores[scores.task == "scenario"].set_index("config")
@@ -195,9 +195,9 @@ def main():
     closest = min(dist, key=dist.get)
     macro = lambda y, p: f1_score(y, p, average="macro")
     tests = {
-        "scenario_macro_f1_course_xgboost_minus_forest": paired(
+        "scenario_macro_f1_pipeline_xgboost_minus_forest": paired(
             macro, test.scenario_code.to_numpy(), ps_x, preds[closest]["scenario"], runs, scen),
-        "severity_r2_course_lightgbm_minus_forest": paired(
+        "severity_r2_pipeline_lightgbm_minus_forest": paired(
             r2_score, test.anomaly_severity.to_numpy(), pv_l, preds[closest]["severity"], runs, scen),
     }
     out = {"published": PUBLISHED, "test_runs": test_runs, "train_rows": int(len(tr)), "test_rows": int(len(te)),

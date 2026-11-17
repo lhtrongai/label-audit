@@ -1,18 +1,18 @@
 """Temporal-window experiment on the robotic IoT benchmark.
 
 Does adding history move the single-timestamp results towards, or past, the design
-ceilings? Three feature sets are scored with the same run-grouped folds as the course
+ceilings? Three feature sets are scored with the same run-grouped folds as the pipeline
 version (fold assignment depends only on the target and the run, so every fold is
 identical across feature sets and the comparison is paired):
 
-- single: the 29 single-timestamp features of the course version;
+- single: the 29 single-timestamp features of the pipeline;
 - window: plus, per stream and causally, the change since the previous row and the
   rolling mean and SD over 5, 20 and 60 rows (2.5 s, 10 s, 30 s);
 - window_all: plus the mean over the whole past of the stream.
 
     python scripts/temporal_window.py [--force]
 
-Writes results/temporal/. Requires results/course/summary.json for the ceilings.
+Writes results/temporal/. Requires results/iot_pipeline/summary.json for the ceilings.
 """
 
 from __future__ import annotations
@@ -82,7 +82,7 @@ def main():
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    course = json.loads((ROOT / "results" / "course" / "summary.json").read_text())
+    pipe = json.loads((ROOT / "results" / "iot_pipeline" / "summary.json").read_text())
 
     df, base = features.prepare(data.load(ROOT / data.DEFAULT_CSV))
     le = LabelEncoder().fit(df["scenario_name"])
@@ -123,7 +123,7 @@ def main():
     rows = []
     for (task, v, m), g in folds_df.groupby(["task", "features", "model"], sort=False):
         metric = "R2" if task == "severity" else "F1"
-        ceiling = {"severity": course["eta_squared"], "danger_per_timestamp": course["oracle_best_F1"],
+        ceiling = {"severity": pipe["eta_squared"], "danger_per_timestamp": pipe["oracle_best_F1"],
                    "scenario": 1.0}[task]
         rows.append({"task": task, "features": v, "model": m, "n_features": int(g.n_features.iloc[0]),
                      "metric": metric, "mean": g[metric].mean(), "sd": g[metric].std(ddof=0),

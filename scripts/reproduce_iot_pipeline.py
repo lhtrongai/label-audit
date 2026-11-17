@@ -1,12 +1,12 @@
-"""Rebuild every course-version result of the robotic IoT case study from the raw dataset.
+"""Rebuild every pipeline result of the robotic IoT case study from the raw dataset.
 
-    python scripts/reproduce_course.py            # download if needed, run all, check
-    python scripts/reproduce_course.py --force    # refit models even if fold results exist
+    python scripts/reproduce_iot_pipeline.py            # download if needed, run all, check
+    python scripts/reproduce_iot_pipeline.py --force    # refit models even if fold results exist
 
-Outputs go to results/course/. Fold-level CV results are cached in results/course/cv/
+Outputs go to results/iot_pipeline/. Fold-level CV results are cached in results/iot_pipeline/cv/
 (one CSV per task) and reused unless --force is given, because the full run fits about
-200 models. The last step compares every number with the value printed in the course
-paper (scripts/course_paper_numbers.json) and exits with status 1 on any mismatch.
+200 models. The last step compares every number with the value printed in the earlier
+paper draft (scripts/earlier_draft_numbers.json) and exits with status 1 on any mismatch.
 Timings are recorded but not compared: the paper's were measured on a Colab CPU runtime.
 """
 
@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT))
 
 from robotic_iot import analysis, data, evaluate, features, models, sql  # noqa: E402
 
-OUT = ROOT / "results" / "course"
+OUT = ROOT / "results" / "iot_pipeline"
 REG_METRICS = ["MAE", "RMSE", "R2"]
 CLF_METRICS = ["Accuracy", "Precision", "Recall", "F1"]
 TASKS = {
@@ -199,8 +199,8 @@ def main() -> int:
     log("all results written")
 
     sys.path.insert(0, str(ROOT / "scripts"))
-    from check_course_numbers import check  # noqa: E402
-    return check(OUT, ROOT / "scripts" / "course_paper_numbers.json")
+    from check_earlier_draft import check  # noqa: E402
+    return check(OUT, ROOT / "scripts" / "earlier_draft_numbers.json")
 
 
 if __name__ == "__main__":

@@ -25,7 +25,7 @@ sample of cells: every stream has the same layout).
 
 It also fills the missing cell of the relabelling table: LightGBM on the 29 features plus
 causal history features (and, separately, plus the step), on the uncalibrated rows with
-the per-run label, under the course folds.
+the per-run label, under the pipeline folds.
 
 The bounds assume that the rows before a window cannot be told from nominal rows at the
 same step. The event-free-row test is run with the history features on those rows to
@@ -95,7 +95,7 @@ def main() -> dict:
         print(name, rec, flush=True)
     out["bounds"] = bounds
 
-    # history model on the uncalibrated per-run label (and per-row label), course folds
+    # history model on the uncalibrated per-run label (and per-row label), pipeline folds
     split = evaluate.folds("classification", unc["anomaly_label"], unc["run_id"])
     hist = temporal.history_features(unc, feats, expanding=True)
     X_sets = {"history": pd.concat([unc[feats], hist], axis=1),

@@ -1,4 +1,4 @@
-"""Tests of the course pipeline on small synthetic frames with known answers (no dataset needed)."""
+"""Tests of the modelling pipeline on small synthetic frames with known answers (no dataset needed)."""
 
 import sys
 from pathlib import Path

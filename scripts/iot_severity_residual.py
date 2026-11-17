@@ -1,11 +1,11 @@
 """Robotic IoT benchmark: the residual check behind the severity ceiling, on every fold.
 
 eta squared bounds R2 only if the features carry no information about the residual
-within a scenario. The course version checked this on one hold-out with LightGBM. Here:
+within a scenario. An earlier version checked this on one hold-out with LightGBM. Here:
 
-1. on each of the five course folds (GroupKFold by run, two runs of every scenario per
+1. on each of the five pipeline folds (GroupKFold by run, two runs of every scenario per
    fold), the scenario means are taken from the training runs, and LightGBM, the
-   course random forest and k-nearest neighbours are fitted to the training residuals
+   pipeline random forest and k-nearest neighbours are fitted to the training residuals
    and scored by R2 on the test residuals;
 2. the out-of-fold oracle: every test row predicted by its scenario's training mean;
 3. eta squared by scenario and by run, and the nested F test of run within scenario.

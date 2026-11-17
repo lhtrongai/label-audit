@@ -7,7 +7,7 @@ both cases); the confirmation step compares the label, row by row, with the acti
 the fault: from the generator's documented windows, and from the data (the step-by-step
 departure of a channel the fault acts on, robotic_iot.temporal.onset_profile, with
 obstacle density for the multi-robot fault, whose latency shift is weaker). The five
-course classifiers are then scored on the nominal and the seven always-active scenarios
+pipeline classifiers are then scored on the nominal and the seven always-active scenarios
 alone, on the calibrated and on the uncalibrated file.
 
 SKAB. The label of each experiment's test rows is rotated by a random number of rows,

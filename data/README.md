@@ -13,7 +13,7 @@ licence CC BY 4.0.
 
 downloads `robotic_iot_pilot_real_calibrated_with_jetson.zip` (40 MB), checks its MD5
 (`6b1c29f3c5e930117c63ecc854b1579a`) and extracts it to `data_raw/robotic_iot/extracted/`.
-`scripts/reproduce_course.py` does this on its own when the file is missing. The table
+`scripts/reproduce_iot_pipeline.py` does this on its own when the file is missing. The table
 used everywhere is
 `data/calibrated/merged_dataset_pilot_real_calibrated_with_jetson.csv`: 120,000 rows,
 38 columns, 10 scenarios x 10 runs, each run two robot streams (`robot_id`) of 600 rows

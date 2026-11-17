@@ -11,7 +11,7 @@ uncalibrated file before that step. Four checks, each run on both files where it
 2. inactive rows: can a model tell nominal rows from emergency-stop and obstacle rows
    recorded outside the generator's fault windows, at the same steps, from channels on
    which neither fault acts? Run-grouped CV with a run-permutation null;
-3. relabelling: the five course classifiers on the course folds, trained and scored with
+3. relabelling: the five pipeline classifiers on the pipeline folds, trained and scored with
    the per-run label and with a per-row label set from the generator windows;
 4. the baseline reports shipped in the archive.
 
@@ -226,7 +226,7 @@ def main():
         assert steps.min() == onset.loc[scen, "first_active_step"] and steps.max() == onset.loc[scen, "last_active_step"]
     log("calibrated columns and generator windows checked")
 
-    # the course folds of the anomaly task (same rows and order in both files)
+    # the pipeline folds of the anomaly task (same rows and order in both files)
     split = evaluate.folds("classification", cal["anomaly_label"], cal["run_id"])
 
     # 1. single-feature rules
@@ -244,7 +244,7 @@ def main():
     metrics = CLF_METRICS + ["F1_against_per_row", "flagged_share_inactive", "flagged_share_nominal"]
     summ = rf.groupby(["file", "label", "model"], sort=False)[metrics].agg(["mean", "std"])
     summ.columns = [f"{m}_{s}" for m, s in summ.columns]
-    # fold SD as in the course tables (population SD over the five folds)
+    # fold SD as in the pipeline tables (population SD over the five folds)
     for m in metrics:
         summ[f"{m}_std"] = rf.groupby(["file", "label", "model"], sort=False)[m].std(ddof=0).to_numpy()
     summ = summ.reset_index()

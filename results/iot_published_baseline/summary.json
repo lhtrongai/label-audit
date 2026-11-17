@@ -35,11 +35,11 @@
  "configs": {
   "archive_generator": 21,
   "archive_baseline_script": 25,
-  "course": 29
+  "pipeline": 29
  },
  "distance_to_published": {
   "archive_generator": 0.014315322736837666,
-  "course": 0.014707619286944973
+  "pipeline": 0.014707619286944973
  },
  "closest_config": "archive_generator",
  "closest_scores": {
@@ -61,7 +61,7 @@
   }
  },
  "paired_on_descriptor_split": {
-  "scenario_macro_f1_course_xgboost_minus_forest": {
+  "scenario_macro_f1_pipeline_xgboost_minus_forest": {
    "diff": 0.00777859304232853,
    "boot_ci95": [
     -0.006562306473149831,
@@ -69,7 +69,7 @@
    ],
    "p_permutation": 0.638936106389361
   },
-  "severity_r2_course_lightgbm_minus_forest": {
+  "severity_r2_pipeline_lightgbm_minus_forest": {
    "diff": 0.011262829636587646,
    "boot_ci95": [
     -0.009948531741427794,

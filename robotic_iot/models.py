@@ -1,7 +1,7 @@
-"""The five regressors and five classifiers of the course version, all seeded with 42.
+"""The five regressors and five classifiers of the pipeline, all seeded with 42.
 
 Forests run at n_estimators=50, max_depth=20 (the full configuration was too slow on the
-course runtime); hyperparameters are otherwise library defaults and untuned. Logistic
+earlier runtime); hyperparameters are otherwise library defaults and untuned. Logistic
 regression and KNN sit behind a StandardScaler; tree ensembles are left unscaled.
 """
 

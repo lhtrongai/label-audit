@@ -55,7 +55,7 @@ def main() -> dict:
     g = pd.DataFrame({"fp": fp, "y": y}).groupby("fp")["y"].agg(["nunique", "size"])
     out["fingerprints"] = {"duplicated_inputs": int((g["size"] > 1).sum()), "conflicting_inputs": int((g["nunique"] > 1).sum())}
 
-    # 3. continuous target: severity by scenario, and the residual check under the course folds
+    # 3. continuous target: severity by scenario, and the residual check under the pipeline folds
     sev = unc["anomaly_severity"]
     es = eta_squared(sev, unc["scenario_name"])
     resid = sev - sev.groupby(unc["scenario_name"]).transform("mean")

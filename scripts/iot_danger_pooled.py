@@ -4,7 +4,7 @@ Usage: python scripts/iot_danger_pooled.py
 
 The danger table reports the mean over five folds of each model's F1 beside a ceiling
 computed once on all rows. F1 is not additive, so a fold mean and a pooled ceiling are not
-on the same footing. This script refits the five course classifiers on the course folds,
+on the same footing. This script refits the five pipeline classifiers on the pipeline folds,
 pools their out-of-fold predictions and scores them once, and computes, for every fold,
 the scenario oracle on that fold's test rows (in sample) and the oracle whose flagged
 scenarios are chosen on the training folds (out of fold). It reports how often a model's

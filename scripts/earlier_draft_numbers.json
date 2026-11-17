@@ -1,5 +1,5 @@
 {
- "source": "course-version paper draft (Springer sn-jnl template, July 2026)",
+ "source": "earlier paper draft (Springer sn-jnl template, July 2026)",
  "entries": [
   {
    "label": "per-run label: pure runs",
@@ -30,7 +30,7 @@
    "json": "transitions_mixed_runs_median",
    "paper": 167,
    "decimals": 0,
-   "known_difference": "not reproducible as printed: the course notebook sorted rows by the timestamp string, which interleaves the two robots of a run and misorders half-second rows; the course output itself shows 167.5, not 167. Reproduced value counts changes in true time order per robot stream, summed per run."
+   "known_difference": "not reproducible as printed: the earlier notebook sorted rows by the timestamp string, which interleaves the two robots of a run and misorders half-second rows; the earlier output itself shows 167.5, not 167. Reproduced value counts changes in true time order per robot stream, summed per run."
   },
   {
    "label": "danger positive rate (%)",
@@ -1468,7 +1468,7 @@
    "paper": 1.0,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV anomaly_per_run LogisticRegression Accuracy SD",
@@ -1480,7 +1480,7 @@
    "paper": 0.0,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV anomaly_per_run LogisticRegression Precision mean",
@@ -1492,7 +1492,7 @@
    "paper": 1.0,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV anomaly_per_run LogisticRegression Precision SD",
@@ -1504,7 +1504,7 @@
    "paper": 0.0,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV anomaly_per_run LogisticRegression Recall mean",
@@ -1516,7 +1516,7 @@
    "paper": 1.0,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV anomaly_per_run LogisticRegression Recall SD",
@@ -1528,7 +1528,7 @@
    "paper": 0.0,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV anomaly_per_run LogisticRegression F1 mean",
@@ -1540,7 +1540,7 @@
    "paper": 1.0,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV anomaly_per_run LogisticRegression F1 SD",
@@ -1552,7 +1552,7 @@
    "paper": 0.0,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV anomaly_per_run RandomForest Accuracy mean",
@@ -1944,7 +1944,7 @@
    "paper": 0.0518,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV severity RandomForest MAE SD",
@@ -1956,7 +1956,7 @@
    "paper": 0.0016,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV severity RandomForest RMSE mean",
@@ -1968,7 +1968,7 @@
    "paper": 0.0912,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV severity RandomForest RMSE SD",
@@ -1980,7 +1980,7 @@
    "paper": 0.0025,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV severity RandomForest R2 mean",
@@ -1992,7 +1992,7 @@
    "paper": 0.8357,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV severity RandomForest R2 SD",
@@ -2004,7 +2004,7 @@
    "paper": 0.0092,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV severity XGBoost MAE mean",
@@ -2436,7 +2436,7 @@
    "paper": 0.9258,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV scenario LogisticRegression Accuracy SD",
@@ -2448,7 +2448,7 @@
    "paper": 0.013,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV scenario LogisticRegression Precision mean",
@@ -2460,7 +2460,7 @@
    "paper": 0.9287,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV scenario LogisticRegression Precision SD",
@@ -2472,7 +2472,7 @@
    "paper": 0.0091,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV scenario LogisticRegression Recall mean",
@@ -2484,7 +2484,7 @@
    "paper": 0.9285,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV scenario LogisticRegression Recall SD",
@@ -2496,7 +2496,7 @@
    "paper": 0.0091,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV scenario LogisticRegression F1 mean",
@@ -2508,7 +2508,7 @@
    "paper": 0.9253,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV scenario LogisticRegression F1 SD",
@@ -2520,7 +2520,7 @@
    "paper": 0.0089,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV scenario KNN Accuracy mean",
@@ -2932,7 +2932,7 @@
    "paper": 0.8563,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV danger_per_timestamp LogisticRegression Accuracy SD",
@@ -2944,7 +2944,7 @@
    "paper": 0.0168,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV danger_per_timestamp LogisticRegression Precision mean",
@@ -2956,7 +2956,7 @@
    "paper": 0.7099,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV danger_per_timestamp LogisticRegression Precision SD",
@@ -2968,7 +2968,7 @@
    "paper": 0.101,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV danger_per_timestamp LogisticRegression Recall mean",
@@ -2980,7 +2980,7 @@
    "paper": 0.7085,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV danger_per_timestamp LogisticRegression Recall SD",
@@ -2992,7 +2992,7 @@
    "paper": 0.0746,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV danger_per_timestamp LogisticRegression F1 mean",
@@ -3004,7 +3004,7 @@
    "paper": 0.7024,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV danger_per_timestamp LogisticRegression F1 SD",
@@ -3016,7 +3016,7 @@
    "paper": 0.0646,
    "decimals": 4,
    "tolerance": 0.0003,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
   },
   {
    "label": "CV danger fold positive rate, min (%)",
@@ -3070,7 +3070,7 @@
    "paper": 98.8,
    "decimals": 1,
    "tolerance": 0.1,
-   "known_difference": "library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded; carried into this ratio"
+   "known_difference": "library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded; carried into this ratio"
   },
   {
    "label": "linear / best, danger (%)",

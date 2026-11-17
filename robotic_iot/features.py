@@ -1,4 +1,4 @@
-"""Course-version preprocessing: one drop, four single-timestamp features, three targets."""
+"""Pipeline preprocessing: one drop, four single-timestamp features, three targets."""
 
 from __future__ import annotations
 

@@ -1,128 +1,162 @@
-"""Build results/summary.md from the JSON files written by the audit scripts.
+"""Write results/summary.md and the generated parts of README.md.
 
-Every number in the table is read from results/*.json; nothing is typed by hand.
+Every number is taken from the macros that paper/scripts/make_numbers.py computes from
+results/, so the README, the summary and the paper print the same values with the same
+rounding; nothing is typed by hand. A few structural counts that the paper does not print
+(pure and mixed groups per benchmark) are read from results/*.json directly.
+
 Usage: python scripts/summarize.py
 """
 
+import importlib.util
 import json
-import math
+import re
 from pathlib import Path
+
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
+PAPER = ROOT / "paper"
+
+
+def paper_macros():
+    spec = importlib.util.spec_from_file_location("make_numbers", PAPER / "scripts" / "make_numbers.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    m, _ = mod.compute(str(ROOT), str(PAPER / "generated" / "skab_schedule.json"))
+    return m
+
+
+def plain(s):
+    """LaTeX macro value to plain text: 2{,}122 -> 2,122; 16.0\\% -> 16.0%; \\ensuremath{1/51} -> 1/51."""
+    s = s.replace("{,}", ",").replace("\\%", "%")
+    s = re.sub(r"\\ensuremath\{(.*)\}", r"\1", s)
+    assert "\\" not in s and "$" not in s, s
+    return s
+
+
+class Plain(dict):
+    """Macros as plain text, converted when read (some macros hold math and are never read here)."""
+
+    def __getitem__(self, k):
+        return plain(dict.__getitem__(self, k))
 
 
 def load(name):
-    p = RES / f"{name}.json"
-    return json.loads(p.read_text()) if p.exists() else None
+    return json.loads((RES / f"{name}.json").read_text())
 
 
-def f4(x):
-    return f"{x:.4f}"
+def build(m):
+    n = Plain(m)
+    t, c, v = load("tep")["splits"]["testing"], load("cwru"), load("voraus_metadata")
+    sk = load("skab")
+    sh = pd.read_csv(RES / "iot_pipeline" / "check_against_earlier_draft.csv")
+    counts = sh["status"].value_counts()
+
+    findings = [
+        f"- **SKAB v0.9: the label is predicted by the protocol clock.** {n['skabOnsetNearMark']} of "
+        f"{n['skabExperiments']} anomalies start within {n['skabTol']} s of {n['skabClockMark']} s after "
+        f"the recording starts. A rule that reads only elapsed time, with time bins chosen on the labels "
+        f"of the other experiments, scores F1 {n['skabNestedFone']} on the test rows and metric of the "
+        f"repository leaderboard, above every entry (best {n['skabBestPublished']}); the best classifier "
+        f"we tuned on the sensors with the same labels reaches {n['skabTunedSensorsBest']}. The schedule "
+        f"is documented; what is new is its measured consequence.",
+        f"- **Robotic IoT benchmark (Zenodo 20346694): a per-run label plus calibration of the nominal "
+        f"scenario alone produce the published F1 of {n['iotBaselineBinaryFone']}.** Under cross-validation "
+        f"grouped by run, all {n['iotModels']} classifiers reach F1 = {n['iotGroupedFone']}, as does the "
+        f"published Random Forest. The per-run label also covers the {n['iotInactiveShare']} of fault rows on "
+        f"which, by the generator script, no fault acts, and only the nominal scenario is calibrated to real "
+        f"recordings: the middleware topic rate is {n['iotRateNominal']} Hz in every nominal row and at most "
+        f"{n['iotRateFaultMax']} Hz in every fault row, so one threshold on it gives the same F1. On the rows "
+        f"before calibration the same classifiers reach {n['iotRelabelUncalRunMin']} to "
+        f"{n['iotRelabelUncalRunMax']} with the per-run label (flagging every row: {n['iotFlagAllAnomalyFone']}), "
+        f"and {n['iotRelabelUncalRowMin']} to {n['iotRelabelUncalRowMax']} with labels set per row from the "
+        f"generator's fault windows. Severity is drawn as a scenario constant plus noise after the features, "
+        f"so no model of the features can exceed R2 = {n['iotSevEtaSq']} (best model {n['iotSevBest']}).",
+        f"- **Consistency check on two benchmarks with reported flaws.** The audit re-finds the CWRU "
+        f"structure (each of {n['cwruClasses']} classes backed by one physical bearing) and the Tennessee "
+        f"Eastman pre-onset copies, which bound the {n['teConditions']}-class test accuracy of every causal "
+        f"model at {n['teCausalAccTest']} and the binary F1 of every deterministic per-sample detector at "
+        f"{n['teFingerprintBinaryTest']} (flagging every row: {n['teFlagAllFone']}).",
+    ]
+
+    rows = [
+        ("SKAB v0.9",
+         f"anomaly by experiment: {sk['label_by_experiment']['n_pure']} pure / "
+         f"{sk['label_by_experiment']['n_mixed']} mixed (row-level label, right unit)",
+         "n/a (no continuous target)",
+         f"elapsed-time rule, bins chosen on other experiments: {n['skabNestedFone']} vs leaderboard best "
+         f"{n['skabBestPublished']}; flag-every-row {n['skabFlagAllFone']}; best tuned classifier on the "
+         f"sensors {n['skabTunedSensorsBest']}, on the sensors plus elapsed time {n['skabTunedTimeBest']}",
+         f"Label predicted by the protocol clock: {n['skabOnsetNearMark']} of {n['skabExperiments']} anomalies "
+         f"start within {n['skabTol']} s of {n['skabClockMark']} s. Schedule documented; consequence new."),
+        ("Robotic IoT (Zenodo 20346694)",
+         f"anomaly label by run: {n['iotPureRuns']} pure / {n['iotMixedRuns']} mixed; "
+         f"{n['iotInactiveShare']} of fault rows have no active fault",
+         f"severity by scenario: {n['iotSevEtaSq']} (ceiling, exact by the generator)",
+         f"danger (severity > {n['iotDangerThreshold']}) by scenario: {n['iotDangerOracle']}; "
+         f"anomaly 1 only through the calibration",
+         "Per-run label plus calibration of the nominal scenario only; one calibrated channel gives the "
+         "published F1. Cues documented; effect new."),
+        ("Tennessee Eastman, Rieth et al. 2017",
+         f"faultNumber by run: {t['label_by_run']['n_pure']:,} pure / {t['label_by_run']['n_mixed']} mixed; "
+         f"{n['teConflictShare']} of test rows in identical inputs with conflicting labels",
+         "n/a (no continuous target)",
+         f"{n['teConditions']}-class accuracy, causal models: {n['teCausalAccTest']} test / "
+         f"{n['teCausalAccTrain']} train ({n['teAccCeilTest']} from the pre-onset copies alone); binary F1, "
+         f"deterministic per-sample detectors: {n['teFingerprintBinaryTest']}, flag-every-row {n['teFlagAllFone']}",
+         "Run-level label also on the pre-onset rows, which copy fault-free rows. Reported; causal bound new."),
+        ("CWRU bearing, 12k drive end",
+         f"label by recording: {c['label_by_recording']['n_pure']} pure / {c['label_by_recording']['n_mixed']} "
+         f"mixed; classes backed by one bearing: {len(c['label_by_bearing']['labels_with_single_group'])} of "
+         f"{n['cwruClasses']}",
+         f"window RMS by recording: {n['cwruRmsEtaSq']} (fingerprint check, not a ceiling)",
+         f"fault-vs-normal by bearing: {n['cwruOracleFone']}",
+         "Label is the identity of the physical bearing; no split tests an unseen bearing. Known."),
+    ]
+    table = ["| Benchmark | Label-mixed groups | Eta squared | Oracle ceiling | Verdict |",
+             "|---|---|---|---|---|"] + ["| " + " | ".join(r) + " |" for r in rows]
+    notes = [
+        "",
+        f"Two more benchmarks, examined in the appendix of the paper. voraus-AD ({n['vorausSamples']} samples, "
+        f"label by sample {v['label_by_sample']['n_pure']:,} pure / {v['label_by_sample']['n_mixed']} mixed, the "
+        f"unit it is scored at): the configuration column `setting` alone separates the classes (sorted-sweep "
+        f"F1 {n['vorausSettingOracle']}), and among the {n['vorausNormalSamples']} normal samples the measured "
+        f"channels identify the setting with balanced accuracy {n['vorausSetMeasBalAcc']} (chance "
+        f"{n['vorausChance']}, p ≤ {n['vorausPFloorFrac']}); the settings lie in {n['vorausSettingBlocks']} "
+        f"contiguous blocks of sample ids, so setting and recording session cannot be told apart. SHAD "
+        f"({n['shadSeries']} series): no label shortcut confirmed (elapsed time chosen on other series scores "
+        f"F1 {n['shadTimeOut']} against {n['shadFlagAll']} for flagging every row), but on the first "
+        f"{n['shadEfMinutes']} minutes, before any failure, the event-free-row test separates the failure "
+        f"(test) series from the nominal (training) series with AUC {n['shadEfAuc']} "
+        f"(p ≤ {n['shadEfPFloorFrac']}).",
+    ]
+    check = (f"The check writes `results/iot_pipeline/check_against_earlier_draft.csv`: {counts.get('match', 0)} "
+             f"of {len(sh)} numbers match to the printed decimal, and each of the other "
+             f"{len(sh) - counts.get('match', 0)} carries the reason it differs (library numerics of at most "
+             f"0.0003, rounding inside the draft, or an error in the draft).")
+    return findings, table + notes, check
 
 
-def up4(x):
-    """A ceiling rounded up, as in the paper, so that 'cannot exceed x' stays true."""
-    return f"{math.ceil(x * 1e4 - 1e-9) / 1e4:.4f}"
+def fill(txt, tag, body):
+    start, end = f"<!-- {tag}:start -->", f"<!-- {tag}:end -->"
+    assert start in txt and end in txt, tag
+    head, rest = txt.split(start, 1)
+    return head + start + "\n" + body + "\n" + end + rest.split(end, 1)[1]
 
 
 def main():
-    rows = []
-    r = load("robotic_iot")
-    if r:
-        p, e, o = (r["per_run_anomaly_label_by_run"], r["severity_eta_squared_by_scenario"],
-                   r["danger_oracle_by_scenario"])
-        rows.append((
-            "Robotic IoT (Zenodo 20346694)",
-            f"anomaly label by run: {p['n_pure']} pure / {p['n_mixed']} mixed",
-            f"severity by scenario: {f4(e['eta_squared'])}",
-            f"severity > {r['danger_threshold']} by scenario: {up4(o['best_f1'])}",
-            "Label at the wrong unit (per run), and only the nominal scenario is calibrated; "
-            "severity and danger ceilings below 1 and exact by the generator, which draws "
-            "severity as a scenario constant plus noise after the features.",
-        ))
-    t, td = load("tep"), load("tep_details")
-    if t and td:
-        tr, te = t["splits"]["training"], t["splits"]["testing"]
-        rows.append((
-            "Tennessee Eastman, Rieth et al. 2017",
-            f"faultNumber by run: {te['label_by_run']['n_pure']} pure / "
-            f"{te['label_by_run']['n_mixed']} mixed; identical inputs with conflicting labels: "
-            f"{f4(te['exact_duplicates']['row_share_in_conflicting_inputs'])} of test rows",
-            "n/a (no continuous target)",
-            f"21-class accuracy bound for causal models {up4(td['testing']['causal_bound']['accuracy_bound_causal'])} "
-            f"test / {up4(td['training']['causal_bound']['accuracy_bound_causal'])} train "
-            f"({up4(te['ceiling_design_only']['multiclass_accuracy_ceiling'])} test from the pre-onset copies alone); "
-            f"binary F1 bound for any deterministic per-sample detector "
-            f"{up4(td['testing']['fingerprint_binary_bound']['binary_f1_bound_any_per_sample_function'])} test, "
-            f"flag-every-row {f4(te['ceiling_design_only']['binary_f1_flag_every_row'])}",
-            "Label at the wrong unit (per run, also on pre-onset rows, which are exact copies "
-            "of fault-free rows, and on some rows after onset); bounds below 1 for every causal model.",
-        ))
-    s, sc, st = load("skab"), load("skab_sensor_clock"), load("skab_supervised_tuned")
-    if s:
-        oog = {c["bin_width_s"]: c for c in s["clock_oracle_test_rows"]}[10]
-        rows.append((
-            "SKAB v0.9",
-            f"anomaly by experiment: {s['label_by_experiment']['n_pure']} pure / "
-            f"{s['label_by_experiment']['n_mixed']} mixed (row-level label, right unit)",
-            "n/a (no continuous target)",
-            f"clock-only oracle, leave-one-experiment-out: {f4(oog['leave_one_experiment_out_f1'])} "
-            f"vs leaderboard best {s['leaderboard_best_f1']}; flag-every-row "
-            f"{f4(s['f1_flag_every_test_row'])}" + (
-                f"; best tuned classifier on the sensors with the same labels "
-                f"{f4(max(v['pooled_f1'] for k, v in st['results'].items() if k.startswith('sensors_windowed|')))}"
-                f" (untuned {f4(sc['supervised_sensors_loeo_test_rows']['raw']['pooled_f1'])})" if sc and st else ""),
-            f"Label placed by the protocol clock: {s['anomaly_onset_s']['n_experiments_onset_within_2s_of_600']}"
-            f" of {s['n_experiments']} anomalies start within 2 s of 600 s after the recording starts.",
-        ))
-    c = load("cwru")
-    if c:
-        rows.append((
-            "CWRU bearing, 12k drive end, 10 classes",
-            f"label by recording: {c['label_by_recording']['n_pure']} pure / "
-            f"{c['label_by_recording']['n_mixed']} mixed; classes backed by one bearing: "
-            f"{len(c['label_by_bearing']['labels_with_single_group'])} of "
-            f"{c['label_by_bearing']['n_groups']}",
-            f"window RMS by recording: {f4(c['eta_squared_window_statistics']['rms']['by_recording'])} "
-            "(fingerprint check, not a ceiling)",
-            f"fault-vs-normal by bearing: {f4(c['fault_vs_normal_oracle_by_bearing']['best_f1'])}",
-            "Label is a property of the physical bearing and each class has one bearing, so "
-            "no split tests an unseen bearing; ceiling 1 is reachable by recognising it.",
-        ))
-    v, vs = load("voraus_metadata"), load("voraus_setting")
-
-    lines = ["# Audit summary", "",
-             "Generated by scripts/summarize.py from results/*.json.", "",
-             "| Benchmark | Label-mixed groups | Eta squared | Oracle ceiling | Verdict |",
-             "|---|---|---|---|---|"]
-    lines += ["| " + " | ".join(r) + " |" for r in rows]
-    if v:
-        lines += ["", f"Checked, not audited further: voraus-AD ({v['n_samples']} samples, "
-                  f"label by sample {v['label_by_sample']['n_pure']} pure / "
-                  f"{v['label_by_sample']['n_mixed']} mixed, which is the unit it is scored at; "
-                  f"sample ids are sorted into {v['category_blocks_along_sample_id']} category "
-                  f"blocks and the setting column alone separates the classes "
-                  f"(oracle F1 {f4(v['setting_oracle_f1'])}), so neither may be used as a "
-                  f"feature or a split key)."]
-        if vs:
-            a = vs["measured_channels"]
-            lines[-1] = lines[-1] + (
-                f" Among normal samples the measured channels identify the setting with balanced "
-                f"accuracy {a['balanced_accuracy']:.3f} (chance {vs['chance_balanced_accuracy']:.3f}, "
-                f"p {a['p_balanced_accuracy']:.3f}), but the settings lie in "
-                f"{vs['setting_blocks_along_sample_id']} contiguous blocks of sample ids, so setting "
-                f"and recording session cannot be told apart.")
+    findings, table, check = build(paper_macros())
+    lines = ["# Audit summary", "", "Generated by scripts/summarize.py; every number is a macro of paper/numbers.tex.",
+             "", "## Main findings", "", *findings, "", "## Results by benchmark", "", *table]
     (RES / "summary.md").write_text("\n".join(lines) + "\n")
     readme = ROOT / "README.md"
-    if readme.exists():
-        txt = readme.read_text()
-        start, end = "<!-- summary:start -->", "<!-- summary:end -->"
-        if start in txt and end in txt:
-            body = "\n".join(lines[4:])  # table and notes, without the title lines
-            head, rest = txt.split(start, 1)
-            txt = head + start + "\n" + body + "\n" + end + rest.split(end, 1)[1]
-            readme.write_text(txt)
+    txt = readme.read_text()
+    txt = fill(txt, "findings", "\n".join(findings))
+    txt = fill(txt, "summary", "\n".join(table))
+    txt = fill(txt, "check", check)
+    readme.write_text(txt)
     print("\n".join(lines))
 
 

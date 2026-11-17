@@ -1,4 +1,4 @@
-"""Model-free analyses of the course version: label structure, the severity generator,
+"""Model-free analyses of the pipeline: label structure, the severity generator,
 the two ceilings, the mutual-information check and the substitution experiments."""
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ def time_order(df: pd.DataFrame) -> pd.DataFrame:
     Every run holds two robots (robot_id), 600 rows each over the same 300 s at 2 Hz, so a
     run is two streams with identical timestamps. Timestamps also mix two string formats
     ("...:00Z" and "...:00.500000Z"), which do not sort correctly as text. Sorting by the
-    timestamp string, as the course notebook did, interleaves the two robots and misorders
+    timestamp string, as the earlier notebook did, interleaves the two robots and misorders
     half-second rows; the stream key is (run_id, robot_id) and time must be parsed.
     """
     t = pd.to_datetime(df["timestamp"], format="ISO8601")

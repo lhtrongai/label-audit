@@ -1,4 +1,4 @@
-"""Run-grouped splits and the CV harness that produces every course-version table.
+"""Run-grouped splits and the CV harness that produces every pipeline table.
 
 All reported results are five-fold StratifiedGroupKFold(shuffle=True, random_state=42)
 grouped by run_id; severity regression uses GroupKFold(5) because its target is
@@ -26,12 +26,12 @@ def folds(task: str, y: pd.Series, groups: pd.Series, n_splits: int = N_FOLDS,
           seed: int = SEED, strata: pd.Series | None = None) -> list[tuple[np.ndarray, np.ndarray]]:
     """Fold indices for a task; asserts that no run appears on both sides.
 
-    The course version used unshuffled GroupKFold for regression. On this benchmark that
+    An earlier version used unshuffled GroupKFold for regression. On this benchmark that
     happens to put exactly two runs of every scenario in each fold, because run ids cycle
     through the scenarios. Shuffled GroupKFold does not, and R2 then swings with the
     scenario mix of the test fold (0.52 to 0.90 per fold for the same model). Extra
     repeats (any seed other than 42) therefore stratify the run assignment by scenario
-    (pass strata) exactly, which keeps the course balance.
+    (pass strata) exactly, which keeps the original fold balance.
     """
     if task == "regression":
         if seed == SEED:
@@ -107,7 +107,7 @@ def run_cv(models: dict[str, Callable], X: pd.DataFrame, y: pd.Series,
 
 
 def summarize(fold_df: pd.DataFrame, metrics: list[str], sort_by: str) -> pd.DataFrame:
-    """Mean and population SD over folds (np.std, ddof=0, as in the course tables);
+    """Mean and population SD over folds (np.std, ddof=0, as in the pipeline tables);
     time is the total over folds."""
     g = fold_df.groupby("model", sort=False)
     parts = {}

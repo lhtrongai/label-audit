@@ -1,8 +1,31 @@
 # label-audit
 
+Code, results and audit package for *When Labels Encode the Experimental Design: An Audit
+for Grouped and Semi-Synthetic Benchmarks*.
+
+Benchmarks recorded from simulators, test rigs and scripted experiments come with a
+documented generator, and a model can score well by recognising that design rather than
+the event the label names, even under a correct grouped split. Two forms of this failure
+are checked here: a label set for a coarser unit than the row it is scored on, and a cue
+other than the event (the protocol clock, a calibration, the unit recorded) that predicts
+the label.
+
+## Main findings
+
+<!-- findings:start -->
+- **SKAB v0.9: the label is predicted by the protocol clock.** 29 of 34 anomalies start within 2 s of 600 s after the recording starts. A rule that reads only elapsed time, with time bins chosen on the labels of the other experiments, scores F1 0.9527 on the test rows and metric of the repository leaderboard, above every entry (best 0.78); the best classifier we tuned on the sensors with the same labels reaches 0.8711. The schedule is documented; what is new is its measured consequence.
+- **Robotic IoT benchmark (Zenodo 20346694): a per-run label plus calibration of the nominal scenario alone produce the published F1 of 1.000.** Under cross-validation grouped by run, all five classifiers reach F1 = 1.0, as does the published Random Forest. The per-run label also covers the 16.0% of fault rows on which, by the generator script, no fault acts, and only the nominal scenario is calibrated to real recordings: the middleware topic rate is 7.81 Hz in every nominal row and at most 2.49 Hz in every fault row, so one threshold on it gives the same F1. On the rows before calibration the same classifiers reach 0.9408 to 0.9508 with the per-run label (flagging every row: 0.9474), and 0.9877 to 0.9973 with labels set per row from the generator's fault windows. Severity is drawn as a scenario constant plus noise after the features, so no model of the features can exceed R2 = 0.9774 (best model 0.8424).
+- **Consistency check on two benchmarks with reported flaws.** The audit re-finds the CWRU structure (each of 10 classes backed by one physical bearing) and the Tennessee Eastman pre-onset copies, which bound the 21-class test accuracy of every causal model at 0.8351 and the binary F1 of every deterministic per-sample detector at 0.9948 (flagging every row: 0.9756).
+<!-- findings:end -->
+
+Every ceiling holds only for the information it is computed from (one row, or a row and
+the earlier rows of its run); the paper states it for each one.
+
+## The audit
+
 Three checks to run on a grouped or semi-synthetic benchmark before training anything.
-Each takes seconds, needs no model, and answers one question. A fourth, the event-free-row
-test, confirms a design cue with one classifier:
+Each takes seconds, needs no model, and flags a candidate. A fourth, the event-free-row
+test, confirms a design cue in the data with one classifier:
 
 | Check | Function | Question |
 |---|---|---|
@@ -11,17 +34,17 @@ test, confirms a design cue with one classifier:
 | Oracle F1 sweep | `oracle_f1_sweep(y, factor)` | What is the best F1 for an oracle that knows the factor and must label every row of a level the same way? The sweep over levels sorted by positive rate is exact. `oracle_f1_out_of_group` picks the levels on other groups. |
 | Event-free rows | `event_free_test(X, label, groups, event_free)` | Can the label be predicted on rows where, by the generator, no event acts? Out-of-group AUC against a null that swaps whole groups; above chance means a design cue. Take the rows of both classes at the same positions in their runs, or a drifting quantity creates a false cue. `Finding` records how each result was reached. |
 
-## Results on four benchmarks
+## Results by benchmark
 
 <!-- summary:start -->
 | Benchmark | Label-mixed groups | Eta squared | Oracle ceiling | Verdict |
 |---|---|---|---|---|
-| Robotic IoT (Zenodo 20346694) | anomaly label by run: 100 pure / 0 mixed | severity by scenario: 0.9774 | severity > 0.7 by scenario: 0.8805 | Label at the wrong unit (per run), and only the nominal scenario is calibrated; severity and danger ceilings below 1 and exact by the generator, which draws severity as a scenario constant plus noise after the features. |
-| Tennessee Eastman, Rieth et al. 2017 | faultNumber by run: 10500 pure / 0 mixed; identical inputs with conflicting labels: 0.1751 of test rows | n/a (no continuous target) | 21-class accuracy bound for causal models 0.8351 test / 0.9484 train (0.8413 test from the pre-onset copies alone); binary F1 bound for any deterministic per-sample detector 0.9948 test, flag-every-row 0.9756 | Label at the wrong unit (per run, also on pre-onset rows, which are exact copies of fault-free rows, and on some rows after onset); bounds below 1 for every causal model. |
-| SKAB v0.9 | anomaly by experiment: 0 pure / 34 mixed (row-level label, right unit) | n/a (no continuous target) | clock-only oracle, leave-one-experiment-out: 0.9542 vs leaderboard best 0.78; flag-every-row 0.6984; best tuned classifier on the sensors with the same labels 0.8711 (untuned 0.7929) | Label placed by the protocol clock: 29 of 34 anomalies start within 2 s of 600 s after the recording starts. |
-| CWRU bearing, 12k drive end, 10 classes | label by recording: 40 pure / 0 mixed; classes backed by one bearing: 10 of 10 | window RMS by recording: 0.9881 (fingerprint check, not a ceiling) | fault-vs-normal by bearing: 1.0000 | Label is a property of the physical bearing and each class has one bearing, so no split tests an unseen bearing; ceiling 1 is reachable by recognising it. |
+| SKAB v0.9 | anomaly by experiment: 0 pure / 34 mixed (row-level label, right unit) | n/a (no continuous target) | elapsed-time rule, bins chosen on other experiments: 0.9527 vs leaderboard best 0.78; flag-every-row 0.6984; best tuned classifier on the sensors 0.8711, on the sensors plus elapsed time 0.9426 | Label predicted by the protocol clock: 29 of 34 anomalies start within 2 s of 600 s. Schedule documented; consequence new. |
+| Robotic IoT (Zenodo 20346694) | anomaly label by run: 100 pure / 0 mixed; 16.0% of fault rows have no active fault | severity by scenario: 0.9774 (ceiling, exact by the generator) | danger (severity > 0.7) by scenario: 0.8805; anomaly 1 only through the calibration | Per-run label plus calibration of the nominal scenario only; one calibrated channel gives the published F1. Cues documented; effect new. |
+| Tennessee Eastman, Rieth et al. 2017 | faultNumber by run: 10,500 pure / 0 mixed; 17.51% of test rows in identical inputs with conflicting labels | n/a (no continuous target) | 21-class accuracy, causal models: 0.8351 test / 0.9484 train (0.8413 from the pre-onset copies alone); binary F1, deterministic per-sample detectors: 0.9948, flag-every-row 0.9756 | Run-level label also on the pre-onset rows, which copy fault-free rows. Reported; causal bound new. |
+| CWRU bearing, 12k drive end | label by recording: 40 pure / 0 mixed; classes backed by one bearing: 10 of 10 | window RMS by recording: 0.9881 (fingerprint check, not a ceiling) | fault-vs-normal by bearing: 1.0 | Label is the identity of the physical bearing; no split tests an unseen bearing. Known. |
 
-Checked, not audited further: voraus-AD (2122 samples, label by sample 2122 pure / 0 mixed, which is the unit it is scored at; sample ids are sorted into 13 category blocks and the setting column alone separates the classes (oracle F1 1.0000), so neither may be used as a feature or a split key). Among normal samples the measured channels identify the setting with balanced accuracy 0.999 (chance 0.200, p 0.020), but the settings lie in 5 contiguous blocks of sample ids, so setting and recording session cannot be told apart.
+Two more benchmarks, examined in the appendix of the paper. voraus-AD (2,122 samples, label by sample 2,122 pure / 0 mixed, the unit it is scored at): the configuration column `setting` alone separates the classes (sorted-sweep F1 1.0), and among the 1,367 normal samples the measured channels identify the setting with balanced accuracy 0.999 (chance 0.200, p ≤ 1/51); the settings lie in five contiguous blocks of sample ids, so setting and recording session cannot be told apart. SHAD (215 series): no label shortcut confirmed (elapsed time chosen on other series scores F1 0.257 against 0.217 for flagging every row), but on the first 30 minutes, before any failure, the event-free-row test separates the failure (test) series from the nominal (training) series with AUC 0.961 (p ≤ 1/51).
 <!-- summary:end -->
 
 ## Reproduce
@@ -50,6 +73,9 @@ python scripts/audit_cwru.py MAT_DIR     # files 97-100, 105-108, 118-121, 130-1
 # voraus-AD metadata only, read by HTTP range requests (CC BY-NC-SA 4.0)
 python scripts/check_voraus_metadata.py
 
+# SHAD, Scality High-dimensional Anomaly Detection benchmark (appendix)
+python -I scripts/audit_shad.py SHAD_REPOSITORY_FOLDER
+
 # confirmation steps (each writes one results/*.json)
 python scripts/skab_published_predictions.py PATH/SKAB   # published predictions, paired with the clock rule
 python scripts/skab_sensor_clock.py PATH/SKAB            # sensors and the clock, sensor classifier, common rows
@@ -60,37 +86,40 @@ python scripts/cwru_path.py MAT_DIR_12K MAT_DIR_48K      # 48 kHz acquisition pa
 python scripts/voraus_setting.py PATH/voraus-ad-dataset-100hz.parquet   # setting from the channels
 python scripts/audit_findings.py                         # one record per finding, read from results/
 
-python scripts/summarize.py              # results/summary.md and the table above
+python scripts/summarize.py              # results/summary.md and the generated parts of this README
 ```
 
-Data files are not redistributed here; each script states its source.
+Data files are not redistributed here; each script states its source. The code is under the MIT licence (`LICENSE`).
+
+The paper's numbers come from the same results: from `paper/`, run
+`python -I scripts/make_numbers.py .. generated/skab_schedule.json` to rewrite
+`numbers.tex` and `generated/`, and `python -I scripts/check_numbers.py --final` to find
+any number typed by hand. `scripts/summarize.py` reads the same macros, so the README and
+the paper print the same values.
 
 ## Robotic IoT case study
 
 The audit started from one benchmark: the Pilot-Real-Calibrated Indoor Robotic IoT
-Benchmark (Zenodo 20346694, CC BY 4.0; see `data/README.md`). Five very different
-models all score F1 = 1.0 on its anomaly label, and two design facts combine to give that
-score. The label is set per run, so it also marks the 16% of fault rows on which no fault
-acts, and only the nominal scenario is calibrated to the pilot recordings, so one
-calibrated channel (the middleware topic rate) separates every nominal row from every
-fault row. On the same rows before calibration the models score 0.94-0.95, about the score
-of flagging every row; with the label set per row from the generator's fault windows they
-score 0.986-0.998. On the per-timestamp danger label the best model scores 0.73.
-`robotic_iot/` holds the full modelling pipeline behind these numbers.
+Benchmark (Zenodo 20346694, CC BY 4.0; see `data/README.md`). Its findings are under Main
+findings above. `robotic_iot/` holds the modelling pipeline behind them: four tasks
+(anomaly, scenario, severity, and a per-timestamp danger label built for this study),
+five regressors and five classifiers, all under cross-validation grouped by run.
 
 | What | Command | Output |
 |---|---|---|
-| Every course-version result: CV tables for the four tasks, hold-out, ceilings, SQL, substitution experiments; ends by checking 323 numbers against the paper | `python scripts/reproduce_course.py` | `results/course/` |
-| Figures | run `notebooks/course_figures.ipynb` | `results/course/figures/` |
+| Every pipeline result: CV tables for the four tasks, hold-out, ceilings, SQL, substitution experiments; ends by checking every number printed in an earlier draft of the paper | `python scripts/reproduce_iot_pipeline.py` | `results/iot_pipeline/` |
+| Figures | run `notebooks/iot_figures.ipynb` | `results/iot_pipeline/figures/` |
 | History features (temporal windows) against the ceilings | `python scripts/temporal_window.py` | `results/temporal/` |
 | Corrected resampled t-tests for every comparison | `python scripts/paired_tests.py` | `results/paired/` |
 | Where the anomaly score comes from: one-feature rules, rows outside the fault windows against nominal rows, the five classifiers with per-run and per-row labels on the calibrated and the uncalibrated file | `python scripts/iot_provenance.py` | `results/iot_provenance/` |
 
 The first command downloads the dataset when it is missing and takes about 20 minutes on
 two CPU cores; fold results are cached, so later runs take a minute unless `--force` is
-given. The check writes `results/course/check_against_paper.csv`: 309 of 323 numbers
-match to the printed decimal, and each of the other 14 carries the reason it differs
-(library numerics of at most 0.0003, rounding inside the paper, or an error in the paper).
+given.
+
+<!-- check:start -->
+The check writes `results/iot_pipeline/check_against_earlier_draft.csv`: 309 of 323 numbers match to the printed decimal, and each of the other 14 carries the reason it differs (library numerics of at most 0.0003, rounding inside the draft, or an error in the draft).
+<!-- check:end -->
 
 Layout:
 
@@ -109,6 +138,6 @@ Three facts about the file that the code relies on:
   over the same 300 s, so time order is taken per `(run_id, robot_id)` from the parsed
   timestamp, never from the timestamp string;
 - `StratifiedGroupKFold` assigns runs differently from scikit-learn 1.8 on, so the
-  environment pins 1.7.2, under which the course folds reproduce;
+  environment pins 1.7.2, under which the pipeline folds reproduce;
 - only `normal_navigation` is calibrated to the real pilot recordings; the nine fault
   scenarios are not.

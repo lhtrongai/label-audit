@@ -3,7 +3,7 @@
 #
 # scikit-learn is pinned below 1.8 on purpose: from 1.8 on, StratifiedGroupKFold assigns
 # runs to folds differently (on the robotic IoT benchmark the danger-label positive rate
-# per fold becomes 24.8-25.2 % instead of 15.5-29.6 %), so the course-version numbers
+# per fold becomes 24.8-25.2 % instead of 15.5-29.6 %), so the pipeline numbers
 # only reproduce with the older algorithm. Versions 1.5.2, 1.6.1 and 1.7.2 give identical
 # folds.
 numpy==2.5.3

@@ -2,7 +2,7 @@
 
 A run holds two robot streams (robot_id) of 600 rows at 2 Hz. History features are
 computed inside each stream, in parsed-time order, from past and current rows only, and
-are returned in the original row order so the run-grouped folds of the course version
+are returned in the original row order so the run-grouped folds of the pipeline
 apply unchanged.
 """
 

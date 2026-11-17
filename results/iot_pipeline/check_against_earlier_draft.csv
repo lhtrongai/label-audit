@@ -3,7 +3,7 @@ per-run label: pure runs,100.0,100.0,match,
 per-run label: mixed runs,0.0,0.0,match,
 danger label: pure runs,60.0,60.0,match,
 danger label: mixed runs,40.0,40.0,match,
-median label changes in a mixed run,167.0,171.0,explained,"not reproducible as printed: the course notebook sorted rows by the timestamp string, which interleaves the two robots of a run and misorders half-second rows; the course output itself shows 167.5, not 167. Reproduced value counts changes in true time order per robot stream, summed per run."
+median label changes in a mixed run,167.0,171.0,explained,"not reproducible as printed: the earlier notebook sorted rows by the timestamp string, which interleaves the two robots of a run and misorders half-second rows; the earlier output itself shows 167.5, not 167. Reproduced value counts changes in true time order per robot stream, summed per run."
 danger positive rate (%),25.02,25.0167,match,
 generator emergency_stop: mu,0.9,0.90028,match,
 generator emergency_stop: sigma,0.035,0.03465,match,
@@ -156,14 +156,14 @@ substitution: danger F1 from true scenario,0.9054,0.905408,match,
 substitution: severity R2 direct (hold-out),0.7611,0.761112,match,
 substitution: severity R2 hard lookup,0.5886,0.588585,match,
 "substitution: corr(posterior lookup, LightGBM)",0.9798,0.979835,match,
-CV anomaly_per_run LogisticRegression Accuracy mean,1.0,1.0,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV anomaly_per_run LogisticRegression Accuracy SD,0.0,0.0,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV anomaly_per_run LogisticRegression Precision mean,1.0,1.0,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV anomaly_per_run LogisticRegression Precision SD,0.0,0.0,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV anomaly_per_run LogisticRegression Recall mean,1.0,1.0,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV anomaly_per_run LogisticRegression Recall SD,0.0,0.0,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV anomaly_per_run LogisticRegression F1 mean,1.0,1.0,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV anomaly_per_run LogisticRegression F1 SD,0.0,0.0,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+CV anomaly_per_run LogisticRegression Accuracy mean,1.0,1.0,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV anomaly_per_run LogisticRegression Accuracy SD,0.0,0.0,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV anomaly_per_run LogisticRegression Precision mean,1.0,1.0,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV anomaly_per_run LogisticRegression Precision SD,0.0,0.0,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV anomaly_per_run LogisticRegression Recall mean,1.0,1.0,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV anomaly_per_run LogisticRegression Recall SD,0.0,0.0,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV anomaly_per_run LogisticRegression F1 mean,1.0,1.0,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV anomaly_per_run LogisticRegression F1 SD,0.0,0.0,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
 CV anomaly_per_run RandomForest Accuracy mean,1.0,1.0,match,
 CV anomaly_per_run RandomForest Accuracy SD,0.0,0.0,match,
 CV anomaly_per_run RandomForest Precision mean,1.0,1.0,match,
@@ -202,12 +202,12 @@ CV severity LightGBM RMSE mean,0.0893,0.089304,match,
 CV severity LightGBM RMSE SD,0.0018,0.001751,match,
 CV severity LightGBM R2 mean,0.8424,0.842382,match,
 CV severity LightGBM R2 SD,0.0061,0.00606,match,
-CV severity RandomForest MAE mean,0.0518,0.05182,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV severity RandomForest MAE SD,0.0016,0.001563,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV severity RandomForest RMSE mean,0.0912,0.091145,explained,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV severity RandomForest RMSE SD,0.0025,0.002531,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV severity RandomForest R2 mean,0.8357,0.835743,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV severity RandomForest R2 SD,0.0092,0.009124,explained,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+CV severity RandomForest MAE mean,0.0518,0.05182,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV severity RandomForest MAE SD,0.0016,0.001563,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV severity RandomForest RMSE mean,0.0912,0.091145,explained,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV severity RandomForest RMSE SD,0.0025,0.002531,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV severity RandomForest R2 mean,0.8357,0.835743,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV severity RandomForest R2 SD,0.0092,0.009124,explained,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
 CV severity XGBoost MAE mean,0.0577,0.057678,match,
 CV severity XGBoost MAE SD,0.0014,0.001351,match,
 CV severity XGBoost RMSE mean,0.0925,0.092499,match,
@@ -250,14 +250,14 @@ CV scenario RandomForest Recall mean,0.9326,0.932578,match,
 CV scenario RandomForest Recall SD,0.009,0.009029,match,
 CV scenario RandomForest F1 mean,0.9283,0.928338,match,
 CV scenario RandomForest F1 SD,0.0076,0.007628,match,
-CV scenario LogisticRegression Accuracy mean,0.9258,0.925625,explained,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV scenario LogisticRegression Accuracy SD,0.013,0.013118,explained,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV scenario LogisticRegression Precision mean,0.9287,0.928582,explained,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV scenario LogisticRegression Precision SD,0.0091,0.009137,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV scenario LogisticRegression Recall mean,0.9285,0.92835,explained,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV scenario LogisticRegression Recall SD,0.0091,0.009145,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV scenario LogisticRegression F1 mean,0.9253,0.925152,explained,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV scenario LogisticRegression F1 SD,0.0089,0.008914,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+CV scenario LogisticRegression Accuracy mean,0.9258,0.925625,explained,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV scenario LogisticRegression Accuracy SD,0.013,0.013118,explained,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV scenario LogisticRegression Precision mean,0.9287,0.928582,explained,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV scenario LogisticRegression Precision SD,0.0091,0.009137,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV scenario LogisticRegression Recall mean,0.9285,0.92835,explained,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV scenario LogisticRegression Recall SD,0.0091,0.009145,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV scenario LogisticRegression F1 mean,0.9253,0.925152,explained,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV scenario LogisticRegression F1 SD,0.0089,0.008914,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
 CV scenario KNN Accuracy mean,0.9145,0.91455,match,
 CV scenario KNN Accuracy SD,0.0146,0.014594,match,
 CV scenario KNN Precision mean,0.9213,0.921335,match,
@@ -298,14 +298,14 @@ CV danger_per_timestamp KNN Recall mean,0.716,0.715999,match,
 CV danger_per_timestamp KNN Recall SD,0.0609,0.060898,match,
 CV danger_per_timestamp KNN F1 mean,0.7091,0.709097,match,
 CV danger_per_timestamp KNN F1 SD,0.0588,0.058799,match,
-CV danger_per_timestamp LogisticRegression Accuracy mean,0.8563,0.856317,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV danger_per_timestamp LogisticRegression Accuracy SD,0.0168,0.016844,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV danger_per_timestamp LogisticRegression Precision mean,0.7099,0.709935,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV danger_per_timestamp LogisticRegression Precision SD,0.101,0.100894,explained,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV danger_per_timestamp LogisticRegression Recall mean,0.7085,0.708533,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV danger_per_timestamp LogisticRegression Recall SD,0.0746,0.074576,match,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV danger_per_timestamp LogisticRegression F1 mean,0.7024,0.702512,explained,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
-CV danger_per_timestamp LogisticRegression F1 SD,0.0646,0.064404,explained,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded"
+CV danger_per_timestamp LogisticRegression Accuracy mean,0.8563,0.856317,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV danger_per_timestamp LogisticRegression Accuracy SD,0.0168,0.016844,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV danger_per_timestamp LogisticRegression Precision mean,0.7099,0.709935,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV danger_per_timestamp LogisticRegression Precision SD,0.101,0.100894,explained,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV danger_per_timestamp LogisticRegression Recall mean,0.7085,0.708533,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV danger_per_timestamp LogisticRegression Recall SD,0.0746,0.074576,match,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV danger_per_timestamp LogisticRegression F1 mean,0.7024,0.702512,explained,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
+CV danger_per_timestamp LogisticRegression F1 SD,0.0646,0.064404,explained,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded"
 "CV danger fold positive rate, min (%)",15.5,15.479,match,
 "CV danger fold positive rate, max (%)",29.6,29.633,match,
 gap of best severity R2 to eta squared,0.135,0.135011,match,
@@ -313,7 +313,7 @@ gap of best scenario macro-F1 to 1,0.063,0.062951,match,
 gap of best danger F1 to the oracle ceiling,0.1526,0.152581,match,
 "linear / best, severity (%)",95.4,95.404,match,
 "linear / baseline, severity (%)",95.6,95.607,match,
-"linear / best, scenario (%)",98.8,98.73,explained,"library numerics: differs from the course run by at most 0.0003; the course used the Colab library versions of July 2026, which are not recorded; carried into this ratio"
+"linear / best, scenario (%)",98.8,98.73,explained,"library numerics: differs from the earlier run by at most 0.0003; the earlier run used the Colab library versions of July 2026, which are not recorded; carried into this ratio"
 "linear / best, danger (%)",96.5,96.519,match,
 scenario best minus baseline,0.0103,0.010349,match,
 scenario spread over five models,0.0205,0.020569,explained,the paper computed this from values already rounded to 4 decimals (or 1 decimal for fold rates); the unrounded difference is shown
