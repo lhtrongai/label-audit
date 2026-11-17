@@ -9,9 +9,14 @@ from .diagnostics import (
     oracle_f1_out_of_group,
     oracle_f1_sweep,
 )
+from .event_free import EventFreeTest, Finding, event_free_test, findings_table
 from .fingerprint import row_fingerprint, update_fingerprint
 
 __all__ = [
+    "EventFreeTest",
+    "Finding",
+    "event_free_test",
+    "findings_table",
     "row_fingerprint",
     "update_fingerprint",
     "EtaSquared",
