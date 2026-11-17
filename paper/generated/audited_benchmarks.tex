@@ -1,0 +1,16 @@
+% Sinh tu dong boi scripts/make_numbers.py, khong sua tay
+\begin{tabular}{p{2.1cm}p{3.6cm}p{3.4cm}p{4.6cm}p{1.8cm}}
+\toprule
+Benchmark & Finding & Flagged by & Confirmed by & Outcome \\
+\midrule
+Robotic IoT & anomaly label set per run, also on rows where no fault acts & label\_mixed\_groups (label by run: 100 pure of 100) & event\_free\_test: AUC 1.000 (p 0.020) on the calibrated file, 0.516 (p 0.353) on the uncalibrated file & design artifact \\
+Robotic IoT & severity is the scenario default plus noise drawn after the features & eta\_squared (severity by scenario 0.9774) & residual R2 of LightGBM, random forest and kNN at most -0.0024; generator line 94 & design artifact \\
+Robotic IoT & danger is a per-row draw independent of every feature given the scenario & oracle\_f1\_sweep (danger by scenario 0.8804) & out-of-run oracle 0.8804 & design artifact \\
+SKAB & anomaly windows placed by the protocol clock & oracle\_f1\_sweep on elapsed-time bins (29 of 34 onsets within 2 s of 600 s) & elapsed-time rule pooled F1 0.9540, best published 0.7851, supervised sensors only 0.7951 & design artifact \\
+SKAB & two temperature channels encode elapsed time through drift & sensor-clock regression (elapsed-time R2 0.50 from standardized channels) & T2 alarm rate 97.7\% inside the scheduled window with no anomaly & design artifact \\
+Tennessee Eastman & pre-onset rows of faulty runs are exact copies of fault-free rows & row fingerprints (0.1751 of test rows in inputs with conflicting labels) & binary F1 bound 0.9947; best constructed detector 0.97568 against flag-every-row 0.97561 & design artifact \\
+CWRU & each class is one physical bearing, so the label is the bearing's identity & label\_mixed\_groups (classes backed by one bearing: 10 of 10) & nearest window from the same recording for 99.1\% of windows & design artifact \\
+CWRU & normal recordings come through the 48 kHz acquisition path & recording lengths (normal about four times a 12 kHz fault recording) & path AUC on fault recordings 0.998 after resampling; normal windows placed on the 48 kHz side: 0.0\% after resampling, 100.0\% at the stored rate & partial \\
+voraus-AD & the setting value alone separates anomalous from normal samples & oracle\_f1\_sweep (setting 1.0000) & balanced accuracy 0.999 on measured channels (chance 0.200, null max 0.206, p 0.020); the 5 settings of normal samples lie in 5 blocks of sample ids, so setting and recording session cannot be told apart & partial \\
+\bottomrule
+\end{tabular}

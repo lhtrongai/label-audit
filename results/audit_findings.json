@@ -1,0 +1,115 @@
+[
+ {
+  "benchmark": "Robotic IoT",
+  "finding": "anomaly label set per run, also on rows where no fault acts",
+  "flagged_by": "label_mixed_groups (label by run: 100 pure of 100)",
+  "auditor_choice": "read the generator for the fault windows, test the rows outside them",
+  "confirmed_by": "event_free_test: AUC 1.000 (p 0.020) on the calibrated file, 0.516 (p 0.353) on the uncalibrated file",
+  "outcome": "design artifact",
+  "evidence": {
+   "auc_calibrated": 1.0,
+   "p_calibrated": 0.0196078431372549,
+   "auc_uncalibrated": 0.5158083926009585,
+   "p_uncalibrated": 0.35294117647058826,
+   "flag_all_f1": 0.9473684210526315
+  }
+ },
+ {
+  "benchmark": "Robotic IoT",
+  "finding": "severity is the scenario default plus noise drawn after the features",
+  "flagged_by": "eta_squared (severity by scenario 0.9774)",
+  "auditor_choice": "report the ceiling and read the generator line that draws severity",
+  "confirmed_by": "residual R2 of LightGBM, random forest and kNN at most -0.0024; generator line 94",
+  "outcome": "design artifact",
+  "evidence": {
+   "eta_squared": 0.9773923161805073,
+   "residual_r2_max": -0.0023991789939663555
+  }
+ },
+ {
+  "benchmark": "Robotic IoT",
+  "finding": "danger is a per-row draw independent of every feature given the scenario",
+  "flagged_by": "oracle_f1_sweep (danger by scenario 0.8804)",
+  "auditor_choice": "report the ceiling",
+  "confirmed_by": "out-of-run oracle 0.8804",
+  "outcome": "design artifact",
+  "evidence": {
+   "oracle_f1": 0.8804301726749469,
+   "oracle_f1_out_of_run": 0.8804301726749469
+  }
+ },
+ {
+  "benchmark": "SKAB",
+  "finding": "anomaly windows placed by the protocol clock",
+  "flagged_by": "oracle_f1_sweep on elapsed-time bins (29 of 34 onsets within 2 s of 600 s)",
+  "auditor_choice": "compare every published prediction set with an elapsed-time rule on the same rows",
+  "confirmed_by": "elapsed-time rule pooled F1 0.9540, best published 0.7851, supervised sensors only 0.7951",
+  "outcome": "design artifact",
+  "evidence": {
+   "clock_rule_f1": 0.9541883798708874,
+   "clock_rule_f1_common_rows": 0.9540489936027461,
+   "best_published_common_rows": 0.7850555081127242
+  }
+ },
+ {
+  "benchmark": "SKAB",
+  "finding": "two temperature channels encode elapsed time through drift",
+  "flagged_by": "sensor-clock regression (elapsed-time R2 0.50 from standardized channels)",
+  "auditor_choice": "fit the leaderboard's detector on the anomaly-free recording",
+  "confirmed_by": "T2 alarm rate 97.7% inside the scheduled window with no anomaly",
+  "outcome": "design artifact",
+  "evidence": {
+   "elapsed_r2": 0.5034106723747083,
+   "anomaly_free_t2_window_alarm_rate": 0.9772151898734177
+  }
+ },
+ {
+  "benchmark": "Tennessee Eastman",
+  "finding": "pre-onset rows of faulty runs are exact copies of fault-free rows",
+  "flagged_by": "row fingerprints (0.1751 of test rows in inputs with conflicting labels)",
+  "auditor_choice": "report the exact per-sample bound and construct the best detector",
+  "confirmed_by": "binary F1 bound 0.9947; best constructed detector 0.97568 against flag-every-row 0.97561",
+  "outcome": "design artifact",
+  "evidence": {
+   "conflicting_share": 0.1750999007936508,
+   "startup_auc": 0.6672477916833333
+  }
+ },
+ {
+  "benchmark": "CWRU",
+  "finding": "each class is one physical bearing, so the label is the bearing's identity",
+  "flagged_by": "label_mixed_groups (classes backed by one bearing: 10 of 10)",
+  "auditor_choice": "look for near-copies between windows",
+  "confirmed_by": "nearest window from the same recording for 99.1% of windows",
+  "outcome": "design artifact",
+  "evidence": {
+   "nearest_same_recording": 0.9911953945140535
+  }
+ },
+ {
+  "benchmark": "CWRU",
+  "finding": "normal recordings come through the 48 kHz acquisition path",
+  "flagged_by": "recording lengths (normal about four times a 12 kHz fault recording)",
+  "auditor_choice": "hold the fault fixed and compare the two acquisition paths, then score the normal recordings",
+  "confirmed_by": "path AUC on fault recordings 0.998 after resampling; normal windows placed on the 48 kHz side: 0.0% after resampling, 100.0% at the stored rate",
+  "outcome": "partial",
+  "evidence": {
+   "path_auc": 0.9983983911513322,
+   "normal_48k_share_resampled": 0.0,
+   "normal_48k_share_native": 1.0
+  }
+ },
+ {
+  "benchmark": "voraus-AD",
+  "finding": "the setting value alone separates anomalous from normal samples",
+  "flagged_by": "oracle_f1_sweep (setting 1.0000)",
+  "auditor_choice": "test whether the channels identify the setting among normal samples",
+  "confirmed_by": "balanced accuracy 0.999 on measured channels (chance 0.200, null max 0.206, p 0.020); the 5 settings of normal samples lie in 5 blocks of sample ids, so setting and recording session cannot be told apart",
+  "outcome": "partial",
+  "evidence": {
+   "balanced_accuracy": 0.9985351110405671,
+   "p": 0.0196078431372549,
+   "setting_blocks_along_sample_id": 5
+  }
+ }
+]

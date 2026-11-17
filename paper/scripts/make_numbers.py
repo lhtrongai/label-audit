@@ -766,6 +766,38 @@ def main(audit, schedule_path):
              iotEfRunsNominal=str(ef["calibrated"]["before_window"]["groups_per_class"]["0"]),
              iotEfRunsFault=str(ef["calibrated"]["before_window"]["groups_per_class"]["1"]))
 
+    # CWRU: duong thu 48 kHz, giu loi co dinh (scripts/cwru_path.py)
+    cp = load("cwru_path.json")
+    for rate, rk in (("resampled_to_12k", "Res"), ("native_rate", "Nat")):
+        for feat, fk in (("log_band_power", "Pow"), ("spectral_shape", "Shape")):
+            r = cp[rate][feat]
+            m.update({f"cwruPath{rk}{fk}Auc": f(r["path_auc_fault_recordings"], 3),
+                      f"cwruPath{rk}{fk}NullQ": f(r["null_q95"], 3), f"cwruPath{rk}{fk}P": f(r["p"], 3),
+                      f"cwruPath{rk}{fk}Normal": pct(r["normal_windows_scored_48k_share"], 1)})
+    m.update(cwruPathRecTwelve=str(cp["recordings_12k_fault"]), cwruPathRecFortyEight=str(cp["recordings_48k_fault"]),
+             cwruPathPerms=str(cp["n_permutations"]), cwruPathSkipped=word(len(cp["skipped_48k"])))
+
+    # voraus-AD: setting tu kenh cam bien tren mau binh thuong (scripts/voraus_setting.py)
+    vs = load("voraus_setting.json")
+    m.update(vorausNormalSamples=thousands(vs["n_normal_samples"]), vorausSettings=word(len(vs["samples_per_setting"])),
+             vorausSettingBlocks=str(vs["setting_blocks_along_sample_id"]), vorausPerms=str(vs["n_permutations"]),
+             vorausChance=f(vs["chance_balanced_accuracy"], 3))
+    for name, k in (("all_channels", "All"), ("measured_channels", "Meas")):
+        r = vs[name]
+        m.update({f"vorausSet{k}BalAcc": f(r["balanced_accuracy"], 3), f"vorausSet{k}MacroFone": f(r["macro_f1"], 3),
+                  f"vorausSet{k}NullMax": f(r["null_balanced_accuracy_max"], 3), f"vorausSet{k}P": f(r["p_balanced_accuracy"], 3),
+                  f"vorausSet{k}Features": str(r["n_features"])})
+
+    # Bang moi benchmark da audit va ket qua (scripts/audit_findings.py)
+    af = load("audit_findings.json")
+    esc = lambda x: x.replace("%", "\\%").replace("_", "\\_")
+    rows = ["\\begin{tabular}{p{2.1cm}p{3.6cm}p{3.4cm}p{4.6cm}p{1.8cm}}", "\\toprule",
+            "Benchmark & Finding & Flagged by & Confirmed by & Outcome \\\\", "\\midrule"]
+    for r in af:
+        rows.append(" & ".join(esc(r[k]) for k in ("benchmark", "finding", "flagged_by", "confirmed_by", "outcome")) + " \\\\")
+    tables["audited_benchmarks"] = "\n".join(rows + ["\\bottomrule", "\\end{tabular}"])
+    m.update(auditBenchmarks=word(len({r["benchmark"] for r in af})), auditFindings=word(len(af)))
+
     # So test cua goi audit, dem tinh tu file test (khong chay code cua goi)
     import re
     src = open(os.path.join(audit, "tests", "test_diagnostics.py")).read()
