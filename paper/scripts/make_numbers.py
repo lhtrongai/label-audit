@@ -1013,6 +1013,16 @@ def main(audit, schedule_path):
         rows_mt.append(" & ".join(esc2(x) for x in (r["step"], fmt_model(r["model"]), r["split"], r["decision"])) + " \\\\")
     tables["model_table"] = "\n".join(rows_mt + ["\\bottomrule", "\\end{tabular}"])
 
+    # Danger: F1 gop out-of-fold so voi tran gop, va tran theo fold (scripts/iot_danger_pooled.py)
+    dp = load("iot_danger_pooled.json")
+    best = dp["best_pooled_model"]
+    m.update(iotDangerPooledBest=f(dp["models"][best]["pooled_oof_f1"]), iotDangerPooledBestModel=best,
+             iotDangerPooledCeil=up(dp["pooled_in_sample_ceiling"]), iotDangerPooledOracleOOF=f(dp["pooled_out_of_fold_oracle"]),
+             iotDangerFoldCeilMin=up(min(dp["fold_in_sample_ceilings"])), iotDangerFoldCeilMax=up(max(dp["fold_in_sample_ceilings"])),
+             iotDangerFoldsAbove=word(sum(v["folds_above_in_sample_ceiling"] for v in dp["models"].values())),
+             iotDangerFoldsTotal=word(len(dp["models"]) * len(dp["fold_in_sample_ceilings"])),
+             iotDangerPooledWorst=f(min(v["pooled_oof_f1"] for v in dp["models"].values())))
+
     # So test cua goi audit, dem tinh tu file test (khong chay code cua goi)
     import re
     src = open(os.path.join(audit, "tests", "test_diagnostics.py")).read()
