@@ -1023,6 +1023,19 @@ def main(audit, schedule_path):
              iotDangerFoldsTotal=word(len(dp["models"]) * len(dp["fold_in_sample_ceilings"])),
              iotDangerPooledWorst=f(min(v["pooled_oof_f1"] for v in dp["models"].values())))
 
+    # Phep hoan vi o san, chay lai 1.000 lan voi logistic regression (scripts/perm_floor_1000.py)
+    pf = load("perm_floor_1000.json")
+    B = pf["n_permutations"]
+    m.update(permThousand=thousands(B), permThousandFloor=f(1 / (B + 1), 4),
+             permThousandFloorFrac=f"\\ensuremath{{1/{thousands(B + 1)}}}")
+    for key, mk in (("iot_calibrated_before_window", "Iot"), ("cwru_path_resampled", "Cwru"), ("shad_first_30_minutes", "Shad")):
+        r = pf[key]
+        assert r["p_value"] == 1 / (B + 1)
+        m.update({f"perm{mk}Auc": f(r["auc"], 3), f"perm{mk}NullMax": f(r["null_max"], 3)})
+    rv = pf["voraus_setting_measured"]
+    assert rv["p_value"] == 1 / (B + 1)
+    m.update(permVorausBalAcc=f(rv["balanced_accuracy"], 3), permVorausNullMax=f(rv["null_max"], 3))
+
     # So test cua goi audit, dem tinh tu file test (khong chay code cua goi)
     import re
     src = open(os.path.join(audit, "tests", "test_diagnostics.py")).read()

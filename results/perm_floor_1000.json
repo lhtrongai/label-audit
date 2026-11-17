@@ -1,0 +1,57 @@
+{
+ "n_permutations": 1000,
+ "iot_calibrated_before_window": {
+  "auc": 1.0,
+  "null_mean": 0.4671664084200726,
+  "null_q95": 0.6355025239614175,
+  "p_value": 0.000999000999000999,
+  "n_permutations": 1000,
+  "n_rows": 10860,
+  "n_groups": 30,
+  "groups_per_class": {
+   "0": 10,
+   "1": 20
+  },
+  "design_cue": true,
+  "alpha": 0.05,
+  "null_max": 0.7747519535423216
+ },
+ "cwru_path_resampled": {
+  "auc": 0.9998434053963466,
+  "null_mean": 0.4999035252385883,
+  "null_q95": 0.6405327837769329,
+  "p_value": 0.000999000999000999,
+  "n_permutations": 1000,
+  "n_rows": 3880,
+  "n_groups": 70,
+  "groups_per_class": {
+   "0": 36,
+   "1": 34
+  },
+  "design_cue": true,
+  "alpha": 0.05,
+  "null_max": 0.7516815851544305
+ },
+ "shad_first_30_minutes": {
+  "auc": 0.9461396029955298,
+  "null_mean": 0.498724927810297,
+  "null_q95": 0.5740549742747495,
+  "p_value": 0.000999000999000999,
+  "n_permutations": 1000,
+  "n_rows": 6254,
+  "n_groups": 215,
+  "groups_per_class": {
+   "0": 83,
+   "1": 132
+  },
+  "design_cue": true,
+  "alpha": 0.05,
+  "null_max": 0.6597090453170643
+ },
+ "voraus_setting_measured": {
+  "balanced_accuracy": 0.9951893443381877,
+  "null_mean": 0.1997046848130034,
+  "null_max": 0.23548188166948075,
+  "p_value": 0.000999000999000999
+ }
+}
