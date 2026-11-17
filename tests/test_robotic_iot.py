@@ -1,5 +1,7 @@
 """Tests of the course pipeline on small synthetic frames with known answers (no dataset needed)."""
 
+import sys
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
@@ -202,3 +204,13 @@ def test_run_permutation_keeps_runs_whole():
         assert not (yp == y).all() and not (yp == 1 - y).all()
     with pytest.raises(ValueError):
         provenance.run_permutation_null(lambda yp: 0.0, np.r_[1, y[1:]], groups, 1)
+
+
+def test_generator_window_rows_and_bounds():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from iot_generator_audit import f1, window_rows
+
+    assert window_rows(90, 210) == {"before": 181, "inside": 239, "after": 180}
+    assert window_rows(135, 185) == {"before": 271, "inside": 99, "after": 230}
+    # nine fault scenarios of 600 rows against 600 nominal rows: flag-every-row F1 is 18/19
+    assert abs(f1(5400, 600, 0) - 18 / 19) < 1e-15

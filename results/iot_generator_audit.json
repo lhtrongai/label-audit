@@ -1,0 +1,139 @@
+{
+  "generator": "scripts/generate_synthetic_robotic_iot_dataset_full.py",
+  "severity_draw": {
+    "line": 94,
+    "code": "np.round(np.clip(scenario_desc[s][1]+rng.normal(0,0.035,n_per_run),0,1),3)"
+  },
+  "anomaly_label": {
+    "line": 94,
+    "code": "int(s!='normal_navigation')"
+  },
+  "make_arrays_lines": [
+    47,
+    79
+  ],
+  "make_arrays_reads_severity": false,
+  "make_arrays_call": {
+    "line": 88,
+    "code": "a=make_arrays(s,n_per_run)"
+  },
+  "default_severity": {
+    "normal_navigation": 0.0,
+    "obstacle_near": 0.45,
+    "network_delay": 0.55,
+    "packet_loss": 0.6,
+    "cpu_stress": 0.65,
+    "lidar_noise": 0.5,
+    "multi_robot_interference": 0.58,
+    "emergency_stop": 0.9,
+    "low_battery": 0.7,
+    "wheel_slip": 0.75
+  },
+  "fault_windows": {
+    "obstacle_near": {
+      "line": 60,
+      "code": "e=(t>90)&(t<210)",
+      "window_s": [
+        90.0,
+        210.0
+      ],
+      "rows_per_run": {
+        "before": 181,
+        "inside": 239,
+        "after": 180
+      }
+    },
+    "emergency_stop": {
+      "line": 72,
+      "code": "e=(t>135)&(t<185)",
+      "window_s": [
+        135.0,
+        185.0
+      ],
+      "rows_per_run": {
+        "before": 271,
+        "inside": 99,
+        "after": 230
+      }
+    }
+  },
+  "whole_run_fault_branches": [
+    {
+      "line": 61,
+      "scenario": "network_delay"
+    },
+    {
+      "line": 63,
+      "scenario": "packet_loss"
+    },
+    {
+      "line": 65,
+      "scenario": "cpu_stress"
+    },
+    {
+      "line": 67,
+      "scenario": "lidar_noise"
+    },
+    {
+      "line": 69,
+      "scenario": "multi_robot_interference"
+    },
+    {
+      "line": 73,
+      "scenario": "low_battery"
+    },
+    {
+      "line": 75,
+      "scenario": "wheel_slip"
+    }
+  ],
+  "integrated_states": {
+    "line": 77,
+    "code": "yaw=np.cumsum(...); x=np.cumsum(odom*np.cos(yaw)/sample_hz); y=np.cumsum(odom*np.sin(yaw)/sample_hz)"
+  },
+  "calibration": {
+    "file": "ros/calibration/calibrate_synthetic_with_real.py",
+    "maps_columns": 20,
+    "maps_severity_or_label": false,
+    "group_by_default": "scenario_name"
+  },
+  "anomaly_bounds_uncalibrated": {
+    "flag_every_row": 0.9473684210526315,
+    "before_window_rows_exchangeable": {
+      "rows_per_unit": 452,
+      "nominal_rows_per_unit": 600,
+      "f1_flag_them": 0.9473684210526315,
+      "f1_leave_them": 0.9563200618477
+    },
+    "all_fault_free_rows_exchangeable": {
+      "rows_per_unit": 862,
+      "f1_flag_them": 0.9473684210526315,
+      "f1_leave_them": 0.9132622257999597
+    },
+    "ceiling_if_only_before_rows_exchangeable": 0.9563200618477,
+    "ceiling_if_all_fault_free_rows_exchangeable": 0.9473684210526315
+  },
+  "runs_per_scenario": 10,
+  "robots": 2,
+  "severity_noise_sd": 0.035,
+  "ceilings": [
+    {
+      "ceiling": "severity R2 = eta squared by scenario",
+      "status": "exact upper bound by construction",
+      "reason": "severity is the scenario default plus i.i.d. noise drawn after the features and never mapped by the calibration, so it is independent of every feature, of every other row and of the run given the scenario; by the law of total variance no predictor exceeds the share explained by the scenario mean",
+      "reached_when": "the scenario is identified from the features"
+    },
+    {
+      "ceiling": "danger F1 = best set of scenarios flagged whole",
+      "status": "exact upper bound by construction",
+      "reason": "danger is the indicator that the same noise lifts severity above the threshold, so given the scenario it is a Bernoulli draw independent of every feature; the F1-optimal rule thresholds the per-scenario danger rate",
+      "reached_when": "the scenario is identified from the features"
+    },
+    {
+      "ceiling": "anomaly F1 = 1 and scenario macro-F1 = 1",
+      "status": "holds under a named condition",
+      "reason": "the label is set per run, and rows of obstacle_near and emergency_stop before the fault window are drawn exactly like nominal rows in the generator",
+      "reached_when": "the scenario-wise calibration makes those rows separable (the calibrated file); on the uncalibrated generator the per-run anomaly F1 is at most the value in ceiling_if_only_before_rows_exchangeable"
+    }
+  ]
+}

@@ -714,6 +714,23 @@ def main(audit, schedule_path):
     r = row("danger_per_timestamp", "scenario classifier + lookup", "XGBoost")
     m.update(iotTestLookupDiff=signed(r.mean_diff), iotTestLookupP=pval(r.p_holm))
 
+    # Dong generator ve severity, danger va cua so loi; tran nao dung theo cau truc (scripts/iot_generator_audit.py)
+    ga = load("iot_generator_audit.json")
+    win = ga["fault_windows"]
+    bd = ga["anomaly_bounds_uncalibrated"]
+    m.update(iotGenSevLine=str(ga["severity_draw"]["line"]), iotGenFeatLines=f"{ga['make_arrays_lines'][0]}--{ga['make_arrays_lines'][1]}",
+             iotGenCallLine=str(ga["make_arrays_call"]["line"]), iotGenNoiseSD=f"{ga['severity_noise_sd']:.3f}",
+             iotGenCalListedCols=str(ga["calibration"]["maps_columns"]), iotGenIntegratedLine=str(ga["integrated_states"]["line"]),
+             iotGenWholeRunFaults=word(len(ga["whole_run_fault_branches"])),
+             iotGenObstacleLine=str(win["obstacle_near"]["line"]), iotGenEstopLine=str(win["emergency_stop"]["line"]),
+             iotGenObstacleBefore=str(win["obstacle_near"]["rows_per_run"]["before"]),
+             iotGenObstacleAfter=str(win["obstacle_near"]["rows_per_run"]["after"]),
+             iotGenEstopBefore=str(win["emergency_stop"]["rows_per_run"]["before"]),
+             iotGenEstopAfter=str(win["emergency_stop"]["rows_per_run"]["after"]),
+             iotGenFlagAll=f(bd["flag_every_row"]), iotGenCeilBefore=up(bd["ceiling_if_only_before_rows_exchangeable"]),
+             iotGenCeilAll=up(bd["ceiling_if_all_fault_free_rows_exchangeable"]))
+    assert abs(bd["flag_every_row"] - pv["flag_all_f1_per_run"]) < 1e-12
+
     # So test cua goi audit, dem tinh tu file test (khong chay code cua goi)
     import re
     src = open(os.path.join(audit, "tests", "test_diagnostics.py")).read()
