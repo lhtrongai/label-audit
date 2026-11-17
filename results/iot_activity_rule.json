@@ -1,0 +1,613 @@
+{
+ "label_source": "robotic_iot.temporal.fault_active (generator windows)",
+ "streams_per_scenario": 20,
+ "inactive_fault_rows": 17240,
+ "inactive_fault_rows_from_windows": 17240,
+ "fault_rows": 108000,
+ "generator_active_steps": {
+  "emergency_stop": {
+   "first": 271,
+   "last": 369,
+   "n": 99
+  },
+  "obstacle_near": {
+   "first": 181,
+   "last": 419,
+   "n": 239
+  }
+ },
+ "data_rule_by_threshold": {
+  "3": {
+   "cpu_stress": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "network_delay": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "packet_loss": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "multi_robot_interference": {
+    "first": 0,
+    "last": 599,
+    "n_active": 597,
+    "share": 0.995,
+    "matches_generator": false
+   },
+   "wheel_slip": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "low_battery": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "lidar_noise": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "emergency_stop": {
+    "first": 271,
+    "last": 369,
+    "n_active": 99,
+    "share": 0.165,
+    "matches_generator": true
+   },
+   "obstacle_near": {
+    "first": 39,
+    "last": 586,
+    "n_active": 247,
+    "share": 0.4116666666666667,
+    "matches_generator": false
+   }
+  },
+  "4": {
+   "cpu_stress": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "network_delay": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "packet_loss": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "multi_robot_interference": {
+    "first": 0,
+    "last": 599,
+    "n_active": 578,
+    "share": 0.9633333333333334,
+    "matches_generator": false
+   },
+   "wheel_slip": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "low_battery": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "lidar_noise": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "emergency_stop": {
+    "first": 271,
+    "last": 369,
+    "n_active": 99,
+    "share": 0.165,
+    "matches_generator": true
+   },
+   "obstacle_near": {
+    "first": 181,
+    "last": 419,
+    "n_active": 239,
+    "share": 0.3983333333333333,
+    "matches_generator": true
+   }
+  },
+  "5": {
+   "cpu_stress": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "network_delay": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "packet_loss": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "multi_robot_interference": {
+    "first": 2,
+    "last": 599,
+    "n_active": 487,
+    "share": 0.8116666666666666,
+    "matches_generator": false
+   },
+   "wheel_slip": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "low_battery": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "lidar_noise": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "emergency_stop": {
+    "first": 271,
+    "last": 369,
+    "n_active": 99,
+    "share": 0.165,
+    "matches_generator": true
+   },
+   "obstacle_near": {
+    "first": 181,
+    "last": 419,
+    "n_active": 239,
+    "share": 0.3983333333333333,
+    "matches_generator": true
+   }
+  },
+  "6": {
+   "cpu_stress": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "network_delay": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "packet_loss": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "multi_robot_interference": {
+    "first": 2,
+    "last": 599,
+    "n_active": 309,
+    "share": 0.515,
+    "matches_generator": false
+   },
+   "wheel_slip": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "low_battery": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "lidar_noise": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "emergency_stop": {
+    "first": 271,
+    "last": 369,
+    "n_active": 99,
+    "share": 0.165,
+    "matches_generator": true
+   },
+   "obstacle_near": {
+    "first": 181,
+    "last": 419,
+    "n_active": 239,
+    "share": 0.3983333333333333,
+    "matches_generator": true
+   }
+  },
+  "7": {
+   "cpu_stress": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "network_delay": {
+    "first": 0,
+    "last": 599,
+    "n_active": 596,
+    "share": 0.9933333333333333,
+    "matches_generator": false
+   },
+   "packet_loss": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "multi_robot_interference": {
+    "first": 6,
+    "last": 599,
+    "n_active": 153,
+    "share": 0.255,
+    "matches_generator": false
+   },
+   "wheel_slip": {
+    "first": 0,
+    "last": 599,
+    "n_active": 595,
+    "share": 0.9916666666666667,
+    "matches_generator": false
+   },
+   "low_battery": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "lidar_noise": {
+    "first": 0,
+    "last": 599,
+    "n_active": 597,
+    "share": 0.995,
+    "matches_generator": false
+   },
+   "emergency_stop": {
+    "first": 271,
+    "last": 369,
+    "n_active": 99,
+    "share": 0.165,
+    "matches_generator": true
+   },
+   "obstacle_near": {
+    "first": 181,
+    "last": 419,
+    "n_active": 239,
+    "share": 0.3983333333333333,
+    "matches_generator": true
+   }
+  },
+  "8": {
+   "cpu_stress": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "network_delay": {
+    "first": 0,
+    "last": 599,
+    "n_active": 574,
+    "share": 0.9566666666666667,
+    "matches_generator": false
+   },
+   "packet_loss": {
+    "first": 0,
+    "last": 599,
+    "n_active": 594,
+    "share": 0.99,
+    "matches_generator": false
+   },
+   "multi_robot_interference": {
+    "first": 6,
+    "last": 599,
+    "n_active": 69,
+    "share": 0.115,
+    "matches_generator": false
+   },
+   "wheel_slip": {
+    "first": 0,
+    "last": 599,
+    "n_active": 573,
+    "share": 0.955,
+    "matches_generator": false
+   },
+   "low_battery": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "lidar_noise": {
+    "first": 0,
+    "last": 599,
+    "n_active": 577,
+    "share": 0.9616666666666667,
+    "matches_generator": false
+   },
+   "emergency_stop": {
+    "first": 271,
+    "last": 369,
+    "n_active": 99,
+    "share": 0.165,
+    "matches_generator": true
+   },
+   "obstacle_near": {
+    "first": 181,
+    "last": 419,
+    "n_active": 239,
+    "share": 0.3983333333333333,
+    "matches_generator": true
+   }
+  },
+  "9": {
+   "cpu_stress": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "network_delay": {
+    "first": 0,
+    "last": 598,
+    "n_active": 478,
+    "share": 0.7966666666666666,
+    "matches_generator": false
+   },
+   "packet_loss": {
+    "first": 0,
+    "last": 599,
+    "n_active": 564,
+    "share": 0.94,
+    "matches_generator": false
+   },
+   "multi_robot_interference": {
+    "first": 33,
+    "last": 557,
+    "n_active": 30,
+    "share": 0.05,
+    "matches_generator": false
+   },
+   "wheel_slip": {
+    "first": 0,
+    "last": 599,
+    "n_active": 481,
+    "share": 0.8016666666666666,
+    "matches_generator": false
+   },
+   "low_battery": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "lidar_noise": {
+    "first": 0,
+    "last": 599,
+    "n_active": 512,
+    "share": 0.8533333333333334,
+    "matches_generator": false
+   },
+   "emergency_stop": {
+    "first": 271,
+    "last": 369,
+    "n_active": 99,
+    "share": 0.165,
+    "matches_generator": true
+   },
+   "obstacle_near": {
+    "first": 181,
+    "last": 419,
+    "n_active": 239,
+    "share": 0.3983333333333333,
+    "matches_generator": true
+   }
+  },
+  "10": {
+   "cpu_stress": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "network_delay": {
+    "first": 0,
+    "last": 598,
+    "n_active": 342,
+    "share": 0.57,
+    "matches_generator": false
+   },
+   "packet_loss": {
+    "first": 0,
+    "last": 599,
+    "n_active": 484,
+    "share": 0.8066666666666666,
+    "matches_generator": false
+   },
+   "multi_robot_interference": {
+    "first": 33,
+    "last": 543,
+    "n_active": 13,
+    "share": 0.021666666666666667,
+    "matches_generator": false
+   },
+   "wheel_slip": {
+    "first": 0,
+    "last": 598,
+    "n_active": 344,
+    "share": 0.5733333333333334,
+    "matches_generator": false
+   },
+   "low_battery": {
+    "first": 0,
+    "last": 599,
+    "n_active": 600,
+    "share": 1.0,
+    "matches_generator": true
+   },
+   "lidar_noise": {
+    "first": 0,
+    "last": 599,
+    "n_active": 415,
+    "share": 0.6916666666666667,
+    "matches_generator": false
+   },
+   "emergency_stop": {
+    "first": 271,
+    "last": 369,
+    "n_active": 99,
+    "share": 0.165,
+    "matches_generator": true
+   },
+   "obstacle_near": {
+    "first": 181,
+    "last": 419,
+    "n_active": 239,
+    "share": 0.3983333333333333,
+    "matches_generator": true
+   }
+  }
+ },
+ "windowed_match_every_threshold": false,
+ "whole_run_match_every_threshold": {
+  "cpu_stress": true,
+  "network_delay": false,
+  "packet_loss": false,
+  "multi_robot_interference": false,
+  "wheel_slip": false,
+  "low_battery": true,
+  "lidar_noise": false
+ },
+ "danger_rows_by_scenario": {
+  "cpu_stress": {
+   "rows": 12000,
+   "danger_rows": 937,
+   "runs_with_danger": 10,
+   "runs": 10
+  },
+  "emergency_stop": {
+   "rows": 12000,
+   "danger_rows": 12000,
+   "runs_with_danger": 10,
+   "runs": 10
+  },
+  "lidar_noise": {
+   "rows": 12000,
+   "danger_rows": 0,
+   "runs_with_danger": 0,
+   "runs": 10
+  },
+  "low_battery": {
+   "rows": 12000,
+   "danger_rows": 5992,
+   "runs_with_danger": 10,
+   "runs": 10
+  },
+  "multi_robot_interference": {
+   "rows": 12000,
+   "danger_rows": 0,
+   "runs_with_danger": 0,
+   "runs": 10
+  },
+  "network_delay": {
+   "rows": 12000,
+   "danger_rows": 0,
+   "runs_with_danger": 0,
+   "runs": 10
+  },
+  "normal_navigation": {
+   "rows": 12000,
+   "danger_rows": 0,
+   "runs_with_danger": 0,
+   "runs": 10
+  },
+  "obstacle_near": {
+   "rows": 12000,
+   "danger_rows": 0,
+   "runs_with_danger": 0,
+   "runs": 10
+  },
+  "packet_loss": {
+   "rows": 12000,
+   "danger_rows": 20,
+   "runs_with_danger": 10,
+   "runs": 10
+  },
+  "wheel_slip": {
+   "rows": 12000,
+   "danger_rows": 11071,
+   "runs_with_danger": 10,
+   "runs": 10
+  }
+ }
+}
