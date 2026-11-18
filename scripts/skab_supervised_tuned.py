@@ -124,7 +124,7 @@ def main(skab: str, only: list[str] | None = None, families: list[str] | None = 
             res["grid_index_counts"] = {int(k): int(v) for k, v in res["grid_index_counts"].items()}
             res["threshold_counts"] = {str(k): int(v) for k, v in res["threshold_counts"].items()}
             out["results"][f"{set_name}|{family}"] = res
-            # luu du doan tung dong de so sanh co ghep cap (vd bootstrap theo experiment)
+            # keep the per-row predictions for paired comparisons (for example a bootstrap by experiment)
             keys = d.loc[test, ["experiment", "row_in_file"]].reset_index(drop=True)
             keys.assign(pred=pred).to_csv(ROOT / "results" / f"skab_supervised_tuned_pred_{set_name}_{family}.csv",
                                           index=False)

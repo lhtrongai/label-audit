@@ -41,13 +41,13 @@ from audit_skab import load  # noqa: E402
 from skab_published_predictions import LEADERBOARD_FILES, clock_rule, f1, read_predictions  # noqa: E402
 from robotic_iot.paired_tests import corrected_t  # noqa: E402
 
-SCHEDULE_S = (600.0, 1020.0)   # phut 10 den phut 17 theo lich da cong bo
+SCHEDULE_S = (600.0, 1020.0)   # minute 10 to minute 17 of the documented schedule
 N_BOOT = 10_000
 TUNED = "skab_supervised_tuned_pred_sensors_windowed_RandomForest.csv"
 
 
 def pooled_boot(y, preds: dict, exp, rng_seed=0):
-    """Bootstrap theo experiment cua F1 gop; tra ve mang (N_BOOT,) cho moi bo du doan."""
+    """Bootstrap of the pooled F1 by experiment; returns an array (N_BOOT,) for each prediction set."""
     exps = np.unique(exp)
     idx = {e: np.flatnonzero(exp == e) for e in exps}
     stats_ = {k: (np.array([(p[idx[e]] & y[idx[e]]).sum() for e in exps]),
@@ -66,7 +66,7 @@ def main(skab: str) -> dict:
     el = sub["elapsed_s"].to_numpy()
     out = {"schedule_window_s": list(SCHEDULE_S), "test_rows": int(len(sub)), "experiments": int(len(np.unique(exp)))}
 
-    # 1. luat doc tu lich da cong bo
+    # 1. rule read off the documented schedule
     sched = ((el >= SCHEDULE_S[0]) & (el < SCHEDULE_S[1])).astype(int)
     out["schedule_rule_pooled_f1"] = f1(y, sched)
     out["flag_every_row_pooled_f1"] = f1(y, np.ones_like(y))
@@ -83,7 +83,7 @@ def main(skab: str) -> dict:
     out["common_rows"] = int(common.sum())
     out["schedule_rule_common_rows_f1"] = f1(y[common], sched[common])
 
-    # 2. luat elapsed-time chinh (be rong chon trong tung fold), dung lai be rong da ghi
+    # 2. main elapsed-time rule (width chosen inside each fold), reusing the recorded widths
     widths = {k: v["width_s"] for k, v in
               json.loads((ROOT / "results" / "skab_nested_controls.json").read_text())["nested"]["per_experiment"].items()}
     nested = np.zeros_like(y)
@@ -104,7 +104,7 @@ def main(skab: str) -> dict:
                                  "wilcoxon_p": float(stats.wilcoxon(diff).pvalue),
                                  "experiments_rule_better": int((diff > 0).sum())}
 
-    # 3. luat tru classifier cam bien tot nhat, bootstrap theo experiment
+    # 3. rule minus the best sensor classifier, bootstrap by experiment
     tuned = pd.read_csv(ROOT / "results" / TUNED)
     key = sub[["experiment", "row_in_file"]].astype({"experiment": str})
     tuned = key.merge(tuned.astype({"experiment": str}), on=["experiment", "row_in_file"], how="left")

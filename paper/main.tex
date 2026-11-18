@@ -1,11 +1,11 @@
 \documentclass[10pt]{article}
-% PDF an danh: khong ghi ngay tao, ID trailer va metadata cua PDF nhung vao
+% Anonymous PDF: no creation date, trailer ID or metadata of embedded PDFs
 \pdfinfoomitdate=1
 \pdftrailerid{}
 \pdfsuppressptexinfo=-1
 \usepackage{tmlr}
-% Ban camera-ready: \usepackage[accepted]{tmlr}
-% Ban preprint (bo ten TMLR, hien tac gia): \usepackage[preprint]{tmlr}
+% Camera-ready version: \usepackage[accepted]{tmlr}
+% Preprint (no TMLR name, authors shown): \usepackage[preprint]{tmlr}
 
 \input{math_commands.tex}
 
@@ -18,7 +18,7 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{hyperref}
-% Link to mau chu thay vi khung quanh link (khung mac dinh cua hyperref)
+% Links as coloured text instead of hyperref's default frames
 \hypersetup{colorlinks=true, linkcolor=blue!50!black, citecolor=blue!50!black, urlcolor=blue!50!black}
 \usepackage{url}
 \usepackage{listings}
@@ -28,9 +28,9 @@
 
 \input{numbers.tex}
 
-% Cho trong co danh dau; check_numbers.py se bao loi neu con sot khi nop
+% Marked placeholder; check_numbers.py reports any left at submission
 \newcommand{\pending}[1]{{\color{red}\textbf{[PENDING:} #1\textbf{]}}}
-% Link repo an danh cho ban nop
+% Anonymized repository link for the submission
 \newcommand{\AnonRepoURL}{\url{https://anonymous.4open.science/r/label-audit-2B7E}}
 \newcommand{\AnonRepo}{Anonymized code, results and audit package: \AnonRepoURL.}
 
@@ -38,7 +38,7 @@
 
 \title{When Labels Encode the Experimental Design:\\An Audit for Grouped and Semi-Synthetic Benchmarks}
 
-% Ban nop phai an danh. Ban camera-ready: tac gia dau va tac gia lien he.
+% The submission must be anonymous. Camera-ready version: first and corresponding author.
 \author{\name Anonymous authors \email anonymous@example.com \\
       \addr Paper under double-blind review}
 
@@ -60,7 +60,7 @@
 \input{sections/discussion}
 \input{sections/conclusion}
 
-% Acknowledgements chi them o ban camera-ready (ban nop an danh).
+% Acknowledgements only in the camera-ready version (the submission is anonymous).
 
 \bibliography{references}
 \bibliographystyle{tmlr}

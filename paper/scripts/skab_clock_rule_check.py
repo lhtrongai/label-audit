@@ -1,4 +1,4 @@
-# Tai lap gan dung rule chi doc dong ho (khong doc sensor), leave-one-experiment-out
+# Approximate re-implementation of the clock-only rule (no sensors), leave-one-experiment-out
 import sys, os, glob
 import numpy as np, pandas as pd
 root = sys.argv[1]; width = float(sys.argv[2])
@@ -24,4 +24,4 @@ for e in D.exp.unique():
     S = best_cells(tr)
     pred = te.cell.isin(S).values; y = te.y.values
     TP += (pred & (y == 1)).sum(); FP += (pred & (y == 0)).sum(); FN += (~pred & (y == 1)).sum()
-print('do rong bin', width, 'F1 gop tren dong test', 2 * TP / (2 * TP + FP + FN))
+print('bin width', width, 'pooled F1 on the test rows', 2 * TP / (2 * TP + FP + FN))

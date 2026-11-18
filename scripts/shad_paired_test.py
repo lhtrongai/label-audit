@@ -73,7 +73,7 @@ def cells(test: pd.DataFrame) -> dict[str, pd.Series]:
 
 
 def out_of_group(y: np.ndarray, cell: pd.Series, groups: np.ndarray, seed: int):
-    """Cung fold voi label_audit.oracle_f1_out_of_group; tra ve du doan va diem tung fold."""
+    """Same folds as label_audit.oracle_f1_out_of_group; returns the predictions and the score of each fold."""
     kf = GroupKFold(n_splits=N_SPLITS, shuffle=True, random_state=seed)
     pred = np.zeros(len(y), dtype=int)
     folds = []
@@ -96,7 +96,7 @@ def main(repo: str) -> dict:
            "n_boot": N_BOOT, "alpha": ALPHA, "flag_all_f1": f1(y, np.ones_like(y)), "rules": {}}
     rng = np.random.default_rng(0)
     boot = rng.integers(0, len(series), size=(N_BOOT, len(series)))
-    # dem theo series cho flag-all, dung chung cho moi luat
+    # per-series counts for flag-all, shared by every rule
     pos = np.array([y[idx[s]].sum() for s in series])
     n = np.array([len(idx[s]) for s in series])
     for name, cell in cells(test).items():
@@ -108,7 +108,7 @@ def main(repo: str) -> dict:
                 pred0 = pred
         fd = pd.DataFrame(folds)
         t = corrected_t(fd["f1_rule"] - fd["f1_flag_all"], fd["n_train"], fd["n_test"])
-        # hieu ung tren fold da bao cao (lan lap 0), bootstrap theo series
+        # effect on the reported folds (repetition 0), bootstrap by series
         tp = np.array([(pred0[idx[s]] & y[idx[s]]).sum() for s in series])
         fl = np.array([pred0[idx[s]].sum() for s in series])
         pooled_rule = 2 * tp.sum() / (fl.sum() + pos.sum())
@@ -116,7 +116,7 @@ def main(repo: str) -> dict:
         b_rule = 2 * tp[boot].sum(1) / (fl[boot].sum(1) + pos[boot].sum(1))
         b_all = 2 * pos[boot].sum(1) / (n[boot].sum(1) + pos[boot].sum(1))
         gain = b_rule - b_all
-        # F1 tung series, luat so voi flag-all tren cung series (lan lap 0)
+        # F1 of each series, the rule against flag-all on the same series (repetition 0)
         f_rule_s = np.array([f1(y[idx[s]], pred0[idx[s]]) for s in series])
         f_all_s = np.array([f1(y[idx[s]], np.ones(len(idx[s]), dtype=int)) for s in series])
         out["rules"][name] = {

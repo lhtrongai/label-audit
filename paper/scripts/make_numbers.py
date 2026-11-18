@@ -1,13 +1,13 @@
-"""Sinh numbers.tex va cac bang trong generated/ tu ket qua da commit.
+"""Write numbers.tex and the tables in generated/ from the committed results.
 
-Moi so trong bai lay tu macro cua numbers.tex. So do bai nay tinh ra doc tu
-label-audit/results; so trich tu bai khac (leaderboard SKAB, descriptor, Kapoor va
-Narayanan, Huang va Yang) nam trong CITED ben duoi, moi dong ghi nguon.
+Every number in the paper comes from a macro in numbers.tex. Numbers computed by this paper
+are read from label-audit/results; numbers quoted from other work (the SKAB leaderboard, the
+descriptor, Kapoor and Narayanan, Huang and Yang) are in CITED below, each with its source.
 
-Cach chay (tu thu muc paper):
-    python -I scripts/make_numbers.py <thu muc repo label-audit> generated/skab_schedule.json
+Usage (from the paper folder):
+    python -I scripts/make_numbers.py <label-audit repository folder> generated/skab_schedule.json
 
-Dau ra: numbers.tex, generated/*.tex
+Output: numbers.tex, generated/*.tex
 """
 import json
 import os
@@ -18,16 +18,16 @@ import pandas as pd
 WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven",
          8: "eight", 9: "nine", 10: "ten"}
 
-# So trich dan, khong do bai nay tinh. Nguon ghi ben canh.
+# Quoted numbers, not computed by this paper. Each source is noted beside it.
 CITED = {
-    # Kapoor va Narayanan 2023, Patterns: so loai leakage va so cau hoi cua model info sheet
+    # Kapoor and Narayanan 2023, Patterns: number of leakage types and of questions in the model info sheet
     "kapoorTypes": "eight",
     "kapoorQuestions": "21",
-    # Huang va Yang 2026, arXiv 2609.02140: so benchmark entry va khoang tran balanced accuracy
+    # Huang and Yang 2026, arXiv 2609.02140: number of benchmark entries and range of balanced-accuracy ceilings
     "huangEntries": "14",
     "huangCeilLow": "0.56",
     "huangCeilHigh": "0.76",
-    # Aggul 2026, Data 11(7):165: thiet ke bo du lieu va baseline cong bo
+    # Aggul 2026, Data 11(7):165: dataset design and published baseline
     "iotColumns": "38",
     "iotRateHz": "2",
     "iotScenarios": "ten",
@@ -36,8 +36,8 @@ CITED = {
     "iotWarmupSeconds": "30",
     "iotBaselineRsq": "0.8406",
     "iotBaselineMacroFone": "0.9267",
-    # Aggul 2026, muc baseline: Random Forest, giu lai hai run cuoi cua moi kich ban lam
-    # tap test (96,000 dong train, 24,000 dong test); anomaly nhi phan: moi chi so 1.000
+    # Aggul 2026, baseline section: Random Forest, the last two runs of each scenario held out as
+    # the test set (96,000 training rows, 24,000 test rows); binary anomaly: every metric 1.000
     "iotBaselineBinaryFone": "1.000",
     "iotBaselineHeldOutRuns": "two",
     "iotBaselineTrainRows": "96{,}000",
@@ -45,11 +45,11 @@ CITED = {
     "iotBaselineAccuracy": "0.9286",
     "iotBaselineMAE": "0.0531",
     "iotBaselineMSE": "0.0081",
-    # Schmidt 2026, README cua repo patrickresearch/anomaly_detection_sensor (commit 6b3ba9c): F1 cua
-    # canh bao luon bat tren SKAB
+    # Schmidt 2026, README of the repository patrickresearch/anomaly_detection_sensor (commit 6b3ba9c): F1 of
+    # an always-on alarm on SKAB
     "schmidtFlagAll": "0.70",
 }
-# Leaderboard outlier detection cua SKAB (README cua repo waico/SKAB, tap test), doc 16/11/2026
+# SKAB outlier-detection leaderboard (README of the repository waico/SKAB, test set), read 16/11/2026
 SKAB_LEADERBOARD = {
     "ConvAE": 0.78, "MSET": 0.78, "TsqQ": 0.76, "LSTMAE": 0.74, "Tsq": 0.66,
     "LSTMVAE": 0.56, "VanillaLSTM": 0.54, "VanillaAE": 0.39, "MSCRED": 0.36, "IForest": 0.29,
@@ -67,13 +67,13 @@ def f(x, d=4):
 
 
 def up(x, d=4):
-    """Lam tron len: dung cho tran (cau 'khong vuot qua x' van dung sau khi lam tron)."""
+    """Round up: for ceilings, so that 'does not exceed x' stays true after rounding."""
     import math
     return f"{math.ceil(x * 10 ** d - 1e-9) / 10 ** d:.{d}f}"
 
 
 def down_pct(x, d=1):
-    """Lam tron xuong theo phan tram: dung cho cau 'it nhat x%'."""
+    """Round down, as a percentage: for sentences 'at least x%'."""
     import math
     return f"{math.floor(100 * x * 10 ** d + 1e-9) / 10 ** d:.{d}f}\\%"
 
@@ -104,8 +104,8 @@ def pval(p):
 
 
 def p_bound(p, up):
-    """Lam tron p cho cau 'p <= x' (up=True, lam tron len) hoac 'p >= x' (up=False, lam tron xuong),
-    2 chu so co nghia, de cau van dung sau khi lam tron."""
+    """Round p for a sentence 'p <= x' (up=True, round up) or 'p >= x' (up=False, round down),
+    to 2 significant digits, so that the sentence stays true after rounding."""
     import math
     e = math.floor(math.log10(p))
     step = 10 ** (e - 1)
@@ -115,7 +115,7 @@ def p_bound(p, up):
 
 
 def compute(audit, schedule_path):
-    """Tra ve (macro, bang); khong ghi file. scripts/summarize.py cua repo cung goi ham nay."""
+    """Return (macros, tables); writes no file. scripts/summarize.py of the repository calls it too."""
     res = os.path.join(audit, "results")
     load = lambda name: json.load(open(os.path.join(res, name)))
     m = {}
@@ -151,7 +151,7 @@ def compute(audit, schedule_path):
         tePreOnsetToFaultFreeRatio=f((n_cond - 1) * on_test / n_test, 1),
         teVariables=str(te["onset_check"]["n_variables"]),
     )
-    # Chi tiet them (scripts/tep_details.py): xung dot sau onset, tran fingerprint nhi phan, qua do khoi dong
+    # More detail (scripts/tep_details.py): conflicts after onset, binary fingerprint ceiling, start-up transient
     td = load("tep_details.json")
     tdt, tdr = td["testing"], td["training"]
     assert abs(tdt["post_onset_conflicts"]["share_post_onset_identical"]
@@ -186,7 +186,7 @@ def compute(audit, schedule_path):
         teCausalAccTrain=up(tdr["causal_bound"]["accuracy_bound_causal"]),
         teStoredDigits=word(max(v["max_significant_digits"] for v in td["stored_precision"].values())),
     )
-    # chu thich Table 7: tran causal vuot tran row-local it hon 1e-5 truoc khi lam tron
+    # Table 7 note: the causal ceiling exceeds the row-local one by less than 1e-5 before rounding
     for _sp, _det in ((te, tdt), (tr, tdr)):
         _gap = _det["causal_bound"]["accuracy_bound_causal"] - _sp["exact_duplicates"]["accuracy_ceiling_from_duplicates_alone"]
         assert 0 <= _gap < 1e-5, _gap
@@ -194,7 +194,7 @@ def compute(audit, schedule_path):
     assert abs(tdr["transient_detector"]["two_state_value"] - tr["ceiling_design_only"]["binary_f1_ceiling"]) < 1e-12
     no_shift = [str(r["fault"]) for r in te["onset_check"]["per_fault"] if not r["shift_detected"]]
     m["teNoShiftFaults"] = " and ".join(no_shift)
-    # So cua Coelho et al. (2026), tinh lai tu cung thiet ke; bai trich ho
+    # Values of Coelho et al. (2026), recomputed from the same design; the paper cites them
     m.update(
         coelhoRecallNum=str(n_test - on_test), coelhoRecallDen=str(n_test),
         coelhoRecallTest=f(te["per_fault_recall_ceiling"]),
@@ -241,13 +241,13 @@ def compute(audit, schedule_path):
         skabPairedLow=f(sp["clock_vs_flag_every_row_corrected_t"]["ci95_low"], 3),
         skabPairedHigh=f(sp["clock_vs_flag_every_row_corrected_t"]["ci95_high"], 3),
         skabPairedP=pval(sp["clock_vs_flag_every_row_corrected_t"]["p"]),
-        # t-test hieu chinh chi xap xi: chi bao p < 0.001, khong bao them chu so
+        # the corrected t-test is approximate: report only p < 0.001, no further digits
         pSmall="0.001",
         skabBootLow=f(sp["pooled_f1_clock_bootstrap_95"][0], 3),
         skabBootHigh=f(sp["pooled_f1_clock_bootstrap_95"][1], 3),
     )
     assert sp["clock_vs_flag_every_row_corrected_t"]["p"] < 1e-3
-    # Quet du do rong bin va so sanh cap voi predictions cong bo (scripts/skab_published_predictions.py)
+    # Sweep over all bin widths and paired comparison with the published predictions (scripts/skab_published_predictions.py)
     pp = load("skab_published_predictions.json")
     bw = pp["bin_width_sweep"]
     assert abs(pp["clock_rule_f1_10s"] - sp["pooled_f1_clock_loeo"]) < 1e-12
@@ -277,14 +277,14 @@ def compute(audit, schedule_path):
     assert abs(best - sk["leaderboard_best_f1"]) < 1e-9
     m.update(skabEntries=str(len(SKAB_LEADERBOARD)), skabBestPublished=f"{best:.2f}",
              skabBelowFlagAll=word(sum(v < sk["f1_flag_every_test_row"] for v in SKAB_LEADERBOARD.values())))
-    # Muc LSTM-VAE la tu leaderboard cu (cham ca train va test), khong so cung giao thuc
+    # The LSTM-VAE entry is from the earlier leaderboard (scored training and test rows), not under the same protocol
     comparable = {k: v for k, v in SKAB_LEADERBOARD.items() if k != "LSTMVAE"}
     assert len(comparable) == len(SKAB_LEADERBOARD) - 1
     m.update(skabEntriesComparable=word(len(comparable)),
              skabBelowFlagAllComparable=word(sum(v < sk["f1_flag_every_test_row"] for v in comparable.values())))
     m.update({f"skabLb{k}": f"{v:.2f}" for k, v in SKAB_LEADERBOARD.items()})
 
-    # Kenh cam bien mang dong ho, false alarm theo doan, cham lai tren dong chung (scripts/skab_sensor_clock.py)
+    # Sensor channels that carry the clock, false alarms by segment, rescoring on the common rows (scripts/skab_sensor_clock.py)
     sc = load("skab_sensor_clock.json")
     rho, rho_af = sc["spearman_with_elapsed_normal_rows"], sc["spearman_with_elapsed_anomaly_free"]
     el = sc["elapsed_from_sensors_normal_rows"]
@@ -332,14 +332,14 @@ def compute(audit, schedule_path):
              skabCommonBest=f(max(cr["pooled_f1"].values())))
     label = {"ConvAE": "Conv-AE", "MSET": "MSET", "TsqQ": "T$^2$ + Q", "LSTMAE": "LSTM-AE", "Tsq": "T$^2$",
              "VanillaLSTM": "Vanilla LSTM", "VanillaAE": "Vanilla AE", "MSCRED": "MSCRED", "IForest": "Isolation Forest"}
-    # Bang 2: giao thuc leaderboard (moi dong test) va cac dong ma moi bo du doan cong bo deu phu
+    # Table 2: the leaderboard protocol (all test rows) and the rows that every published prediction set covers
     sup_all = sc["supervised_sensors_loeo_test_rows"]["raw"]["pooled_f1"]
     _nc = load("skab_nested_controls.json")
-    # Bang 2 dung classifier da tinh chinh trong fold (scripts/skab_supervised_tuned.py); ban chua tinh chinh o phu luc
+    # Table 2 uses the classifiers tuned inside each fold (scripts/skab_supervised_tuned.py); the untuned one is in the appendix
     _tr = load("skab_supervised_tuned.json")["results"]
     _tuned_sens = max(v["pooled_f1"] for k, v in _tr.items() if k.startswith("sensors_windowed|"))
     _tuned_time = max(v["pooled_f1"] for k, v in _tr.items() if k.startswith("sensors_windowed_plus_time|"))
-    # Luat doc tu lich da cong bo: khong nhan, khong cam bien, khong fit (scripts/skab_schedule_rule.py)
+    # Rule read off the documented schedule: no labels, no sensors, no fit (scripts/skab_schedule_rule.py)
     sr_ = load("skab_schedule_rule.json")
     assert sr_["common_rows"] == cr["rows"] and sr_["test_rows"] == pp["test_rows"]
     assert abs(sr_["flag_every_row_pooled_f1"] - sk["f1_flag_every_test_row"]) < 1e-12
@@ -372,7 +372,7 @@ def compute(audit, schedule_path):
     ct += [f"{e[0]} & {e[1]} & {e[2]} & {e[4]} & {e[5]} \\\\" for e in entries]
     tables["skab_common_rows"] = "\n".join(ct + ["\\bottomrule", "\\end{tabular}"])
 
-    # TEP: sau start-up, doan truoc onset con tach duoc khoi doan sau onset khong (scripts/tep_startup.py)
+    # TEP: after start-up, can samples before onset still be told from those after onset (scripts/tep_startup.py)
     ts = load("tep_startup.json")
     for split, key in (("training", "Train"), ("testing", "Test")):
         r = ts[split]
@@ -406,7 +406,7 @@ def compute(audit, schedule_path):
         cwruNormalWindows=str(wpc["normal"]), cwruFaultWindowsMin=str(min(faults)), cwruFaultWindowsMax=str(max(faults)),
     )
     assert cw["label_by_bearing"]["n_groups"] == len(wpc) == len(cw["label_by_bearing"]["labels_with_single_group"])
-    # Tan so lay mau cua file normal, audit o 12 kHz va lang gieng gan nhat (scripts/cwru_details.py)
+    # Sampling rate of the normal files, audit at 12 kHz and nearest neighbours (scripts/cwru_details.py)
     cd = load("cwru_details.json")
     ratios = cd["lengths"]["normal_to_fault_length_ratio"]
     full = [v for v in ratios.values() if v > 3]
@@ -468,7 +468,7 @@ def compute(audit, schedule_path):
     m.update(iotLowBatSafe=thousands(lb.loc[0, "n"]), iotLowBatDanger=thousands(lb.loc[1, "n"]),
              iotLowBatVoltSafe=f"{lb.loc[0, 'battery']:.3f}", iotLowBatVoltDanger=f"{lb.loc[1, 'battery']:.3f}")
 
-    # Bang CV cua tung task
+    # Cross-validation table of each task
     cv = {k: pd.read_csv(os.path.join(res, "iot_pipeline", f"cv_summary_{k}.csv")).set_index("model")
           for k in ("anomaly_per_run", "danger_per_timestamp", "scenario", "severity")}
     an = cv["anomaly_per_run"]
@@ -485,7 +485,7 @@ def compute(audit, schedule_path):
     order = [("LogisticRegression", "LinearRegression", "Linear (logistic or least squares)"),
              ("RandomForest", "RandomForest", "Random forest"), ("XGBoost", "XGBoost", "XGBoost"),
              ("LightGBM", "LightGBM", "LightGBM"), ("KNN", None, "$k$-nearest neighbours")]
-    # Cung model, cung fold, tren cac dong truoc calibration (scripts/iot_uncalibrated_tasks.py)
+    # Same models, same folds, on the rows before calibration (scripts/iot_uncalibrated_tasks.py)
     ucv = {k: pd.read_csv(os.path.join(res, "iot_uncalibrated", f"cv_summary_{k}.csv")).set_index("model")
            for k in ("danger_per_timestamp", "scenario", "severity")}
     udg, usc, usv = ucv["danger_per_timestamp"], ucv["scenario"], ucv["severity"]
@@ -535,7 +535,7 @@ def compute(audit, schedule_path):
         o.append(f"{r['k']} & {r['level_added'].replace('_', ' ')} & {f(r['precision'])} & {f(r['recall'])} & {f(r['f1'])} \\\\")
     tables["iot_oracle_sweep"] = "\n".join(o + ["\\bottomrule", "\\end{tabular}"])
 
-    # Thoi diem loi hoat dong (onset profile)
+    # When each fault acts (onset profile)
     on = pd.DataFrame(ts["onset"]).set_index("scenario")
     m.update(
         iotStreamsPerRun=word(ts["streams_per_run"]), iotStreamRows=str(ts["rows_per_stream"]),
@@ -568,10 +568,10 @@ def compute(audit, schedule_path):
     tt = pd.read_csv(os.path.join(res, "temporal", "summary.csv"))
     feats = tt.groupby("features").n_features.first()
     m.update(iotFeatWindow=str(feats["window"]), iotFeatWindowAll=str(feats["window_all"]))
-    # Kich thuoc cua so (so dong) doc tinh tu robotic_iot/temporal.py; 2 Hz nen 1 dong = 0.5 s
+    # Window sizes (rows) read statically from robotic_iot/temporal.py; at 2 Hz one row is 0.5 s
     import re as _re
     wins = _re.search(r"^WINDOWS = \(([\d, ]+)\)", open(os.path.join(audit, "robotic_iot", "temporal.py")).read(), _re.M)
-    # Nguong |z| de coi mot buoc la loi dang tac dong (onset_profile trong robotic_iot/temporal.py)
+    # Threshold on |z| for counting a step as fault-active (onset_profile in robotic_iot/temporal.py)
     zdef = _re.search(r"def onset_profile\(df: pd.DataFrame, z: float = ([\d.]+)", open(os.path.join(audit, "robotic_iot", "temporal.py")).read())
     m["iotActiveZ"] = word(int(float(zdef.group(1))))
     w = [int(x) for x in wins.group(1).split(",")]
@@ -596,8 +596,8 @@ def compute(audit, schedule_path):
              iotSingleScenario=f(single_best["scenario"], 3), iotSingleSeverity=f(single_best["severity"], 3),
              iotSingleDanger=f(single_best["danger_per_timestamp"], 3))
 
-    # Nguon goc cua F1 = 1.0 (scripts/iot_provenance.py): chi kich ban nominal duoc
-    # calibrate theo ban ghi pilot, nen kenh calibrate tach nominal khoi moi dong loi
+    # Where F1 = 1.0 comes from (scripts/iot_provenance.py): only the nominal scenario is calibrated
+    # to the pilot recordings, so a calibrated channel separates nominal rows from every fault row
     pv = load(os.path.join("iot_provenance", "summary.json"))
     sf = pd.read_csv(os.path.join(res, "iot_provenance", "single_feature_sweep.csv"))
     sfc = sf[sf.file == "calibrated"].set_index("feature")
@@ -673,7 +673,7 @@ def compute(audit, schedule_path):
            "\\bottomrule", "\\end{tabular}"]
     tables["iot_provenance"] = "\n".join(pb)
 
-    # Residual check cua severity tren moi fold (scripts/iot_severity_residual.py)
+    # Residual check of severity on every fold (scripts/iot_severity_residual.py)
     sr = load(os.path.join("iot_severity_residual", "summary.json"))
     rr = sr["residual_r2"]
     m.update(iotResidLgbMean=signed(rr["LightGBM"]["mean"]), iotResidRfMean=signed(rr["RandomForest"]["mean"]),
@@ -686,7 +686,7 @@ def compute(audit, schedule_path):
              iotSevRunDfA=str(sr["run_within_scenario_df"][0]), iotSevRunDfB=thousands(sr["run_within_scenario_df"][1]))
     assert abs(sr["eta_squared_scenario"] - ri["severity_eta_squared_by_scenario"]["eta_squared"]) < 1e-12
 
-    # Nhan danger (scripts/iot_danger.py): test trong tung kich ban va quet nguong
+    # Danger label (scripts/iot_danger.py): test within each scenario and threshold sweep
     dz = load(os.path.join("iot_danger", "summary.json"))
     wd = pd.read_csv(os.path.join(res, "iot_danger", "within_scenario.csv")).set_index("scenario")
     ts_d = pd.read_csv(os.path.join(res, "iot_danger", "threshold_sweep.csv")).set_index("threshold")
@@ -709,7 +709,7 @@ def compute(audit, schedule_path):
                   f"{f(r.ceiling_f1_pair_inactive_pooled)} & {MODEL_NAMES[r.best_model]} & {f(r.best_f1)} \\\\")
     tables["iot_danger_thresholds"] = "\n".join(sw + ["\\bottomrule", "\\end{tabular}"])
 
-    # Doi chung am (scripts/negative_control.py): audit tren nhan dung
+    # Negative control (scripts/negative_control.py): the audit on labels that are right
     nc = load(os.path.join("negative_control", "summary.json"))
     ni, ns = nc["iot"], nc["skab"]
     assert ni["all_runs_pure"] and ni["always_active_share_labelled_rows_fault_acts"] == 1.0
@@ -734,7 +734,7 @@ def compute(audit, schedule_path):
     assert abs(ns["observed"]["clock_f1"] - sp["pooled_f1_clock_loeo"]) < 1e-12
     assert abs(ns["shifted_flag_all_f1_q025_median_q975"][1] - sk["f1_flag_every_test_row"]) < 1e-12
 
-    # Baseline cong bo tai lap tren split cua descriptor (scripts/iot_published_baseline.py)
+    # Published baseline reproduced on the descriptor's split (scripts/iot_published_baseline.py)
     pb_s = load(os.path.join("iot_published_baseline", "summary.json"))
     pbsc = pd.read_csv(os.path.join(res, "iot_published_baseline", "scores.csv"))
     cfg = pb_s["closest_config"]
@@ -760,7 +760,7 @@ def compute(audit, schedule_path):
         iotRepTestRuns=str(len(pb_s["test_runs"])),
     )
 
-    # Kiem dinh cap (Nadeau-Bengio, Holm trong tung task)
+    # Paired tests (Nadeau-Bengio, Holm within each task)
     pt = pd.read_csv(os.path.join(res, "paired", "tests.csv"))
 
     def row(task, a, b):
@@ -773,7 +773,7 @@ def compute(audit, schedule_path):
     m.update(iotTestSevBaseDiff=signed(r.mean_diff), iotTestSevBaseP=pval(r.p))
     r = row("scenario", "XGBoost", "constant 0.9267")
     m.update(iotTestScenBaseDiff=signed(r.mean_diff), iotTestScenBaseP=pval(r.p), iotTestScenBasePHolm=pval(r.p_holm))
-    # Khoang cach toi tran, kem khoang tin cay (khong kiem dinh gia thuyet "khong con khoang trong")
+    # Gap to the ceiling with its confidence interval (no test of the hypothesis "no gap left")
     for task, model, ceil, key in (("severity", "LightGBM", ri["severity_eta_squared_by_scenario"]["eta_squared"], "Sev"),
                                    ("danger_per_timestamp", "XGBoost", ri["danger_oracle_by_scenario"]["best_f1"], "Danger")):
         r = row(task, model, f"constant {ceil!r}")
@@ -796,7 +796,7 @@ def compute(audit, schedule_path):
     r = row("danger_per_timestamp", "scenario classifier + lookup", "XGBoost")
     m.update(iotTestLookupDiff=signed(r.mean_diff), iotTestLookupP=pval(r.p_holm))
 
-    # Dong generator ve severity, danger va cua so loi; tran nao dung theo cau truc (scripts/iot_generator_audit.py)
+    # Generator lines for severity, danger and the fault windows; which ceilings hold by construction (scripts/iot_generator_audit.py)
     ga = load("iot_generator_audit.json")
     win = ga["fault_windows"]
     bd = ga["anomaly_bounds_uncalibrated"]
@@ -811,7 +811,7 @@ def compute(audit, schedule_path):
              iotGenEstopAfter=str(win["emergency_stop"]["rows_per_run"]["after"]),
              iotGenFlagAll=f(bd["flag_every_row"]), iotGenCeilBefore=up(bd["ceiling_if_only_before_rows_exchangeable"]),
              iotGenCeilAll=up(bd["ceiling_if_all_fault_free_rows_exchangeable"]))
-    # Trich nguyen van cac dong cua script sinh du lieu va script calibration (phu luc), kem phien ban ban phat hanh
+    # Verbatim lines of the data-generation and calibration scripts (appendix), with the release version
     rec, ex = ga["record"], ga["excerpt"]
     m.update(iotRecordVersion=rec["version"], iotRecordDate=rec["publication_date"],
              iotGenWholeRunLines=", ".join(str(b["line"]) for b in ga["whole_run_fault_branches"][:-1])
@@ -836,7 +836,7 @@ def compute(audit, schedule_path):
     tables["iot_generator_excerpt"] = "\n".join(xl)
     assert abs(bd["flag_every_row"] - pv["flag_all_f1_per_run"]) < 1e-12
 
-    # Test dong khong co event cua goi label_audit tren hai file (scripts/iot_event_free.py)
+    # Event-free-row test of the label_audit package on both files (scripts/iot_event_free.py)
     ef = load("iot_event_free.json")
     vkey = {"before_window": "Before", "after_window": "After", "outside_window": "Outside",
             "after_window_without_integrated_states": "AfterNoInt"}
@@ -851,7 +851,7 @@ def compute(audit, schedule_path):
              iotEfRunsNominal=str(ef["calibrated"]["before_window"]["groups_per_class"]["0"]),
              iotEfRunsFault=str(ef["calibrated"]["before_window"]["groups_per_class"]["1"]))
 
-    # CWRU: duong thu 48 kHz, giu loi co dinh (scripts/cwru_path.py)
+    # CWRU: the 48 kHz acquisition path, with the fault held fixed (scripts/cwru_path.py)
     cp = load("cwru_path.json")
     for rate, rk in (("resampled_to_12k", "Res"), ("native_rate", "Nat")):
         for feat, fk in (("log_band_power", "Pow"), ("spectral_shape", "Shape")):
@@ -862,7 +862,7 @@ def compute(audit, schedule_path):
     m.update(cwruPathRecTwelve=str(cp["recordings_12k_fault"]), cwruPathRecFortyEight=str(cp["recordings_48k_fault"]),
              cwruPathPerms=str(cp["n_permutations"]), cwruPathSkipped=word(len(cp["skipped_48k"])))
 
-    # voraus-AD: setting tu kenh cam bien tren mau binh thuong (scripts/voraus_setting.py)
+    # voraus-AD: the setting from the sensor channels of normal samples (scripts/voraus_setting.py)
     vs = load("voraus_setting.json")
     m.update(vorausNormalSamples=thousands(vs["n_normal_samples"]), vorausSettings=word(len(vs["samples_per_setting"])),
              vorausSettingBlocks=word(vs["setting_blocks_along_sample_id"]), vorausPerms=str(vs["n_permutations"]),
@@ -873,7 +873,7 @@ def compute(audit, schedule_path):
                   f"vorausSet{k}NullMax": f(r["null_balanced_accuracy_max"], 3), f"vorausSet{k}P": f(r["p_balanced_accuracy"], 3),
                   f"vorausSet{k}Features": str(r["n_features"])})
 
-    # Bang moi benchmark da audit va ket qua (scripts/audit_findings.py)
+    # Table of every audited benchmark and its findings (scripts/audit_findings.py)
     af = load("audit_findings.json")
     esc = lambda x: x.replace("%", "\\%").replace("_", "\\_").replace("<=", "$\\le$")
     col = lambda w: ">{\\raggedright\\arraybackslash}p{" + w + "}"
@@ -883,7 +883,7 @@ def compute(audit, schedule_path):
             "Benchmark & Finding & Flagged by & Auditor's choice & Confirmed by & Outcome \\\\", "\\midrule"]
     prev = None
     for r in af:
-        # ten benchmark chi in o dong dau cua nhom, cach nhom bang mot khoang trong
+        # the benchmark name only on the first row of its group, groups separated by a small gap
         if prev is not None and r["benchmark"] != prev:
             rows.append("\\addlinespace[2pt]")
         cells = [esc(r[k]) for k in ("benchmark", "finding", "flagged_by", "auditor_choice", "confirmed_by", "outcome")]
@@ -895,7 +895,7 @@ def compute(audit, schedule_path):
     m.update(auditBenchmarks=word(len({r["benchmark"] for r in af})), auditFindings=word(len(af)))
     m["auditAlpha"] = f(load("shad_audit.json")["event_free"]["alpha"], 2)
 
-    # SKAB: be rong bin chon trong fold, cac doi chung (scripts/skab_nested_controls.py)
+    # SKAB: bin width chosen inside each fold, and the controls (scripts/skab_nested_controls.py)
     nc = load("skab_nested_controls.json")
     ne = nc["nested"]
     assert ne["pooled_f1"] > max(SKAB_LEADERBOARD.values()) and ne["pooled_f1"] > nc["sensors_pooled_f1"]
@@ -922,7 +922,7 @@ def compute(audit, schedule_path):
     sch_tex = json.load(open(schedule_path))
     assert bs["on_schedule_experiments"] == sch_tex["onset_near_mark"]
 
-    # Robotic IoT: nhan theo dong lay tu cua so generator; luat du lieu theo nguong (scripts/iot_activity_rule.py)
+    # Robotic IoT: per-row labels from the generator's windows; data rule by threshold (scripts/iot_activity_rule.py)
     ar = load("iot_activity_rule.json")
     assert ar["inactive_fault_rows"] == ar["inactive_fault_rows_from_windows"] == pv["inactive_fault_rows"]
     zs = sorted(int(z) for z in ar["data_rule_by_threshold"])
@@ -943,12 +943,12 @@ def compute(audit, schedule_path):
              iotRuleMriMinActive=str(min(whole["multi_robot_interference"])),
              iotRuleMriMaxActive=str(max(whole["multi_robot_interference"])))
 
-    # Danger: so dong sau AUC trong tung scenario
+    # Danger: row counts behind the AUC within each scenario
     dr = ar["danger_rows_by_scenario"]
     m.update(iotDangerLossRows=str(dr["packet_loss"]["danger_rows"]), iotDangerLossRuns=word(dr["packet_loss"]["runs_with_danger"]),
              iotDangerCpuRows=thousands(dr["cpu_stress"]["danger_rows"]))
 
-    # San cua phep hoan vi 1/(B+1), dung khi p bang dung san
+    # Floor 1/(B+1) of a permutation test, used when p equals the floor
     tsu = load("tep_startup.json")
 
     def floor_frac(p, n):
@@ -961,7 +961,7 @@ def compute(audit, schedule_path):
              cwruPathPFloor=f(1 / (1 + cp["n_permutations"]), 3), vorausPFloor=f(1 / (1 + vs["n_permutations"]), 3),
              tepStartupPFloor=f(1 / (1 + tsu["null_draws"]), 3))
 
-    # SHAD: Algorithm 1 khong doi (scripts/audit_shad.py)
+    # SHAD: Algorithm 1 unchanged (scripts/audit_shad.py)
     sh = load("shad_audit.json")
     sw, fd, se, ssn = sh["oracle_sweep"], sh["first_diagnostic"], sh["event_free"], sh["sessions"]
     sem = sh["event_free_march_april"]
@@ -982,8 +982,8 @@ def compute(audit, schedule_path):
              shadDateRuleFone=f(sh["date_rule_out_of_group_f1_failure_series"], 3),
              shadEfPFloorFrac=f"\\ensuremath{{1/{se['n_permutations'] + 1}}}")
     assert se["p_value"] == 1 / (1 + se["n_permutations"]) and sem["p_value"] == 1 / (1 + se["n_permutations"])
-    # SHAD: kiem dinh xac nhan cho cac luat nhan (scripts/shad_paired_test.py): t-test hieu chinh tren F1 gop cua
-    # tung fold, 10 lan lap x 5 fold theo series, Holm tren ba luat
+    # SHAD: confirmation tests of the label rules (scripts/shad_paired_test.py): corrected t-test on the pooled F1
+    # of each fold, 10 repetitions x 5 folds by series, Holm over the three rules
     spt = load("shad_paired_test.json")
     assert abs(spt["flag_all_f1"] - sw["flag_every_row_f1"]) < 1e-12 and spt["series"] == sh["failure_series"]
     fneg = lambda x, d=3: f(x, d).replace("-", "$-$")
@@ -997,7 +997,7 @@ def compute(audit, schedule_path):
                   f"shad{key}BootLow": f(r["gain_boot_low"], 3), f"shad{key}BootHigh": f(r["gain_boot_high"], 3)})
     rt, rs, rb = (spt["rules"][k] for k in ("elapsed_time", "scenario", "scenario_x_elapsed_time"))
     assert rt["confirmed"] and rb["confirmed"] and not rs["confirmed"] and rb["p_holm"] < 1e-3
-    # Lan lap dau: so series ma luat hon, bang, kem flag moi dong; luat theo ca series chi co the bang hoac kem
+    # First repetition: series on which a rule beats, ties or loses to flag-all; a whole-series rule can only tie or lose
     for key, r in (("Time", rt), ("Scen", rs), ("Both", rb)):
         assert r["series_rule_better"] + r["series_rule_tied"] + r["series_rule_worse"] == spt["series"]
         m.update({f"shadSer{key}Better": str(r["series_rule_better"]), f"shadSer{key}Tied": str(r["series_rule_tied"]),
@@ -1007,7 +1007,7 @@ def compute(audit, schedule_path):
              shadRepeats=word(spt["n_repeats"]), shadFolds=word(spt["n_splits"]),
              shadResamples=str(int(rt["corrected_t"]["n_resamples"])), shadBoot=thousands(spt["n_boot"]))
 
-    # Robotic IoT: tran anomaly F1 tren file chua calibration theo tap thong tin (scripts/iot_causal_ceiling.py)
+    # Robotic IoT: anomaly F1 ceilings on the uncalibrated file by information set (scripts/iot_causal_ceiling.py)
     cc = load("iot_causal_ceiling.json")
     b = cc["bounds"]
     assert abs(b["row_no_step_after_separable"]["f1"] - ga["anomaly_bounds_uncalibrated"]["ceiling_if_only_before_rows_exchangeable"]) < 1e-12
@@ -1030,7 +1030,7 @@ def compute(audit, schedule_path):
              iotEfHistPerms=str(efh["n_permutations"]),
              iotUncHistStepOver=f(lg["history_and_step|per_run"]["f1_pooled"] - b["row_step_and_history"]["f1"]))
 
-    # Danh sach 29 feature va cot bi bo (scripts/iot_feature_list.py)
+    # The 29 features and the dropped columns (scripts/iot_feature_list.py)
     fl = load("iot_feature_list.json")
     assert not any(v["contains_provenance"] for v in fl["column_sets"].values())
     m.update(iotFeatCount=str(len(fl["features"])), iotFeatLeftOut=word(len(fl["left_out"])),
@@ -1044,7 +1044,7 @@ def compute(audit, schedule_path):
         f"Features ({len(fl['features'])}) & {feat_tex} \\\\", "\\midrule",
         f"Left out ({len(fl['left_out'])}) & {left_tex} \\\\", "\\bottomrule", "\\end{tabular}"])
 
-    # TEP: detector viet ra va tai lap tu mo ta (scripts/tep_detector_spec.py)
+    # TEP: the detector written out and rebuilt from its description (scripts/tep_detector_spec.py)
     tds = load("tep_detector_spec.json")
     for split, key in (("training", "Train"), ("testing", "Test")):
         r = tds[split]
@@ -1054,7 +1054,7 @@ def compute(audit, schedule_path):
                   f"tepSpec{key}Flagged": pct(r["normal_rows_flagged_share"], 1)})
     m.update(tepSpecTestOtherHalfGain=signed(tds["testing"]["f1_tau_from_other_half"] - tds["testing"]["f1_flag_every_row"], 5))
 
-    # Algorithm 1 tren truong hop nen qua: file chua calibration, nhan theo dong tu generator (scripts/audit_iot_per_row.py)
+    # Algorithm 1 on a case that should pass: uncalibrated file, per-row labels from the generator (scripts/audit_iot_per_row.py)
     apr = load("audit_iot_per_row.json")
     sw2 = apr["oracle_sweep"]
     m.update(iotPassMixedRuns=str(apr["first_diagnostic"]["mixed_runs"]), iotPassRuns=str(apr["first_diagnostic"]["runs"]),
@@ -1066,13 +1066,13 @@ def compute(audit, schedule_path):
              iotPassEfAuc=f(apr["event_free"]["auc"], 3), iotPassEfP=f(apr["event_free"]["p_value"], 3),
              iotPassEfNullQ=f(apr["event_free"]["null_q95"], 3), iotPassPositives=thousands(apr["positives"]))
 
-    # CWRU: eta binh phuong theo lop va theo ban ghi (scripts/cwru_eta.py)
+    # CWRU: eta squared by class and by recording (scripts/cwru_eta.py)
     ce = load("cwru_eta.json")
     m.update(cwruEtaClassMedian=f(ce["by_class"]["median"], 3), cwruEtaRecMedian=f(ce["by_recording"]["median"], 3),
              cwruEtaGapMedian=f(ce["gap_median"], 3), cwruEtaRmsClass=f(ce["rms_by_class"], 3),
              cwruEtaRmsRec=f(ce["rms_by_recording"], 3), cwruEtaBands=str(ce["bands"]))
 
-    # Rung tai lap, bo kenh da calibration (scripts/iot_forest_ablation.py)
+    # Refit forest, with and without the calibrated channels (scripts/iot_forest_ablation.py)
     fa_ = load("iot_forest_ablation.json")["scores"]
     m.update(iotForestCalAll=f(fa_["calibrated|generator_columns"]["f1"]),
              iotForestCalNoCal=f(fa_["calibrated|generator_columns_without_calibrated"]["f1"]),
@@ -1081,13 +1081,13 @@ def compute(audit, schedule_path):
              iotForestUncNoCal=f(fa_["uncalibrated|generator_columns_without_calibrated"]["f1"]),
              iotForestUncOnlyCal=f(fa_["uncalibrated|calibrated_channels_only"]["f1"]),
              iotForestCalNoCalBalAcc=f(fa_["calibrated|generator_columns_without_calibrated"]["balanced_accuracy"]))
-    # Rung chi tren kenh calibrate, file truoc calibration: flag moi dong (recall 1, precision = ti le duong),
-    # nen F1 cua no la F1 cua flag moi dong tren split cua descriptor
+    # Forest on the calibrated channels only, file before calibration: it flags every row (recall 1, precision =
+    # positive share), so its F1 is that of flagging every row on the descriptor's split
     fl_ = fa_["uncalibrated|calibrated_channels_only"]
     assert fl_["recall"] == 1.0 and abs(fl_["precision"] - fl_["accuracy"]) < 1e-12
     m["iotForestFlagAll"] = f(fl_["f1"])
 
-    # SKAB: suy dien theo ho thi nghiem (scripts/skab_family.py)
+    # SKAB: inference by experiment family (scripts/skab_family.py)
     sf_ = load("skab_family.json")
     lofo = sf_["leave_one_family_out"]
     m.update(skabFamStratLo=f(sf_["stratified_bootstrap_95"][0], 3), skabFamStratHi=f(sf_["stratified_bootstrap_95"][1], 3),
@@ -1097,7 +1097,7 @@ def compute(audit, schedule_path):
              skabFamLofoValveOne=f(lofo["per_family"]["valve1"]), skabFamLofoValveTwo=f(lofo["per_family"]["valve2"]),
              skabFamFlagAllOther=f(lofo["flag_all_per_family"]["other"]), skabFamBoot=thousands(sf_["n_boot"]))
 
-    # Bang moi model, sieu tham so va nguong cua cac buoc xac nhan (scripts/model_table.py)
+    # Table of every model, hyperparameter and threshold of the confirmation steps (scripts/model_table.py)
     mt = load("model_table.json")["rows"]
 
     def fmt_model(mm):
@@ -1113,7 +1113,7 @@ def compute(audit, schedule_path):
                ">{\\raggedright\\arraybackslash}p{3.0cm}>{\\raggedright\\arraybackslash}p{2.6cm}}", "\\toprule",
                "Step & Model and settings (non-default) & Split & Decision \\\\", "\\midrule"]
     def fmt_top(mm):
-        # moi model (va moi cau hinh cua mot luoi) mot dong trong o; pipeline ben trong van noi bang "; "
+        # one line per model (and per configuration of a grid) in the cell; the steps of a pipeline stay joined by "; "
         nl = " \\newline "
         lines = lambda v: nl.join(fmt_model(x) for x in v) if isinstance(v, list) else fmt_model(v)
         if isinstance(mm, list) or "class" in mm:
@@ -1128,7 +1128,7 @@ def compute(audit, schedule_path):
         rows_mt.append(" & ".join(cells_mt) + " \\\\")
     tables["model_table"] = "\n".join(rows_mt + ["\\bottomrule", "\\end{tabular}"])
 
-    # Danger: F1 gop out-of-fold so voi tran gop, va tran theo fold (scripts/iot_danger_pooled.py)
+    # Danger: pooled out-of-fold F1 against the pooled ceiling, and the ceiling per fold (scripts/iot_danger_pooled.py)
     dp = load("iot_danger_pooled.json")
     best = dp["best_pooled_model"]
     m.update(iotDangerPooledBest=f(dp["models"][best]["pooled_oof_f1"]), iotDangerPooledBestModel=best,
@@ -1138,23 +1138,23 @@ def compute(audit, schedule_path):
              iotDangerFoldsTotal=word(len(dp["models"]) * len(dp["fold_in_sample_ceilings"])),
              iotDangerPooledWorst=f(min(v["pooled_oof_f1"] for v in dp["models"].values())))
 
-    # Phep hoan vi o san, chay lai 1.000 lan voi logistic regression (scripts/perm_floor_1000.py)
+    # Permutation tests at the floor, rerun with 1,000 draws and a logistic regression (scripts/perm_floor_1000.py)
     pf = load("perm_floor_1000.json")
     B = pf["n_permutations"]
     m.update(permThousand=thousands(B), permThousandFloor=f(1 / (B + 1), 4),
              permThousandFloorFrac=f"\\ensuremath{{1/{thousands(B + 1)}}}")
-    # Bai chi bao mot bo ket qua (gradient boosting, so lan hoan vi nho); ban chay lai chi dung de kiem san cua p:
-    # moi test o san deu cho p = 1/(B+1), va test tren file truoc calibration van khong bac bo
-    # SHAD thang 3-4: ban logistic regression khong bac bo; bai bao ro dieu nay
+    # The paper reports one set of results (gradient boosting, few draws); the rerun only checks the floor of p:
+    # every test at the floor gives p = 1/(B+1), and the test on the file before calibration still does not reject
+    # SHAD March-April: the logistic-regression rerun does not reject; the paper says so
     held = ("iot_calibrated_before_window", "cwru_path_resampled", "shad_first_30_minutes", "voraus_setting_measured")
     assert all(pf[k]["p_value"] == 1 / (B + 1) for k in held)
     rma, ru = pf["shad_first_30_minutes_march_april"], pf["iot_uncalibrated_before_window"]
     assert rma["p_value"] > 0.05 and ru["p_value"] > 0.05, (rma, ru)
-    assert sem["p_value"] == 1 / (1 + se["n_permutations"])     # ban goc (gradient boosting) o san
+    assert sem["p_value"] == 1 / (1 + se["n_permutations"])     # the original run (gradient boosting) at the floor
     m.update(permFloorTests=word(len(held) + 1), permFloorHeld=word(len(held)).capitalize(),
              permShadMaAuc=f(rma["auc"], 3), permShadMaP=f(rma["p_value"], 3), permIotUncP=f(ru["p_value"], 2))
 
-    # SKAB: classifier co tinh chinh trong fold, feature cua so (scripts/skab_supervised_tuned.py)
+    # SKAB: classifiers tuned inside each fold, window features (scripts/skab_supervised_tuned.py)
     st_ = load("skab_supervised_tuned.json")
     key_ = {"sensors_windowed|LightGBM": "WinLgbm", "sensors_windowed|RandomForest": "WinRf",
             "sensors_windowed_plus_time|LightGBM": "WinTimeLgbm", "sensors_windowed_plus_time|RandomForest": "WinTimeRf"}
@@ -1167,7 +1167,7 @@ def compute(audit, schedule_path):
     m.update(skabTunedSensorsBest=f(sens_best), skabTunedTimeBest=f(time_best),
              skabTunedFeatures=str(st_["features"]["sensors_windowed"]),
              skabTunedGridLgbm=word(len(st_["grid"]["LightGBM"])), skabTunedGridRf=word(len(st_["grid"]["RandomForest"])))
-    # Do dai sai phan va cua so truot cua feature, doc tu scripts/skab_supervised_tuned.py
+    # Difference lags and rolling windows of the features, read from scripts/skab_supervised_tuned.py
     import re as _re2
     _mt = _re2.search(r"^DIFFS, WINDOWS = \(([\d, ]+)\), \(([\d, ]+)\)",
                       open(os.path.join(audit, "scripts", "skab_supervised_tuned.py")).read(), _re2.M)
@@ -1177,8 +1177,8 @@ def compute(audit, schedule_path):
     assert len(st_["grid"]["LightGBM"]) == len(st_["grid"]["RandomForest"])
     m.update(skabTunedDiffA=word(_dfs[0]), skabTunedDiffB=word(_dfs[1]),
              skabTunedWinA=str(_wns[0]), skabTunedWinB=str(_wns[1]), skabTunedWinC=str(_wns[2]))
-    # Luat chinh (be rong chon trong fold) va luat theo lich tru classifier cam bien tot nhat, bootstrap theo
-    # experiment; kiem dinh cap cua luat chinh voi flag moi dong (scripts/skab_schedule_rule.py)
+    # Main rule (width chosen inside each fold) and schedule rule minus the best sensor classifier, bootstrap by
+    # experiment; paired test of the main rule against flagging every row (scripts/skab_schedule_rule.py)
     assert abs(sr_["tuned_sensors_pooled_f1"] - sens_best) < 1e-12, (sr_["tuned_sensors_pooled_f1"], sens_best)
     nm, smn = sr_["nested_minus_sensors"], sr_["schedule_minus_sensors"]
     assert abs(nm["diff"] - (ne["pooled_f1"] - sens_best)) < 1e-12 and nm["boot_low"] > 0 and smn["boot_low"] > 0
@@ -1192,7 +1192,7 @@ def compute(audit, schedule_path):
              skabNestedPairedHigh=f(nv["ci95_high"], 3), skabNestedWilcoxonP=pval(nv["wilcoxon_p"]),
              skabNestedWins=str(nv["experiments_rule_better"]),
              skabNestedBootLow=f(sr_["nested_pooled_f1_boot"][0], 3), skabNestedBootHigh=f(sr_["nested_pooled_f1_boot"][1], 3))
-    # Khoang theo lich trung voi luat toi uu theo nhan trong mau o cac be rong bin nay, va voi luat giu ngoai ho
+    # The schedule span equals the in-sample label-optimal rule at these bin widths, and the family-held-out rule
     sw_ = sr_["schedule_window_s"]
     match_ = [r["bin_width_s"] for r in sk["clock_oracle_test_rows"]
               if list(map(float, r["in_sample_flagged_span_s"])) == list(map(float, sw_))
@@ -1200,14 +1200,14 @@ def compute(audit, schedule_path):
     assert match_ == [30, 60], match_
     assert abs(sf_["leave_one_family_out"]["pooled_f1"] - sr_["schedule_rule_pooled_f1"]) < 1e-12
     m.update(skabScheduleMatchWidths=" and ".join(str(w) for w in match_))
-    # Nguong thap nhat cua luoi duoc LightGBM (cam bien) chon o bao nhieu fold: bien duoi cua luoi rang buoc
+    # In how many folds LightGBM (sensors) picks the lowest threshold of its grid: the lower edge of the grid binds
     thr_lo_ = min(st_["thresholds"])
     lg_thr_ = st_["results"]["sensors_windowed|LightGBM"]["threshold_counts"]
     assert sum(lg_thr_.values()) == st_["experiments"] == sk["n_experiments"]
     assert min(float(k) for k in lg_thr_) >= thr_lo_ - 1e-12
     m.update(skabTunedLgbmLowThr=str(sum(v for k, v in lg_thr_.items() if abs(float(k) - thr_lo_) < 1e-12)))
 
-    # So test cua goi audit, dem tinh tu file test (khong chay code cua goi)
+    # Number of tests of the audit package, counted statically from the test files (no package code is run)
     import re
     src = open(os.path.join(audit, "tests", "test_diagnostics.py")).read()
     n_def = len(re.findall(r"^def test_", src, flags=re.M))
@@ -1216,7 +1216,7 @@ def compute(audit, schedule_path):
     brute = [int(n) for n, name in param if "brute_force" in name]
     assert len(brute) == 1
     m.update(auditTests=str(n_cases), auditBruteForceCases=str(brute[0]))
-    # Phien ban phan mem doc tu requirements.txt, file moi truong chung cua moi script, notebook va test
+    # Software versions read from requirements.txt, the one environment file for every script, notebook and test
     req = open(os.path.join(audit, "requirements.txt")).read()
     pins = dict(re.findall(r"^([A-Za-z0-9_.-]+)==([0-9.]+)\s*$", req, flags=re.M))
     m.update(swPython=re.search(r"^# Python (\d+\.\d+)\.", req, flags=re.M).group(1),
@@ -1235,9 +1235,9 @@ def compute(audit, schedule_path):
 
 def main(audit, schedule_path):
     m, tables = compute(audit, schedule_path)
-    # ------------------------------------------------------------------ ghi file
-    lines = ["% Sinh tu dong boi scripts/make_numbers.py tu label-audit/results va generated/skab_schedule.json.",
-             "% Khong sua tay: chay lai script."]
+    # ------------------------------------------------------------------ write files
+    lines = ["% Generated by scripts/make_numbers.py from label-audit/results and generated/skab_schedule.json.",
+             "% Do not edit by hand: rerun the script."]
     for k in sorted(m):
         assert k.isalpha(), k
         lines.append(f"\\newcommand{{\\{k}}}{{{m[k]}}}")
@@ -1245,8 +1245,8 @@ def main(audit, schedule_path):
         fh.write("\n".join(lines) + "\n")
     for name, body in tables.items():
         with open(os.path.join("generated", f"{name}.tex"), "w") as fh:
-            fh.write("% Sinh tu dong boi scripts/make_numbers.py, khong sua tay\n" + body + "\n")
-    print(f"{len(m)} macro, {len(tables)} bang")
+            fh.write("% Generated by scripts/make_numbers.py; do not edit by hand\n" + body + "\n")
+    print(f"{len(m)} macros, {len(tables)} tables")
 
 
 if __name__ == "__main__":

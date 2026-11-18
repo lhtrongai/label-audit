@@ -176,7 +176,7 @@ def main() -> list[Finding]:
                   "setting_blocks_along_sample_id": vs["setting_blocks_along_sample_id"]}))
     # ---------------------------------------------------------------- SHAD
     sw, fd = sh["oracle_sweep"], sh["first_diagnostic"]
-    # kiem dinh xac nhan cua cac luat nhan (scripts/shad_paired_test.py)
+    # confirmation tests of the label rules (scripts/shad_paired_test.py)
     spt = load("shad_paired_test.json")
     rr = spt["rules"]
     assert rr["scenario_x_elapsed_time"]["p_holm"] < 1e-3

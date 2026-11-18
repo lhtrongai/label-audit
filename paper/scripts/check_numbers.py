@@ -1,40 +1,40 @@
-"""Tim so go tay trong ban nhap: moi so ket qua phai di qua macro cua numbers.tex.
+"""Find hand-typed numbers in the draft: every result must go through a macro of numbers.tex.
 
-Cach chay (tu thu muc paper):
-    python -I scripts/check_numbers.py            # liet ke so go tay va cho trong
-    python -I scripts/check_numbers.py --final    # them dieu kien: khong con cho trong nao
+Usage (from the paper folder):
+    python -I scripts/check_numbers.py            # list hand-typed numbers and placeholders
+    python -I scripts/check_numbers.py --final    # also require that no placeholder is left
 
-Quy tac:
-- ngoai che do toan hoc: moi chu so deu bi bao, tru cac mau trong ALLOW (moi mau co ly do);
-- trong che do toan hoc: chi bao so co dau thap phan hoac tu ba chu so tro len, vi 0, 1, 2
-  trong cong thuc (x^2, {0,1}, 2\\pi) la hang so cua cong thuc chu khong phai ket qua.
-Thoat voi ma 1 neu co so khong giai thich duoc (hoac con cho trong khi --final).
+Rules:
+- outside math mode, every digit is reported except the patterns in ALLOW (each with its reason);
+- in math mode, only numbers with a decimal point or with three or more digits are reported, since
+  0, 1, 2 in formulas (x^2, {0,1}, 2\\pi) are constants of the formula, not results.
+Exits with status 1 if a number is not explained (or, with --final, if a placeholder is left).
 """
 import glob
 import re
 import sys
 
-# Mau duoc phep, kem ly do
+# Allowed patterns, each with its reason
 ALLOW = [
-    (r"F1", "ten chi so F1"),
-    (r"COVID-19", "ten benh, khong phai so"),
-    (r"[Ff]aults 3, 9 and 15", "so hieu loi Tennessee Eastman, khong phai ket qua"),
-    (r"12\\,kHz", "ten bo du lieu CWRU (tan so lay mau cong bo)"),
-    (r"48\\,kHz", "tan so luu file normal CWRU (results/cwru_details.json)"),
-    (r"[Vv]ersion 0\.9|v0\.9", "phien ban SKAB"),
-    (r"95\\%", "muc tin cay cua khoang"),
-    (r"counted from 0|from step 0", "quy uoc danh so buoc tu 0"),
-    (r"\{R2\}", "chuoi bookmark PDF cua tieu de muc chua R^2"),
+    (r"F1", "name of the F1 metric"),
+    (r"COVID-19", "name of a disease, not a number"),
+    (r"[Ff]aults 3, 9 and 15", "Tennessee Eastman fault numbers, not results"),
+    (r"12\\,kHz", "name of the CWRU data set (published sampling rate)"),
+    (r"48\\,kHz", "stored rate of the CWRU normal files (results/cwru_details.json)"),
+    (r"[Vv]ersion 0\.9|v0\.9", "SKAB version"),
+    (r"95\\%", "confidence level of an interval"),
+    (r"counted from 0|from step 0", "steps are numbered from 0"),
+    (r"\{R2\}", "PDF bookmark string of a section title with R^2"),
 ]
 
 
 def strip(text):
-    text = re.sub(r"(?<!\\)%.*", "", text)                        # chu thich
-    text = re.sub(r"\\newcolumntype.*", " ", text)                # dinh nghia cot bang
-    text = re.sub(r"\d+(\.\d+)?(cm|pt|mm|em|ex|in)\b", " ", text)  # kich thuoc trinh bay
+    text = re.sub(r"(?<!\\)%.*", "", text)                        # comments
+    text = re.sub(r"\\newcolumntype.*", " ", text)                # table column definitions
+    text = re.sub(r"\d+(\.\d+)?(cm|pt|mm|em|ex|in)\b", " ", text)  # layout dimensions
     text = re.sub(r"\\(ref|eqref|label|input|cite[pt]?|citep|citet|url|includegraphics)(\[[^\]]*\])?\{[^}]*\}", " ", text)
     text = re.sub(r"\\(begin|end)\{[^}]*\}(\[[^\]]*\])?(\{[^}]*\})*", " ", text)
-    text = re.sub(r"\\[A-Za-z]+\*?", " ", text)                  # moi macro (ke ca macro so)
+    text = re.sub(r"\\[A-Za-z]+\*?", " ", text)                  # every macro (number macros included)
     return text
 
 
@@ -76,12 +76,12 @@ def main(final):
             if path == "main.tex":
                 body = body[body.index("\\begin{document}"):]
             for mm in re.finditer(r"\\AnonRepo\b", body):
-                pend.append(f"{path}:{body.count(chr(10), 0, mm.start()) + 1} (link repo an danh)")
+                pend.append(f"{path}:{body.count(chr(10), 0, mm.start()) + 1} (anonymized repository link)")
     for p in problems:
-        print("SO GO TAY:", p)
+        print("HAND-TYPED:", p)
     for p in pend:
-        print("CHO TRONG:", p)
-    print(f"{len(problems)} so go tay, {len(pend)} cho trong")
+        print("PLACEHOLDER:", p)
+    print(f"{len(problems)} hand-typed numbers, {len(pend)} placeholders")
     bad = bool(problems) or (final and bool(pend))
     sys.exit(1 if bad else 0)
 

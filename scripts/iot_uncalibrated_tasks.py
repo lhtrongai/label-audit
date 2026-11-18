@@ -31,7 +31,7 @@ from robotic_iot import data, evaluate, features, models  # noqa: E402
 
 OUT = ROOT / "results" / "iot_uncalibrated"
 TASKS = {
-    # ten: (cot dich, loai task, cach lay trung binh)
+    # name: (target column, task type, averaging)
     "danger_per_timestamp": ("severity_high", "classification", "binary"),
     "scenario": ("scenario_code", "classification", "macro"),
     "severity": ("anomaly_severity", "regression", None),
@@ -55,7 +55,7 @@ def main() -> None:
     for name, (target, kind, avg) in TASKS.items():
         assert (cal[target].to_numpy() == unc[target].to_numpy()).all()
         task = "regression" if kind == "regression" else "classification"
-        # fold tinh tren file da calibrate, giong het pipeline; hai file cung dong, cung thu tu
+        # folds computed on the calibrated file, exactly as in the pipeline; both files have the same rows in the same order
         split = evaluate.folds(task, cal[target], cal["run_id"])
         cached = pd.read_csv(ROOT / "results" / "iot_pipeline" / "cv" / f"{name}.csv")
         sizes = cached.drop_duplicates("fold").sort_values("fold")[["n_train", "n_test"]].to_numpy().tolist()

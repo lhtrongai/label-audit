@@ -114,7 +114,7 @@ def main(shad_repo, cwru12, cwru48, voraus):
         print("shad", out["shad_first_30_minutes"], f"{time.time() - t0:.0f}s", flush=True)
 
     if "iot_uncalibrated_before_window" not in out:
-        # cung cac dong va cung model nhu ban calibrate, tren file truoc calibrate
+        # same rows and same model as for the calibrated file, on the file before calibration
         from robotic_iot import data, features, temporal
         raw_c = data.load(ROOT / data.DEFAULT_CSV)
         df, feats = features.prepare(data.load_uncalibrated(ROOT / data.UNCALIBRATED_CSV, like=raw_c))
@@ -128,7 +128,7 @@ def main(shad_repo, cwru12, cwru48, voraus):
         print("iot uncalibrated", out["iot_uncalibrated_before_window"], f"{time.time() - t0:.0f}s", flush=True)
 
     if "shad_first_30_minutes_march_april" not in out:
-        # chi cac series ghi trong thang 3 va 4 (cung dot ghi voi moi series loi)
+        # only the series recorded in March and April (the recording period of every failure series)
         import audit_shad
         import pandas as pd
         frames = []
