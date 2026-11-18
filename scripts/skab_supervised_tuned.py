@@ -19,7 +19,9 @@ the chosen threshold. Nothing is chosen on the held-out experiment.
 
 Optional further arguments name the feature sets to run (each set can run in its own
 process; its results go to results/skab_supervised_tuned_<set>.json and
-merge_parts() joins them).
+merge_parts() joins them); an argument --families=RandomForest,LightGBM limits the model
+families. The pooled predictions of every run are saved per row (experiment, row in
+file) to results/skab_supervised_tuned_pred_<set>_<family>.csv, for paired comparisons.
 
 Writes results/skab_supervised_tuned.json.
 """
@@ -80,7 +82,7 @@ def best_threshold(y, p):
     return float(THRESHOLDS[k]), float(scores[k])
 
 
-def main(skab: str, only: list[str] | None = None) -> dict:
+def main(skab: str, only: list[str] | None = None, families: list[str] | None = None) -> dict:
     d = load(Path(skab) / "data")
     d = d.sort_values(["experiment", "elapsed_s"]).reset_index(drop=True)
     F = windowed(d)
@@ -97,6 +99,8 @@ def main(skab: str, only: list[str] | None = None) -> dict:
         X = X_all.to_numpy()[test]
         y, exp = y_all[test], exp_all[test]
         for family, grid in GRID.items():
+            if families and family not in families:
+                continue
             t0 = time.time()
             pred = np.zeros(len(y), dtype=int)
             chosen = []
@@ -120,16 +124,24 @@ def main(skab: str, only: list[str] | None = None) -> dict:
             res["grid_index_counts"] = {int(k): int(v) for k, v in res["grid_index_counts"].items()}
             res["threshold_counts"] = {str(k): int(v) for k, v in res["threshold_counts"].items()}
             out["results"][f"{set_name}|{family}"] = res
+            # luu du doan tung dong de so sanh co ghep cap (vd bootstrap theo experiment)
+            keys = d.loc[test, ["experiment", "row_in_file"]].reset_index(drop=True)
+            keys.assign(pred=pred).to_csv(ROOT / "results" / f"skab_supervised_tuned_pred_{set_name}_{family}.csv",
+                                          index=False)
             print(set_name, family, res, flush=True)
-            target = ROOT / "results" / ("skab_supervised_tuned.json" if not only else f"skab_supervised_tuned_{'_'.join(only)}.json")
-            target.write_text(json.dumps(out, indent=1) + "\n")
+            if not families:
+                target = ROOT / "results" / ("skab_supervised_tuned.json" if not only
+                                             else f"skab_supervised_tuned_{'_'.join(only)}.json")
+                target.write_text(json.dumps(out, indent=1) + "\n")
     return out
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2:] or None)
+    fam = [a.split("=", 1)[1].split(",") for a in sys.argv[2:] if a.startswith("--families=")]
+    sets = [a for a in sys.argv[2:] if not a.startswith("--")]
+    main(sys.argv[1], sets or None, fam[0] if fam else None)
 
 
 def merge_parts():

@@ -44,6 +44,7 @@ def main() -> list[Finding]:
     vm, vs = load("voraus_metadata.json"), load("voraus_setting.json")
     sh = load("shad_audit.json")
     ar, st = load("iot_activity_rule.json"), load("skab_supervised_tuned.json")
+    sr_, pf_ = load("skab_schedule_rule.json"), load("perm_floor_1000.json")
 
     out = []
     # ---------------------------------------------------------------- robotic IoT
@@ -55,12 +56,10 @@ def main() -> list[Finding]:
         flagged_by="label granularity ({} of {} runs carry one label)".format(
             ri["per_run_anomaly_label_by_run"]["n_pure"], ri["per_run_anomaly_label_by_run"]["n_groups"]),
         auditor_choice="read the generator for when each fault acts and compare with the label",
-        confirmed_by="the fault-activity rule recovers both windows (the obstacle window from threshold {} on); the {} "
-                     "always-active faults are taken from the generator script (the rule marks every step for only {} "
-                     "of them), so the {:.1%} share of fault rows labelled while no fault acts is generator-based".format(
-                         [z for z in zs if ar["data_rule_by_threshold"][str(z)]["obstacle_near"]["matches_generator"]][0],
-                         WORDS[len(ar["whole_run_match_every_threshold"])], WORDS[whole_ok],
-                         pv["inactive_fault_rows"] / pv["n_fault_rows"]),
+        confirmed_by="generator script: {:.1%} of fault rows labelled while no fault acts; a data rule recovers both "
+                     "windows but only {} of the {} always-active faults".format(
+                         pv["inactive_fault_rows"] / pv["n_fault_rows"],
+                         WORDS[whole_ok], WORDS[len(ar["whole_run_match_every_threshold"])]),
         outcome="design artifact",
         evidence={"inactive_fault_rows": pv["inactive_fault_rows"], "n_fault_rows": pv["n_fault_rows"],
                   "whole_run_faults_marked_at_every_threshold": whole_ok}))
@@ -68,7 +67,7 @@ def main() -> list[Finding]:
         benchmark="Robotic IoT", finding="only the nominal scenario is calibrated, so calibrated channels separate it from "
                                          "every fault row",
         flagged_by="documented calibration status (a default candidate cue)",
-        auditor_choice="compare the released file with the same rows before calibration; test rows before any fault window",
+        auditor_choice="compare with the rows before calibration; test rows before any window",
         confirmed_by="event-free-row test: AUC {:.3f} (p {:.3f}) on the calibrated file, {:.3f} (p {:.3f}) on the "
                      "uncalibrated file".format(cal["auc"], cal["p_value"], unc["auc"], unc["p_value"]),
         outcome="design artifact",
@@ -97,18 +96,19 @@ def main() -> list[Finding]:
         benchmark="SKAB", finding="anomaly windows placed by the protocol clock",
         flagged_by="oracle sweep over elapsed-time bins ({} of {} onsets within {:.0f} s of {:.0f} s)".format(
             sch["onset_near_mark"], sch["experiments"], sch["tolerance_s"], sch["clock_mark_s"]),
-        auditor_choice="compare every leaderboard prediction set with an elapsed-time rule on the same rows",
-        confirmed_by="on the common rows, elapsed-time rule pooled F1 {:.4f} against {:.4f} for the best leaderboard "
-                     "entry; on all test rows, best tuned sensor classifier {:.4f}".format(
-            cr["clock_rule_pooled_f1"], max(cr["pooled_f1"].values()),
+        auditor_choice="score a rule read off the documented schedule beside every leaderboard prediction set",
+        confirmed_by="schedule rule, no labels or sensors: F1 {:.4f} on all test rows, {:.4f} on the common rows (best "
+                     "leaderboard entry {:.4f}); best tuned sensor classifier {:.4f}".format(
+            sr_["schedule_rule_pooled_f1"], sr_["schedule_rule_common_rows_f1"], max(cr["pooled_f1"].values()),
             max(v["pooled_f1"] for k, v in st["results"].items() if k.startswith("sensors_windowed|"))),
         outcome="design artifact",
-        evidence={"clock_rule_f1": sp["pooled_f1_clock_loeo"], "clock_rule_f1_common_rows": cr["clock_rule_pooled_f1"],
+        evidence={"schedule_rule_f1": sr_["schedule_rule_pooled_f1"], "clock_rule_f1": sp["pooled_f1_clock_loeo"],
+                  "clock_rule_f1_common_rows": cr["clock_rule_pooled_f1"],
                   "best_published_common_rows": max(cr["pooled_f1"].values())}))
     t2 = sc["t2_anomaly_free"]["600-1020s"]["alarm_rate"]
     out.append(Finding(
         benchmark="SKAB", finding="two temperature channels encode elapsed time through drift",
-        flagged_by="sensor-clock regression (elapsed-time R2 {:.2f} from standardized channels)".format(
+        flagged_by="elapsed time regressed on the standardized channels, R2 {:.2f}".format(
             sc["elapsed_from_sensors_normal_rows"]["standardized_on_first_400_rows"]["elapsed_r2"]),
         auditor_choice="fit the leaderboard's detector on the anomaly-free recording",
         confirmed_by="T2 alarm rate {:.1%} inside the scheduled window with no anomaly".format(t2),
@@ -136,7 +136,7 @@ def main() -> list[Finding]:
         benchmark="CWRU", finding="each class is one physical bearing, so the label is the bearing's identity",
         flagged_by="label granularity ({} of {} classes backed by one bearing)".format(
             len(cw["label_by_bearing"]["labels_with_single_group"]), len(cw["windows_per_class"])),
-        auditor_choice="look for near-copies between windows",
+        auditor_choice="check whether each window lies closest to its own recording",
         confirmed_by="nearest window from the same recording for {:.1%} of windows".format(nn),
         outcome="documented", evidence={"nearest_same_recording": nn}))
     rs, nat = cp["resampled_to_12k"]["log_band_power"], cp["native_rate"]["log_band_power"]
@@ -167,27 +167,42 @@ def main() -> list[Finding]:
                   "setting_blocks_along_sample_id": vs["setting_blocks_along_sample_id"]}))
     # ---------------------------------------------------------------- SHAD
     sw, fd = sh["oracle_sweep"], sh["first_diagnostic"]
+    # kiem dinh xac nhan cua cac luat nhan (scripts/shad_paired_test.py)
+    spt = load("shad_paired_test.json")
+    rr = spt["rules"]
+    assert rr["scenario_x_elapsed_time"]["p_holm"] < 1e-3
     out.append(Finding(
-        benchmark="SHAD", finding="label set per minute from the injection log; onsets spread over the series",
-        flagged_by="none: {} of {} failure series mixed, {} conflicting inputs, {} distinct onsets".format(
-            fd["mixed_series"], sh["failure_series"], sh["fingerprints"]["conflicting_inputs"], sw["onsets"]["distinct"]),
-        auditor_choice="score the elapsed-time and scenario cells on held-out series",
-        confirmed_by="out-of-group F1 {:.3f} (elapsed time), {:.3f} (scenario) against flag-every-row {:.3f}".format(
-            sw["elapsed_time"]["out_of_group_f1"], sw["scenario"]["out_of_group_f1"], sw["flag_every_row_f1"]),
-        outcome="none confirmed",
-        evidence={"elapsed_time_f1": sw["elapsed_time"]["out_of_group_f1"], "flag_all_f1": sw["flag_every_row_f1"]}))
+        benchmark="SHAD", finding="elapsed time and scenario predict the label a little; onsets spread over the series",
+        flagged_by="out-of-group sweep: F1 {:.3f} (elapsed time), {:.3f} (scenario), {:.3f} (both), flag-every-row "
+                   "{:.3f}".format(
+            sw["elapsed_time"]["out_of_group_f1"], sw["scenario"]["out_of_group_f1"],
+            sw["scenario_x_elapsed_time"]["out_of_group_f1"], sw["flag_every_row_f1"]),
+        auditor_choice="corrected t-test of each cue rule against flag-every-row ({} x {}-fold by series, "
+                       "Holm)".format(WORDS[spt["n_repeats"]], WORDS[spt["n_splits"]]),
+        confirmed_by="gain {:.3f} for elapsed time (Holm p {:.3f}) and {:.3f} for both (p < 0.001), confirmed; "
+                     "scenario {:.3f} (p {:.2f}), not; rules stay at F1 {:.3f} or below".format(
+            rr["elapsed_time"]["corrected_t"]["mean_diff"], rr["elapsed_time"]["p_holm"],
+            rr["scenario_x_elapsed_time"]["corrected_t"]["mean_diff"], rr["scenario"]["corrected_t"]["mean_diff"],
+            rr["scenario"]["p_holm"], sw["scenario_x_elapsed_time"]["out_of_group_f1"]),
+        outcome="partial" if rr["elapsed_time"]["confirmed"] or rr["scenario_x_elapsed_time"]["confirmed"]
+        else "none confirmed",
+        evidence={"elapsed_time_gain": rr["elapsed_time"]["corrected_t"]["mean_diff"],
+                  "elapsed_time_p_holm": rr["elapsed_time"]["p_holm"],
+                  "both_gain": rr["scenario_x_elapsed_time"]["corrected_t"]["mean_diff"],
+                  "both_p_holm": rr["scenario_x_elapsed_time"]["p_holm"], "flag_all_f1": sw["flag_every_row_f1"]}))
     e = sh["event_free"]
     ss = sh["sessions"]
     out.append(Finding(
         benchmark="SHAD", finding="nominal (training) series differ from failure (test) series before any failure starts",
         flagged_by="default candidate cue: the recording session (the protocol trains on nominal series and tests on "
                    "failure series)",
-        auditor_choice="run the event-free-row test on the first {} minutes; compare recording dates; repeat within "
+        auditor_choice="event-free-row test on the first {} minutes; recording dates; repeat within "
                        "March-April".format(e["minutes"][1] + 1),
-        confirmed_by="event-free-row test AUC {:.3f} (p {:.3f}); {} of {} nominal series recorded after the last failure "
-                     "series; within March-April AUC {:.3f} (p {:.3f})".format(
+        confirmed_by="AUC {:.3f} (p {:.3f}); {} of {} nominal series recorded after every failure series; within "
+                     "March-April AUC {:.3f} (p {:.3f}), not with a linear model (p {:.3f})".format(
             e["auc"], e["p_value"], ss["nominal_series_after_may"], sh["nominal_series"],
-            sh["event_free_march_april"]["auc"], sh["event_free_march_april"]["p_value"]),
+            sh["event_free_march_april"]["auc"], sh["event_free_march_april"]["p_value"],
+            pf_["shad_first_30_minutes_march_april"]["p_value"]),
         outcome="partial",
         evidence={"auc": e["auc"], "auc_march_april": sh["event_free_march_april"]["auc"]}))
     return out

@@ -1,0 +1,46 @@
+{
+ "schedule_window_s": [
+  600.0,
+  1020.0
+ ],
+ "test_rows": 23801,
+ "experiments": 34,
+ "schedule_rule_pooled_f1": 0.9559047136340598,
+ "flag_every_row_pooled_f1": 0.698403149950782,
+ "common_rows": 22475,
+ "schedule_rule_common_rows_f1": 0.9557702084392475,
+ "nested_rule_pooled_f1": 0.9526769756779858,
+ "nested_vs_flag_all": {
+  "mean_diff": 0.2551150585368984,
+  "ci95_low": 0.19823864237409924,
+  "ci95_high": 0.31199147469969757,
+  "t": 9.125671486004876,
+  "df": 33.0,
+  "p": 1.5200647227529662e-10,
+  "n_resamples": 34.0,
+  "wilcoxon_p": 2.2118911147117615e-09,
+  "experiments_rule_better": 33
+ },
+ "tuned_sensors_pooled_f1": 0.8711147274206672,
+ "nested_minus_sensors": {
+  "diff": 0.08156224825731861,
+  "boot_low": 0.02177662578333315,
+  "boot_high": 0.1495130711749249,
+  "boot_share_le_0": 0.0052
+ },
+ "schedule_minus_sensors": {
+  "diff": 0.08478998621339262,
+  "boot_low": 0.02544627676651265,
+  "boot_high": 0.15216595053876367,
+  "boot_share_le_0": 0.0038
+ },
+ "nested_pooled_f1_boot": [
+  0.905860813797088,
+  0.9877179769248828
+ ],
+ "schedule_pooled_f1_boot": [
+  0.9104047944122406,
+  0.9895794142815585
+ ],
+ "n_boot": 10000
+}

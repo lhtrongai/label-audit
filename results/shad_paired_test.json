@@ -1,0 +1,83 @@
+{
+ "series": 132,
+ "rows": 134839,
+ "n_splits": 5,
+ "n_repeats": 10,
+ "n_boot": 10000,
+ "alpha": 0.05,
+ "flag_all_f1": 0.2172524806473151,
+ "rules": {
+  "elapsed_time": {
+   "pooled_f1_rule_repeat0": 0.2567606582619575,
+   "pooled_f1_flag_all": 0.2172524806473151,
+   "gain_repeat0": 0.0395081776146424,
+   "gain_boot_low": 0.019865984335116445,
+   "gain_boot_high": 0.058131635239084385,
+   "gain_boot_share_le_0": 0.0001,
+   "corrected_t": {
+    "mean_diff": 0.03403625644353618,
+    "ci95_low": 0.008920654699838534,
+    "ci95_high": 0.05915185818723383,
+    "t": 2.723343792894562,
+    "df": 49.0,
+    "p": 0.008929195933842187,
+    "n_resamples": 50.0
+   },
+   "mean_fold_f1_rule": 0.2500126423283096,
+   "mean_fold_f1_flag_all": 0.2159763858847734,
+   "wilcoxon_series_p": 0.010893387921924078,
+   "series_rule_better": 77,
+   "series_rule_worse": 55,
+   "p_holm": 0.017858391867684374,
+   "confirmed": true
+  },
+  "scenario": {
+   "pooled_f1_rule_repeat0": 0.297659554469405,
+   "pooled_f1_flag_all": 0.2172524806473151,
+   "gain_repeat0": 0.08040707382208992,
+   "gain_boot_low": 0.01984275845348787,
+   "gain_boot_high": 0.13747863850454692,
+   "gain_boot_share_le_0": 0.0037,
+   "corrected_t": {
+    "mean_diff": 0.048223368598771146,
+    "ci95_low": -0.024446550734739655,
+    "ci95_high": 0.12089328793228195,
+    "t": 1.3335433460754942,
+    "df": 49.0,
+    "p": 0.18851977436484899,
+    "n_resamples": 50.0
+   },
+   "mean_fold_f1_rule": 0.26419975448354455,
+   "mean_fold_f1_flag_all": 0.2159763858847734,
+   "wilcoxon_series_p": 1.7808577636106714e-17,
+   "series_rule_better": 0,
+   "series_rule_worse": 96,
+   "p_holm": 0.18851977436484899,
+   "confirmed": false
+  },
+  "scenario_x_elapsed_time": {
+   "pooled_f1_rule_repeat0": 0.32015762105947354,
+   "pooled_f1_flag_all": 0.2172524806473151,
+   "gain_repeat0": 0.10290514041215845,
+   "gain_boot_low": 0.05891905274409611,
+   "gain_boot_high": 0.14591390034243173,
+   "gain_boot_share_le_0": 0.0,
+   "corrected_t": {
+    "mean_diff": 0.09264211693296705,
+    "ci95_low": 0.047972771434303174,
+    "ci95_high": 0.13731146243163092,
+    "t": 4.167764314104191,
+    "df": 49.0,
+    "p": 0.0001246562679429376,
+    "n_resamples": 50.0
+   },
+   "mean_fold_f1_rule": 0.30861850281774045,
+   "mean_fold_f1_flag_all": 0.2159763858847734,
+   "wilcoxon_series_p": 0.023130146696253906,
+   "series_rule_better": 43,
+   "series_rule_worse": 89,
+   "p_holm": 0.0003739688038288128,
+   "confirmed": true
+  }
+ }
+}

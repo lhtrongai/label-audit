@@ -94,8 +94,10 @@ def summarize(r):
 
 
 def figure(r, s, path):
-    plt.rcParams.update({"font.size": 8, "font.family": "sans-serif", "axes.linewidth": 0.6})
-    fig, ax = plt.subplots(figsize=(6.5, 2.7))
+    # font TrueType (Type 42) thay vi Type 3, theo yeu cau dinh dang cua nha xuat ban
+    plt.rcParams.update({"font.size": 8, "font.family": "sans-serif", "axes.linewidth": 0.6,
+                         "pdf.fonttype": 42, "ps.fonttype": 42})
+    fig, ax = plt.subplots(figsize=(6.5, 2.3))
     # vi tri hang: cach mot khoang nho giua cac nhom
     gap = 0.9
     ypos, cur, prev = [], 0.0, None

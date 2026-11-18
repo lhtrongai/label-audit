@@ -8,6 +8,10 @@ same tests are rerun with 1,000 draws, with a standardized logistic regression (
 imputation for missing values) in place of gradient boosting to keep the cost low. The
 observed score of the cheaper model is reported with its own null.
 
+Two companions are run the same way so that every reported pair uses one model: the
+robotic IoT test on the same rows before calibration, and the SHAD test restricted to
+the series recorded in March and April.
+
 Writes results/perm_floor_1000.json (each test as soon as it finishes).
 """
 
@@ -108,6 +112,42 @@ def main(shad_repo, cwru12, cwru48, voraus):
         out["shad_first_30_minutes"] = record(r)
         save(out)
         print("shad", out["shad_first_30_minutes"], f"{time.time() - t0:.0f}s", flush=True)
+
+    if "iot_uncalibrated_before_window" not in out:
+        # cung cac dong va cung model nhu ban calibrate, tren file truoc calibrate
+        from robotic_iot import data, features, temporal
+        raw_c = data.load(ROOT / data.DEFAULT_CSV)
+        df, feats = features.prepare(data.load_uncalibrated(ROOT / data.UNCALIBRATED_CSV, like=raw_c))
+        t = temporal.add_step(df).to_numpy() / 2.0
+        start = min(v[0] for v in temporal.GENERATOR_WINDOWS_S.values())
+        pool = df["scenario_name"].isin([temporal.NOMINAL, *temporal.GENERATOR_WINDOWS_S]).to_numpy() & (t <= start)
+        r = event_free_test(df[feats].to_numpy(), df["anomaly_label"].to_numpy(), df["run_id"].to_numpy(), pool,
+                            n_permutations=B, model=logit, random_state=0)
+        out["iot_uncalibrated_before_window"] = record(r)
+        save(out)
+        print("iot uncalibrated", out["iot_uncalibrated_before_window"], f"{time.time() - t0:.0f}s", flush=True)
+
+    if "shad_first_30_minutes_march_april" not in out:
+        # chi cac series ghi trong thang 3 va 4 (cung dot ghi voi moi series loi)
+        import audit_shad
+        import pandas as pd
+        frames = []
+        for f in sorted((Path(shad_repo) / "Dataset").glob("*/*.csv")):
+            d = audit_shad.read_series(f)
+            if d["start_date"].iloc[0] >= "2026-05-01":
+                continue
+            d["series"], d["scenario"] = f.stem, f.parent.name
+            frames.append(d[d["elapsed_min"] < 30])
+        metrics = [c for c in frames[0].columns if c not in ("metric_timestamp", "label", "elapsed_min", "start_date",
+                                                             "series", "scenario") and not c.startswith("label_")]
+        data_ = pd.concat([d[["series", "scenario", *metrics]] for d in frames], ignore_index=True)
+        X = data_[metrics].to_numpy(dtype=float)
+        X[:, np.all(np.isnan(X), axis=0)] = 0.0
+        r = event_free_test(X, (data_["scenario"] != "Nominal").astype(int).to_numpy(), data_["series"].to_numpy(),
+                            np.ones(len(data_), dtype=bool), n_permutations=B, model=logit, random_state=0)
+        out["shad_first_30_minutes_march_april"] = record(r)
+        save(out)
+        print("shad march-april", out["shad_first_30_minutes_march_april"], f"{time.time() - t0:.0f}s", flush=True)
 
     if "voraus_setting_measured" not in out:
         import voraus_setting  # noqa: F401  (same features as the committed test)

@@ -1,15 +1,17 @@
 % Sinh tu dong boi scripts/make_numbers.py, khong sua tay
-\begin{tabular}{lcccc}
+\begin{tabular}{lccccccc}
 \toprule
-Model & Anomaly F1 & Danger F1 & Scenario macro-F1 & Severity $R^2$ \\
+ & Anomaly F1 & \multicolumn{2}{c}{Danger F1$^{\dagger}$} & \multicolumn{2}{c}{Scenario macro-F1} & \multicolumn{2}{c}{Severity $R^2$} \\
+\cmidrule(lr){2-2}\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Model & Cal. & Cal. & Uncal. & Cal. & Uncal. & Cal. & Uncal. \\
 \midrule
-Linear (logistic or least squares) & 1.0000 & 0.7025 & 0.9252 & 0.8037 \\
-Random forest & 1.0000 & 0.7277 & 0.9283 & 0.8357 \\
-XGBoost & 1.0000 & 0.7278 & 0.9370 & 0.8309 \\
-LightGBM & 1.0000 & 0.7235 & 0.9349 & 0.8424 \\
-$k$-nearest neighbours & 1.0000 & 0.7091 & 0.9165 & n/a \\
+Linear (logistic or least squares) & 1.0000 & 0.7025 & 0.6070 & 0.9252 & 0.8366 & 0.8037 & 0.2079 \\
+Random forest & 1.0000 & 0.7277 & 0.6163 & 0.9283 & 0.8440 & 0.8357 & 0.1133 \\
+XGBoost & 1.0000 & 0.7278 & 0.6218 & 0.9370 & 0.8508 & 0.8309 & 0.1392 \\
+LightGBM & 1.0000 & 0.7235 & 0.6267 & 0.9349 & 0.8497 & 0.8424 & 0.1807 \\
+$k$-nearest neighbours & 1.0000 & 0.7091 & 0.6170 & 0.9165 & 0.8362 & n/a & n/a \\
 \midrule
-Ceiling & 1 (trivial) & 0.8805 & 1 (trivial) & 0.9774 \\
-Published baseline & 1.000 & n/a & 0.9267 & 0.8406 \\
+Ceiling & 1 (trivial) & \multicolumn{2}{c}{0.8805} & \multicolumn{2}{c}{1 (trivial)} & \multicolumn{2}{c}{0.9774} \\
+Published baseline & 1.000 & n/a & n/a & 0.9267 & n/a & 0.8406 & n/a \\
 \bottomrule
 \end{tabular}

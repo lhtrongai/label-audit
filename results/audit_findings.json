@@ -4,7 +4,7 @@
   "finding": "anomaly label set per run, also on rows where no fault acts",
   "flagged_by": "label granularity (100 of 100 runs carry one label)",
   "auditor_choice": "read the generator for when each fault acts and compare with the label",
-  "confirmed_by": "the fault-activity rule recovers both windows (the obstacle window from threshold 4 on); the seven always-active faults are taken from the generator script (the rule marks every step for only two of them), so the 16.0% share of fault rows labelled while no fault acts is generator-based",
+  "confirmed_by": "generator script: 16.0% of fault rows labelled while no fault acts; a data rule recovers both windows but only two of the seven always-active faults",
   "outcome": "design artifact",
   "evidence": {
    "inactive_fault_rows": 17240,
@@ -16,7 +16,7 @@
   "benchmark": "Robotic IoT",
   "finding": "only the nominal scenario is calibrated, so calibrated channels separate it from every fault row",
   "flagged_by": "documented calibration status (a default candidate cue)",
-  "auditor_choice": "compare the released file with the same rows before calibration; test rows before any fault window",
+  "auditor_choice": "compare with the rows before calibration; test rows before any window",
   "confirmed_by": "event-free-row test: AUC 1.000 (p 0.020) on the calibrated file, 0.516 (p 0.353) on the uncalibrated file",
   "outcome": "design artifact",
   "evidence": {
@@ -55,10 +55,11 @@
   "benchmark": "SKAB",
   "finding": "anomaly windows placed by the protocol clock",
   "flagged_by": "oracle sweep over elapsed-time bins (29 of 34 onsets within 2 s of 600 s)",
-  "auditor_choice": "compare every leaderboard prediction set with an elapsed-time rule on the same rows",
-  "confirmed_by": "on the common rows, elapsed-time rule pooled F1 0.9540 against 0.7851 for the best leaderboard entry; on all test rows, best tuned sensor classifier 0.8711",
+  "auditor_choice": "score a rule read off the documented schedule beside every leaderboard prediction set",
+  "confirmed_by": "schedule rule, no labels or sensors: F1 0.9559 on all test rows, 0.9558 on the common rows (best leaderboard entry 0.7851); best tuned sensor classifier 0.8711",
   "outcome": "design artifact",
   "evidence": {
+   "schedule_rule_f1": 0.9559047136340598,
    "clock_rule_f1": 0.9541883798708874,
    "clock_rule_f1_common_rows": 0.9540489936027461,
    "best_published_common_rows": 0.7850555081127242
@@ -67,7 +68,7 @@
  {
   "benchmark": "SKAB",
   "finding": "two temperature channels encode elapsed time through drift",
-  "flagged_by": "sensor-clock regression (elapsed-time R2 0.50 from standardized channels)",
+  "flagged_by": "elapsed time regressed on the standardized channels, R2 0.50",
   "auditor_choice": "fit the leaderboard's detector on the anomaly-free recording",
   "confirmed_by": "T2 alarm rate 97.7% inside the scheduled window with no anomaly",
   "outcome": "observation",
@@ -92,7 +93,7 @@
   "benchmark": "CWRU",
   "finding": "each class is one physical bearing, so the label is the bearing's identity",
   "flagged_by": "label granularity (10 of 10 classes backed by one bearing)",
-  "auditor_choice": "look for near-copies between windows",
+  "auditor_choice": "check whether each window lies closest to its own recording",
   "confirmed_by": "nearest window from the same recording for 99.3% of windows",
   "outcome": "documented",
   "evidence": {
@@ -127,13 +128,16 @@
  },
  {
   "benchmark": "SHAD",
-  "finding": "label set per minute from the injection log; onsets spread over the series",
-  "flagged_by": "none: 132 of 132 failure series mixed, 0 conflicting inputs, 49 distinct onsets",
-  "auditor_choice": "score the elapsed-time and scenario cells on held-out series",
-  "confirmed_by": "out-of-group F1 0.257 (elapsed time), 0.298 (scenario) against flag-every-row 0.217",
-  "outcome": "none confirmed",
+  "finding": "elapsed time and scenario predict the label a little; onsets spread over the series",
+  "flagged_by": "out-of-group sweep: F1 0.257 (elapsed time), 0.298 (scenario), 0.320 (both), flag-every-row 0.217",
+  "auditor_choice": "corrected t-test of each cue rule against flag-every-row (ten x five-fold by series, Holm)",
+  "confirmed_by": "gain 0.034 for elapsed time (Holm p 0.018) and 0.093 for both (p < 0.001), confirmed; scenario 0.048 (p 0.19), not; rules stay at F1 0.320 or below",
+  "outcome": "partial",
   "evidence": {
-   "elapsed_time_f1": 0.2567606582619575,
+   "elapsed_time_gain": 0.03403625644353618,
+   "elapsed_time_p_holm": 0.017858391867684374,
+   "both_gain": 0.09264211693296705,
+   "both_p_holm": 0.0003739688038288128,
    "flag_all_f1": 0.2172524806473151
   }
  },
@@ -141,8 +145,8 @@
   "benchmark": "SHAD",
   "finding": "nominal (training) series differ from failure (test) series before any failure starts",
   "flagged_by": "default candidate cue: the recording session (the protocol trains on nominal series and tests on failure series)",
-  "auditor_choice": "run the event-free-row test on the first 30 minutes; compare recording dates; repeat within March-April",
-  "confirmed_by": "event-free-row test AUC 0.961 (p 0.020); 71 of 83 nominal series recorded after the last failure series; within March-April AUC 0.832 (p 0.020)",
+  "auditor_choice": "event-free-row test on the first 30 minutes; recording dates; repeat within March-April",
+  "confirmed_by": "AUC 0.961 (p 0.020); 71 of 83 nominal series recorded after every failure series; within March-April AUC 0.832 (p 0.020), not with a linear model (p 0.071)",
   "outcome": "partial",
   "evidence": {
    "auc": 0.96083476821786,

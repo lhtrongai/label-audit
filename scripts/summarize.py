@@ -57,11 +57,12 @@ def build(m):
     findings = [
         f"- **SKAB v0.9: the label is predicted by the protocol clock.** {n['skabOnsetNearMark']} of "
         f"{n['skabExperiments']} anomalies start within {n['skabTol']} s of {n['skabClockMark']} s after "
-        f"the recording starts. A rule that reads only elapsed time, with time bins chosen on the labels "
-        f"of the other experiments, scores F1 {n['skabNestedFone']} on the test rows and metric of the "
-        f"repository leaderboard, above every entry (best {n['skabBestPublished']}); the best classifier "
-        f"we tuned on the sensors with the same labels reaches {n['skabTunedSensorsBest']}. The schedule "
-        f"is documented; what is new is its measured consequence.",
+        f"the recording starts. A rule read off the documented schedule (minutes {n['skabScheduleStartMin']} to "
+        f"{n['skabScheduleEndMin']} of every recording), with no labels and no sensors, scores F1 "
+        f"{n['skabScheduleFone']} on the test rows and metric of the repository leaderboard, above every entry "
+        f"(best {n['skabBestPublished']}); a rule that learns the span from the labels of the other experiments "
+        f"scores {n['skabNestedFone']}, and the best classifier we tuned on the sensors with labels reaches "
+        f"{n['skabTunedSensorsBest']}. The schedule is documented; what is new is its measured consequence.",
         f"- **Robotic IoT benchmark (Zenodo 20346694): a per-run label plus calibration of the nominal "
         f"scenario alone produce the published F1 of {n['iotBaselineBinaryFone']}.** Under cross-validation "
         f"grouped by run, all {n['iotModels']} classifiers reach F1 = {n['iotGroupedFone']}, as does the "
@@ -72,8 +73,11 @@ def build(m):
         f"before calibration the same classifiers reach {n['iotRelabelUncalRunMin']} to "
         f"{n['iotRelabelUncalRunMax']} with the per-run label (flagging every row: {n['iotFlagAllAnomalyFone']}), "
         f"and {n['iotRelabelUncalRowMin']} to {n['iotRelabelUncalRowMax']} with labels set per row from the "
-        f"generator's fault windows. Severity is drawn as a scenario constant plus noise after the features, "
-        f"so no model of the features can exceed R2 = {n['iotSevEtaSq']} (best model {n['iotSevBest']}).",
+        f"generator's fault windows. The calibration lifts the other targets too: before it, the same models "
+        f"score scenario macro-F1 {n['iotUncScenMin']} to {n['iotUncScenMax']} and severity R2 "
+        f"{n['iotUncSevMin']} to {n['iotUncSevMax']}. Severity is drawn as a scenario constant plus noise after "
+        f"the features, so no model of the features can exceed R2 = {n['iotSevEtaSq']} (best model "
+        f"{n['iotSevBest']}).",
         f"- **Consistency check on two benchmarks with reported flaws.** The audit re-finds the CWRU "
         f"structure (each of {n['cwruClasses']} classes backed by one physical bearing) and the Tennessee "
         f"Eastman pre-onset copies, which bound the {n['teConditions']}-class test accuracy of every causal "
@@ -86,7 +90,8 @@ def build(m):
          f"anomaly by experiment: {sk['label_by_experiment']['n_pure']} pure / "
          f"{sk['label_by_experiment']['n_mixed']} mixed (row-level label, right unit)",
          "n/a (no continuous target)",
-         f"elapsed-time rule, bins chosen on other experiments: {n['skabNestedFone']} vs leaderboard best "
+         f"rule read off the documented schedule, no labels or sensors: {n['skabScheduleFone']}; "
+         f"elapsed-time rule, bins chosen on other experiments: {n['skabNestedFone']}; leaderboard best "
          f"{n['skabBestPublished']}; flag-every-row {n['skabFlagAllFone']}; best tuned classifier on the "
          f"sensors {n['skabTunedSensorsBest']}, on the sensors plus elapsed time {n['skabTunedTimeBest']}",
          f"Label predicted by the protocol clock: {n['skabOnsetNearMark']} of {n['skabExperiments']} anomalies "
@@ -126,8 +131,10 @@ def build(m):
         f"channels identify the setting with balanced accuracy {n['vorausSetMeasBalAcc']} (chance "
         f"{n['vorausChance']}, p ≤ {n['vorausPFloorFrac']}); the settings lie in {n['vorausSettingBlocks']} "
         f"contiguous blocks of sample ids, so setting and recording session cannot be told apart. SHAD "
-        f"({n['shadSeries']} series): no label shortcut confirmed (elapsed time chosen on other series scores "
-        f"F1 {n['shadTimeOut']} against {n['shadFlagAll']} for flagging every row), but on the first "
+        f"({n['shadSeries']} series): two label cues confirmed but small (chosen on other series, elapsed time "
+        f"scores F1 {n['shadTimeOut']} and scenario with elapsed time {n['shadBothOut']}, against "
+        f"{n['shadFlagAll']} for flagging every row; gains {n['shadTimeGain']} and {n['shadBothGain']}, "
+        f"corrected resampled t-test with Holm's correction), and on the first "
         f"{n['shadEfMinutes']} minutes, before any failure, the event-free-row test separates the failure "
         f"(test) series from the nominal (training) series with AUC {n['shadEfAuc']} "
         f"(p ≤ {n['shadEfPFloorFrac']}).",

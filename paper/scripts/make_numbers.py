@@ -45,6 +45,9 @@ CITED = {
     "iotBaselineAccuracy": "0.9286",
     "iotBaselineMAE": "0.0531",
     "iotBaselineMSE": "0.0081",
+    # Schmidt 2026, README cua repo patrickresearch/anomaly_detection_sensor (commit 6b3ba9c): F1 cua
+    # canh bao luon bat tren SKAB
+    "schmidtFlagAll": "0.70",
 }
 # Leaderboard outlier detection cua SKAB (README cua repo waico/SKAB, tap test), doc 16/11/2026
 SKAB_LEADERBOARD = {
@@ -183,6 +186,10 @@ def compute(audit, schedule_path):
         teCausalAccTrain=up(tdr["causal_bound"]["accuracy_bound_causal"]),
         teStoredDigits=word(max(v["max_significant_digits"] for v in td["stored_precision"].values())),
     )
+    # chu thich Table 7: tran causal vuot tran row-local it hon 1e-5 truoc khi lam tron
+    for _sp, _det in ((te, tdt), (tr, tdr)):
+        _gap = _det["causal_bound"]["accuracy_bound_causal"] - _sp["exact_duplicates"]["accuracy_ceiling_from_duplicates_alone"]
+        assert 0 <= _gap < 1e-5, _gap
     assert abs(tdt["transient_detector"]["two_state_value"] - te["ceiling_design_only"]["binary_f1_ceiling"]) < 1e-12
     assert abs(tdr["transient_detector"]["two_state_value"] - tr["ceiling_design_only"]["binary_f1_ceiling"]) < 1e-12
     no_shift = [str(r["fault"]) for r in te["onset_check"]["per_fault"] if not r["shift_detected"]]
@@ -234,10 +241,12 @@ def compute(audit, schedule_path):
         skabPairedLow=f(sp["clock_vs_flag_every_row_corrected_t"]["ci95_low"], 3),
         skabPairedHigh=f(sp["clock_vs_flag_every_row_corrected_t"]["ci95_high"], 3),
         skabPairedP=pval(sp["clock_vs_flag_every_row_corrected_t"]["p"]),
-        skabPairedPBound="\\ensuremath{10^{-6}}" if sp["clock_vs_flag_every_row_corrected_t"]["p"] < 1e-6 else pval(sp["clock_vs_flag_every_row_corrected_t"]["p"]),
+        # t-test hieu chinh chi xap xi: chi bao p < 0.001, khong bao them chu so
+        pSmall="0.001",
         skabBootLow=f(sp["pooled_f1_clock_bootstrap_95"][0], 3),
         skabBootHigh=f(sp["pooled_f1_clock_bootstrap_95"][1], 3),
     )
+    assert sp["clock_vs_flag_every_row_corrected_t"]["p"] < 1e-3
     # Quet du do rong bin va so sanh cap voi predictions cong bo (scripts/skab_published_predictions.py)
     pp = load("skab_published_predictions.json")
     bw = pp["bin_width_sweep"]
@@ -330,7 +339,19 @@ def compute(audit, schedule_path):
     _tr = load("skab_supervised_tuned.json")["results"]
     _tuned_sens = max(v["pooled_f1"] for k, v in _tr.items() if k.startswith("sensors_windowed|"))
     _tuned_time = max(v["pooled_f1"] for k, v in _tr.items() if k.startswith("sensors_windowed_plus_time|"))
-    entries = [("Elapsed-time rule, width chosen in each fold (ours)", "no", "yes",
+    # Luat doc tu lich da cong bo: khong nhan, khong cam bien, khong fit (scripts/skab_schedule_rule.py)
+    sr_ = load("skab_schedule_rule.json")
+    assert sr_["common_rows"] == cr["rows"] and sr_["test_rows"] == pp["test_rows"]
+    assert abs(sr_["flag_every_row_pooled_f1"] - sk["f1_flag_every_test_row"]) < 1e-12
+    assert abs(sr_["nested_rule_pooled_f1"] - _nc["nested"]["pooled_f1"]) < 1e-12
+    s_lo, s_hi = (v / 60 for v in sr_["schedule_window_s"])
+    assert s_lo == int(s_lo) and s_hi == int(s_hi)
+    m.update(skabScheduleStartMin=f"{s_lo:.0f}", skabScheduleEndMin=f"{s_hi:.0f}",
+             skabScheduleFone=f(sr_["schedule_rule_pooled_f1"]),
+             skabScheduleCommonFone=f(sr_["schedule_rule_common_rows_f1"]))
+    entries = [(f"Documented-schedule rule, minutes {s_lo:.0f} to {s_hi:.0f} (ours)", "no", "no",
+                sr_["schedule_rule_pooled_f1"], f(sr_["schedule_rule_pooled_f1"]), f(sr_["schedule_rule_common_rows_f1"])),
+               ("Elapsed-time rule, width chosen in each fold (ours)", "no", "yes",
                 _nc["nested"]["pooled_f1"], f(_nc["nested"]["pooled_f1"]), "--"),
                ("Elapsed-time rule, 10 s bins (ours)", "no", "yes",
                 sp["pooled_f1_clock_loeo"], f(sp["pooled_f1_clock_loeo"]), f(cr["clock_rule_pooled_f1"])),
@@ -464,15 +485,29 @@ def compute(audit, schedule_path):
     order = [("LogisticRegression", "LinearRegression", "Linear (logistic or least squares)"),
              ("RandomForest", "RandomForest", "Random forest"), ("XGBoost", "XGBoost", "XGBoost"),
              ("LightGBM", "LightGBM", "LightGBM"), ("KNN", None, "$k$-nearest neighbours")]
+    # Cung model, cung fold, tren cac dong truoc calibration (scripts/iot_uncalibrated_tasks.py)
+    ucv = {k: pd.read_csv(os.path.join(res, "iot_uncalibrated", f"cv_summary_{k}.csv")).set_index("model")
+           for k in ("danger_per_timestamp", "scenario", "severity")}
+    udg, usc, usv = ucv["danger_per_timestamp"], ucv["scenario"], ucv["severity"]
+    assert set(udg.index) == set(dg.index) and set(usc.index) == set(sc.index) and set(usv.index) == set(sv.index)
+    m.update(iotUncDangerMin=f(udg.F1_mean.min()), iotUncDangerMax=f(udg.F1_mean.max()),
+             iotUncScenMin=f(usc.F1_mean.min()), iotUncScenMax=f(usc.F1_mean.max()),
+             iotUncSevMin=f(usv.R2_mean.min()), iotUncSevMax=f(usv.R2_mean.max()))
     body = []
     for cl, rg, name in order:
-        r2 = f(sv.loc[rg, "R2_mean"]) if rg else "n/a"
-        body.append(f"{name} & {f(an.loc[cl, 'F1_mean'])} & {f(dg.loc[cl, 'F1_mean'])} & {f(sc.loc[cl, 'F1_mean'])} & {r2} \\\\")
+        r2 = f"{f(sv.loc[rg, 'R2_mean'])} & {f(usv.loc[rg, 'R2_mean'])}" if rg else "n/a & n/a"
+        body.append(f"{name} & {f(an.loc[cl, 'F1_mean'])} & {f(dg.loc[cl, 'F1_mean'])} & {f(udg.loc[cl, 'F1_mean'])} & "
+                    f"{f(sc.loc[cl, 'F1_mean'])} & {f(usc.loc[cl, 'F1_mean'])} & {r2} \\\\")
+    two = lambda x: f"\\multicolumn{{2}}{{c}}{{{x}}}"
     tables["iot_main"] = "\n".join([
-        "\\begin{tabular}{lcccc}", "\\toprule",
-        "Model & Anomaly F1 & Danger F1 & Scenario macro-F1 & Severity $R^2$ \\\\", "\\midrule", *body, "\\midrule",
-        f"Ceiling & 1 (trivial) & {m['iotDangerOracle']} & 1 (trivial) & {m['iotSevEtaSq']} \\\\",
-        f"Published baseline & {CITED['iotBaselineBinaryFone']} & n/a & {CITED['iotBaselineMacroFone']} & {CITED['iotBaselineRsq']} \\\\",
+        "\\begin{tabular}{lccccccc}", "\\toprule",
+        " & Anomaly F1 & \\multicolumn{2}{c}{Danger F1$^{\\dagger}$} & \\multicolumn{2}{c}{Scenario macro-F1} & "
+        "\\multicolumn{2}{c}{Severity $R^2$} \\\\",
+        "\\cmidrule(lr){2-2}\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}",
+        "Model & Cal. & Cal. & Uncal. & Cal. & Uncal. & Cal. & Uncal. \\\\", "\\midrule", *body, "\\midrule",
+        f"Ceiling & 1 (trivial) & {two(m['iotDangerOracle'])} & {two('1 (trivial)')} & {two(m['iotSevEtaSq'])} \\\\",
+        f"Published baseline & {CITED['iotBaselineBinaryFone']} & n/a & n/a & {CITED['iotBaselineMacroFone']} & n/a & "
+        f"{CITED['iotBaselineRsq']} & n/a \\\\",
         "\\bottomrule", "\\end{tabular}"])
 
     def full_cls(df):
@@ -738,10 +773,13 @@ def compute(audit, schedule_path):
     m.update(iotTestSevBaseDiff=signed(r.mean_diff), iotTestSevBaseP=pval(r.p))
     r = row("scenario", "XGBoost", "constant 0.9267")
     m.update(iotTestScenBaseDiff=signed(r.mean_diff), iotTestScenBaseP=pval(r.p), iotTestScenBasePHolm=pval(r.p_holm))
-    r = row("severity", "LightGBM", "constant 0.9773923161805073")
-    m.update(iotTestSevCeilP=pval(r.p_holm))
-    r = row("danger_per_timestamp", "XGBoost", "constant 0.8804301726749469")
-    m.update(iotTestDangerCeilP=pval(r.p_holm))
+    # Khoang cach toi tran, kem khoang tin cay (khong kiem dinh gia thuyet "khong con khoang trong")
+    for task, model, ceil, key in (("severity", "LightGBM", ri["severity_eta_squared_by_scenario"]["eta_squared"], "Sev"),
+                                   ("danger_per_timestamp", "XGBoost", ri["danger_oracle_by_scenario"]["best_f1"], "Danger")):
+        r = row(task, model, f"constant {ceil!r}")
+        assert r.ci95_high < 0
+        m.update({f"iotTest{key}CeilGap": f(-r.mean_diff, 3), f"iotTest{key}CeilLow": f(-r.ci95_high, 3),
+                  f"iotTest{key}CeilHigh": f(-r.ci95_low, 3)})
     r = row("severity", "LightGBM", "LinearRegression")
     m.update(iotTestSevLinDiff=signed(r.mean_diff), iotTestSevLinP=pval(r.p_holm))
     top = pt[(pt.task == "danger_per_timestamp") & (pt.comparison == "best model vs another model") &
@@ -843,9 +881,16 @@ def compute(audit, schedule_path):
             "\\begin{tabular}{" + "".join(col(w) for w in ("1.4cm", "2.9cm", "2.6cm", "2.6cm", "3.9cm", "1.6cm")) + "}",
             "\\toprule",
             "Benchmark & Finding & Flagged by & Auditor's choice & Confirmed by & Outcome \\\\", "\\midrule"]
+    prev = None
     for r in af:
-        rows.append(" & ".join(esc(r[k]) for k in ("benchmark", "finding", "flagged_by", "auditor_choice",
-                                                   "confirmed_by", "outcome")) + " \\\\")
+        # ten benchmark chi in o dong dau cua nhom, cach nhom bang mot khoang trong
+        if prev is not None and r["benchmark"] != prev:
+            rows.append("\\addlinespace[2pt]")
+        cells = [esc(r[k]) for k in ("benchmark", "finding", "flagged_by", "auditor_choice", "confirmed_by", "outcome")]
+        if r["benchmark"] == prev:
+            cells[0] = ""
+        rows.append(" & ".join(cells) + " \\\\")
+        prev = r["benchmark"]
     tables["audited_benchmarks"] = "\n".join(rows + ["\\bottomrule", "\\end{tabular}"])
     m.update(auditBenchmarks=word(len({r["benchmark"] for r in af})), auditFindings=word(len(af)))
     m["auditAlpha"] = f(load("shad_audit.json")["event_free"]["alpha"], 2)
@@ -937,6 +982,24 @@ def compute(audit, schedule_path):
              shadDateRuleFone=f(sh["date_rule_out_of_group_f1_failure_series"], 3),
              shadEfPFloorFrac=f"\\ensuremath{{1/{se['n_permutations'] + 1}}}")
     assert se["p_value"] == 1 / (1 + se["n_permutations"]) and sem["p_value"] == 1 / (1 + se["n_permutations"])
+    # SHAD: kiem dinh xac nhan cho cac luat nhan (scripts/shad_paired_test.py): t-test hieu chinh tren F1 gop cua
+    # tung fold, 10 lan lap x 5 fold theo series, Holm tren ba luat
+    spt = load("shad_paired_test.json")
+    assert abs(spt["flag_all_f1"] - sw["flag_every_row_f1"]) < 1e-12 and spt["series"] == sh["failure_series"]
+    fneg = lambda x, d=3: f(x, d).replace("-", "$-$")
+    for rule, key in (("elapsed_time", "Time"), ("scenario", "Scen"), ("scenario_x_elapsed_time", "Both")):
+        r = spt["rules"][rule]
+        assert abs(r["pooled_f1_rule_repeat0"] - sw[rule]["out_of_group_f1"]) < 1e-12, (rule, r["pooled_f1_rule_repeat0"])
+        c = r["corrected_t"]
+        assert r["confirmed"] == (r["p_holm"] < spt["alpha"] and c["mean_diff"] > 0)
+        m.update({f"shad{key}Gain": f(c["mean_diff"], 3), f"shad{key}GainLow": fneg(c["ci95_low"]),
+                  f"shad{key}GainHigh": f(c["ci95_high"], 3),
+                  f"shad{key}BootLow": f(r["gain_boot_low"], 3), f"shad{key}BootHigh": f(r["gain_boot_high"], 3)})
+    rt, rs, rb = (spt["rules"][k] for k in ("elapsed_time", "scenario", "scenario_x_elapsed_time"))
+    assert rt["confirmed"] and rb["confirmed"] and not rs["confirmed"] and rb["p_holm"] < 1e-3
+    m.update(shadTimeP=p_bound(rt["p_holm"], up=True), shadScenP=p_bound(rs["p_holm"], up=True),
+             shadRepeats=word(spt["n_repeats"]), shadFolds=word(spt["n_splits"]),
+             shadResamples=str(int(rt["corrected_t"]["n_resamples"])), shadBoot=thousands(spt["n_boot"]))
 
     # Robotic IoT: tran anomaly F1 tren file chua calibration theo tap thong tin (scripts/iot_causal_ceiling.py)
     cc = load("iot_causal_ceiling.json")
@@ -1012,6 +1075,11 @@ def compute(audit, schedule_path):
              iotForestUncNoCal=f(fa_["uncalibrated|generator_columns_without_calibrated"]["f1"]),
              iotForestUncOnlyCal=f(fa_["uncalibrated|calibrated_channels_only"]["f1"]),
              iotForestCalNoCalBalAcc=f(fa_["calibrated|generator_columns_without_calibrated"]["balanced_accuracy"]))
+    # Rung chi tren kenh calibrate, file truoc calibration: flag moi dong (recall 1, precision = ti le duong),
+    # nen F1 cua no la F1 cua flag moi dong tren split cua descriptor
+    fl_ = fa_["uncalibrated|calibrated_channels_only"]
+    assert fl_["recall"] == 1.0 and abs(fl_["precision"] - fl_["accuracy"]) < 1e-12
+    m["iotForestFlagAll"] = f(fl_["f1"])
 
     # SKAB: suy dien theo ho thi nghiem (scripts/skab_family.py)
     sf_ = load("skab_family.json")
@@ -1038,8 +1106,18 @@ def compute(audit, schedule_path):
     rows_mt = ["\\begin{tabular}{>{\\raggedright\\arraybackslash}p{2.8cm}>{\\raggedright\\arraybackslash}p{6.0cm}"
                ">{\\raggedright\\arraybackslash}p{3.0cm}>{\\raggedright\\arraybackslash}p{2.6cm}}", "\\toprule",
                "Step & Model and settings (non-default) & Split & Decision \\\\", "\\midrule"]
-    for r in mt:
-        cells_mt = [esc2(x) for x in (r["step"], fmt_model(r["model"]), r["split"], r["decision"])]
+    def fmt_top(mm):
+        # moi model (va moi cau hinh cua mot luoi) mot dong trong o; pipeline ben trong van noi bang "; "
+        nl = " \\newline "
+        lines = lambda v: nl.join(fmt_model(x) for x in v) if isinstance(v, list) else fmt_model(v)
+        if isinstance(mm, list) or "class" in mm:
+            return lines(mm)
+        return nl.join(f"{k}: {lines(v)}" for k, v in mm.items())
+
+    for i_mt, r in enumerate(mt):
+        if i_mt:
+            rows_mt.append("\\addlinespace[4pt]")
+        cells_mt = [esc2(x) for x in (r["step"], fmt_top(r["model"]), r["split"], r["decision"])]
         cells_mt[1] = cells_mt[1].replace("(", "(\\allowbreak{}")
         rows_mt.append(" & ".join(cells_mt) + " \\\\")
     tables["model_table"] = "\n".join(rows_mt + ["\\bottomrule", "\\end{tabular}"])
@@ -1059,13 +1137,16 @@ def compute(audit, schedule_path):
     B = pf["n_permutations"]
     m.update(permThousand=thousands(B), permThousandFloor=f(1 / (B + 1), 4),
              permThousandFloorFrac=f"\\ensuremath{{1/{thousands(B + 1)}}}")
-    for key, mk in (("iot_calibrated_before_window", "Iot"), ("cwru_path_resampled", "Cwru"), ("shad_first_30_minutes", "Shad")):
-        r = pf[key]
-        assert r["p_value"] == 1 / (B + 1)
-        m.update({f"perm{mk}Auc": f(r["auc"], 3), f"perm{mk}NullMax": f(r["null_max"], 3)})
-    rv = pf["voraus_setting_measured"]
-    assert rv["p_value"] == 1 / (B + 1)
-    m.update(permVorausBalAcc=f(rv["balanced_accuracy"], 3), permVorausNullMax=f(rv["null_max"], 3))
+    # Bai chi bao mot bo ket qua (gradient boosting, so lan hoan vi nho); ban chay lai chi dung de kiem san cua p:
+    # moi test o san deu cho p = 1/(B+1), va test tren file truoc calibration van khong bac bo
+    # SHAD thang 3-4: ban logistic regression khong bac bo; bai bao ro dieu nay
+    held = ("iot_calibrated_before_window", "cwru_path_resampled", "shad_first_30_minutes", "voraus_setting_measured")
+    assert all(pf[k]["p_value"] == 1 / (B + 1) for k in held)
+    rma, ru = pf["shad_first_30_minutes_march_april"], pf["iot_uncalibrated_before_window"]
+    assert rma["p_value"] > 0.05 and ru["p_value"] > 0.05, (rma, ru)
+    assert sem["p_value"] == 1 / (1 + se["n_permutations"])     # ban goc (gradient boosting) o san
+    m.update(permFloorTests=word(len(held) + 1), permFloorHeld=word(len(held)).capitalize(),
+             permShadMaAuc=f(rma["auc"], 3), permShadMaP=f(rma["p_value"], 3), permIotUncP=f(ru["p_value"], 2))
 
     # SKAB: classifier co tinh chinh trong fold, feature cua so (scripts/skab_supervised_tuned.py)
     st_ = load("skab_supervised_tuned.json")
@@ -1079,8 +1160,32 @@ def compute(audit, schedule_path):
     assert sens_best < clock
     m.update(skabTunedSensorsBest=f(sens_best), skabTunedTimeBest=f(time_best),
              skabTunedFeatures=str(st_["features"]["sensors_windowed"]),
-             skabTunedGridLgbm=word(len(st_["grid"]["LightGBM"])), skabTunedGridRf=word(len(st_["grid"]["RandomForest"])),
-             skabTunedGapToClock=f(clock - sens_best))
+             skabTunedGridLgbm=word(len(st_["grid"]["LightGBM"])), skabTunedGridRf=word(len(st_["grid"]["RandomForest"])))
+    # Do dai sai phan va cua so truot cua feature, doc tu scripts/skab_supervised_tuned.py
+    import re as _re2
+    _mt = _re2.search(r"^DIFFS, WINDOWS = \(([\d, ]+)\), \(([\d, ]+)\)",
+                      open(os.path.join(audit, "scripts", "skab_supervised_tuned.py")).read(), _re2.M)
+    _dfs, _wns = [int(x) for x in _mt.group(1).split(",")], [int(x) for x in _mt.group(2).split(",")]
+    assert len(_dfs) == 2 and len(_wns) == 3
+    assert st_["features"]["sensors_windowed"] == sch["n_sensors"] * (1 + len(_dfs) + 2 * len(_wns))
+    assert len(st_["grid"]["LightGBM"]) == len(st_["grid"]["RandomForest"])
+    m.update(skabTunedDiffA=word(_dfs[0]), skabTunedDiffB=word(_dfs[1]),
+             skabTunedWinA=str(_wns[0]), skabTunedWinB=str(_wns[1]), skabTunedWinC=str(_wns[2]))
+    # Luat chinh (be rong chon trong fold) va luat theo lich tru classifier cam bien tot nhat, bootstrap theo
+    # experiment; kiem dinh cap cua luat chinh voi flag moi dong (scripts/skab_schedule_rule.py)
+    assert abs(sr_["tuned_sensors_pooled_f1"] - sens_best) < 1e-12, (sr_["tuned_sensors_pooled_f1"], sens_best)
+    nm, smn = sr_["nested_minus_sensors"], sr_["schedule_minus_sensors"]
+    assert abs(nm["diff"] - (ne["pooled_f1"] - sens_best)) < 1e-12 and nm["boot_low"] > 0 and smn["boot_low"] > 0
+    m.update(skabNestedMinusSensors=f(nm["diff"]), skabNestedMinusSensorsLow=f(nm["boot_low"], 3),
+             skabNestedMinusSensorsHigh=f(nm["boot_high"], 3),
+             skabScheduleMinusSensors=f(smn["diff"]), skabScheduleMinusSensorsLow=f(smn["boot_low"], 3),
+             skabScheduleMinusSensorsHigh=f(smn["boot_high"], 3), skabRuleBoot=thousands(sr_["n_boot"]))
+    nv = sr_["nested_vs_flag_all"]
+    assert nv["p"] < 1e-3 and nv["n_resamples"] == sk["n_experiments"]
+    m.update(skabNestedPairedDiff=f(nv["mean_diff"], 3), skabNestedPairedLow=f(nv["ci95_low"], 3),
+             skabNestedPairedHigh=f(nv["ci95_high"], 3), skabNestedWilcoxonP=pval(nv["wilcoxon_p"]),
+             skabNestedWins=str(nv["experiments_rule_better"]),
+             skabNestedBootLow=f(sr_["nested_pooled_f1_boot"][0], 3), skabNestedBootHigh=f(sr_["nested_pooled_f1_boot"][1], 3))
 
     # So test cua goi audit, dem tinh tu file test (khong chay code cua goi)
     import re
