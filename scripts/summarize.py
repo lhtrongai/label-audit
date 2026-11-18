@@ -116,7 +116,7 @@ def build(m):
          f"label by recording: {c['label_by_recording']['n_pure']} pure / {c['label_by_recording']['n_mixed']} "
          f"mixed; classes backed by one bearing: {len(c['label_by_bearing']['labels_with_single_group'])} of "
          f"{n['cwruClasses']}",
-         f"window RMS by recording: {n['cwruRmsEtaSq']} (fingerprint check, not a ceiling)",
+         f"window RMS by recording: {n['cwruTwelveRmsEtaSq']} (normal recordings resampled to 12 kHz; not a ceiling)",
          f"fault-vs-normal by bearing: {n['cwruOracleFone']}",
          "Label is the identity of the physical bearing; no split tests an unseen bearing. Known."),
     ]

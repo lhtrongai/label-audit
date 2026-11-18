@@ -167,10 +167,13 @@ class Finding(_Result):
     auditor_choice : what the auditor decided to do with it (relabel, report a ceiling,
         compare with a rule, leave as is), in one sentence.
     confirmed_by : the model or rule that confirmed it, with its score.
-    outcome : ``design artifact`` (confirmed by a test in the data), ``documented`` (the
-        documentation, not a test, supplies the fact), ``worked example`` (a target built by
-        the auditor), ``observation`` (not tested), ``partial``, ``none confirmed`` (no
-        candidate passed a test) or ``no artifact found``.
+    outcome : ``design artifact`` (confirmed, with a stated consequence for the scores: a
+        label that covers rows on which no event acts caps what a model of the event can
+        score, or a rule that reads only a confirmed cue reaches the reported scores),
+        ``documented`` (the documentation, not a test, supplies the fact), ``worked example``
+        (a target built by the auditor), ``observation`` (not tested), ``partial`` (a cue
+        that is found but not shown to account for the reported scores), ``none confirmed``
+        (no candidate passed a test) or ``no artifact found``.
     """
 
     benchmark: str

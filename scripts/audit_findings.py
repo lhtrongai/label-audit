@@ -30,6 +30,13 @@ def up(x: float, d: int = 4) -> str:
     return f"{math.ceil(x * 10 ** d - 1e-9) / 10 ** d:.{d}f}"
 
 
+def p_text(p: float, n: int, d: int = 3) -> str:
+    """A permutation p-value for the record; at the floor 1/(n+1) it is a bound, rounded up."""
+    if abs(p - 1 / (n + 1)) < 1e-12:
+        return "p <= " + up(p, d)
+    return "p {:.{}f}".format(p, d)
+
+
 def load(name: str) -> dict:
     return json.loads((ROOT / "results" / name).read_text())
 
@@ -68,8 +75,9 @@ def main() -> list[Finding]:
                                          "every fault row",
         flagged_by="documented calibration status (a default candidate cue)",
         auditor_choice="compare with the rows before calibration; test rows before any window",
-        confirmed_by="event-free-row test: AUC {:.3f} (p {:.3f}) on the calibrated file, {:.3f} (p {:.3f}) on the "
-                     "uncalibrated file".format(cal["auc"], cal["p_value"], unc["auc"], unc["p_value"]),
+        confirmed_by="event-free-row test: AUC {:.3f} ({}) on the calibrated file, {:.3f} ({}) on the "
+                     "uncalibrated file".format(cal["auc"], p_text(cal["p_value"], cal["n_permutations"]),
+                                                unc["auc"], p_text(unc["p_value"], unc["n_permutations"])),
         outcome="design artifact",
         evidence={"auc_calibrated": cal["auc"], "p_calibrated": cal["p_value"], "auc_uncalibrated": unc["auc"],
                   "p_uncalibrated": unc["p_value"], "flag_all_f1": pv["flag_all_f1_per_run"]}))
@@ -158,9 +166,10 @@ def main() -> list[Finding]:
         benchmark="voraus-AD", finding="the setting value alone separates anomalous from normal samples",
         flagged_by="oracle sweep over setting values, F1 {:.4f}".format(vm["setting_oracle_f1"]),
         auditor_choice="test whether the channels identify the setting among normal samples",
-        confirmed_by="balanced accuracy {:.3f} on measured channels (chance {:.3f}, null max {:.3f}, p {:.3f}); the {} "
+        confirmed_by="balanced accuracy {:.3f} on measured channels (chance {:.3f}, null max {:.3f}, {}); the {} "
                      "settings lie in {} blocks of sample ids, so setting and session cannot be told apart".format(
-            a["balanced_accuracy"], vs["chance_balanced_accuracy"], a["null_balanced_accuracy_max"], a["p_balanced_accuracy"],
+            a["balanced_accuracy"], vs["chance_balanced_accuracy"], a["null_balanced_accuracy_max"],
+            p_text(a["p_balanced_accuracy"], vs["n_permutations"]),
             WORDS[len(vs["samples_per_setting"])], WORDS[vs["setting_blocks_along_sample_id"]]),
         outcome="partial" if a["p_balanced_accuracy"] < 0.05 else "no artifact found",
         evidence={"balanced_accuracy": a["balanced_accuracy"], "p": a["p_balanced_accuracy"],
@@ -198,11 +207,13 @@ def main() -> list[Finding]:
                    "failure series)",
         auditor_choice="event-free-row test on the first {} minutes; recording dates; repeat within "
                        "March-April".format(e["minutes"][1] + 1),
-        confirmed_by="AUC {:.3f} (p {:.3f}); {} of {} nominal series recorded after every failure series; within "
-                     "March-April AUC {:.3f} (p {:.3f}), not with a linear model (p {:.3f})".format(
-            e["auc"], e["p_value"], ss["nominal_series_after_may"], sh["nominal_series"],
-            sh["event_free_march_april"]["auc"], sh["event_free_march_april"]["p_value"],
-            pf_["shad_first_30_minutes_march_april"]["p_value"]),
+        confirmed_by="AUC {:.3f} ({}); {} of {} nominal series recorded after every failure series; within "
+                     "March-April AUC {:.3f} ({}), not with a linear model ({})".format(
+            e["auc"], p_text(e["p_value"], e["n_permutations"]), ss["nominal_series_after_may"], sh["nominal_series"],
+            sh["event_free_march_april"]["auc"],
+            p_text(sh["event_free_march_april"]["p_value"], sh["event_free_march_april"]["n_permutations"]),
+            p_text(pf_["shad_first_30_minutes_march_april"]["p_value"],
+                   pf_["shad_first_30_minutes_march_april"]["n_permutations"])),
         outcome="partial",
         evidence={"auc": e["auc"], "auc_march_april": sh["event_free_march_april"]["auc"]}))
     return out

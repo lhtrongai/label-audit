@@ -15,9 +15,13 @@ flagging every row rejects at level 0.05. This script runs that test.
   of pooled F1 (rule minus flag-all on the same held-out rows), n_test / n_train from
   the row counts; Holm's correction over the three rules.
 - Effect: the pooled F1 gain of repetition 0 with a 95 % bootstrap interval that resamples
-  whole series (10,000 draws). Per-series F1 is not used: a rule that flags whole
+  whole series (10,000 draws). Per-series F1 is not tested: a rule that flags whole
   series ties with flagging every row on each flagged series and scores 0 on the others,
   so per-series differences do not decompose the pooled score.
+- Where the gain comes from (repetition 0): the number of series on which the rule's F1
+  is above, equal to or below that of flagging every row on the same series. A rule that
+  flags whole series can only tie or lose there, so a pooled gain without per-series
+  gains comes from which series are flagged, not from when failures start.
 
 Writes results/shad_paired_test.json.
 """
@@ -112,7 +116,12 @@ def main(repo: str) -> dict:
         b_rule = 2 * tp[boot].sum(1) / (fl[boot].sum(1) + pos[boot].sum(1))
         b_all = 2 * pos[boot].sum(1) / (n[boot].sum(1) + pos[boot].sum(1))
         gain = b_rule - b_all
+        # F1 tung series, luat so voi flag-all tren cung series (lan lap 0)
+        f_rule_s = np.array([f1(y[idx[s]], pred0[idx[s]]) for s in series])
+        f_all_s = np.array([f1(y[idx[s]], np.ones(len(idx[s]), dtype=int)) for s in series])
         out["rules"][name] = {
+            "series_rule_better": int((f_rule_s > f_all_s).sum()), "series_rule_tied": int((f_rule_s == f_all_s).sum()),
+            "series_rule_worse": int((f_rule_s < f_all_s).sum()),
             "pooled_f1_rule_repeat0": float(pooled_rule), "pooled_f1_flag_all": float(pooled_all),
             "gain_repeat0": float(pooled_rule - pooled_all),
             "gain_boot_low": float(np.quantile(gain, 0.025)), "gain_boot_high": float(np.quantile(gain, 0.975)),

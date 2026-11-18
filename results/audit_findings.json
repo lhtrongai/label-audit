@@ -17,7 +17,7 @@
   "finding": "only the nominal scenario is calibrated, so calibrated channels separate it from every fault row",
   "flagged_by": "documented calibration status (a default candidate cue)",
   "auditor_choice": "compare with the rows before calibration; test rows before any window",
-  "confirmed_by": "event-free-row test: AUC 1.000 (p 0.020) on the calibrated file, 0.516 (p 0.353) on the uncalibrated file",
+  "confirmed_by": "event-free-row test: AUC 1.000 (p <= 0.020) on the calibrated file, 0.516 (p 0.353) on the uncalibrated file",
   "outcome": "design artifact",
   "evidence": {
    "auc_calibrated": 1.0,
@@ -118,7 +118,7 @@
   "finding": "the setting value alone separates anomalous from normal samples",
   "flagged_by": "oracle sweep over setting values, F1 1.0000",
   "auditor_choice": "test whether the channels identify the setting among normal samples",
-  "confirmed_by": "balanced accuracy 0.999 on measured channels (chance 0.200, null max 0.206, p 0.020); the five settings lie in five blocks of sample ids, so setting and session cannot be told apart",
+  "confirmed_by": "balanced accuracy 0.999 on measured channels (chance 0.200, null max 0.206, p <= 0.020); the five settings lie in five blocks of sample ids, so setting and session cannot be told apart",
   "outcome": "partial",
   "evidence": {
    "balanced_accuracy": 0.9985351110405671,
@@ -146,7 +146,7 @@
   "finding": "nominal (training) series differ from failure (test) series before any failure starts",
   "flagged_by": "default candidate cue: the recording session (the protocol trains on nominal series and tests on failure series)",
   "auditor_choice": "event-free-row test on the first 30 minutes; recording dates; repeat within March-April",
-  "confirmed_by": "AUC 0.961 (p 0.020); 71 of 83 nominal series recorded after every failure series; within March-April AUC 0.832 (p 0.020), not with a linear model (p 0.071)",
+  "confirmed_by": "AUC 0.961 (p <= 0.020); 71 of 83 nominal series recorded after every failure series; within March-April AUC 0.832 (p <= 0.020), not with a linear model (p 0.071)",
   "outcome": "partial",
   "evidence": {
    "auc": 0.96083476821786,

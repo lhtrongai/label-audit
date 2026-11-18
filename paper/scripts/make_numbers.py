@@ -875,7 +875,7 @@ def compute(audit, schedule_path):
 
     # Bang moi benchmark da audit va ket qua (scripts/audit_findings.py)
     af = load("audit_findings.json")
-    esc = lambda x: x.replace("%", "\\%").replace("_", "\\_")
+    esc = lambda x: x.replace("%", "\\%").replace("_", "\\_").replace("<=", "$\\le$")
     col = lambda w: ">{\\raggedright\\arraybackslash}p{" + w + "}"
     rows = ["\\renewcommand{\\arraystretch}{1.0}%",
             "\\begin{tabular}{" + "".join(col(w) for w in ("1.4cm", "2.9cm", "2.6cm", "2.6cm", "3.9cm", "1.6cm")) + "}",
@@ -997,6 +997,12 @@ def compute(audit, schedule_path):
                   f"shad{key}BootLow": f(r["gain_boot_low"], 3), f"shad{key}BootHigh": f(r["gain_boot_high"], 3)})
     rt, rs, rb = (spt["rules"][k] for k in ("elapsed_time", "scenario", "scenario_x_elapsed_time"))
     assert rt["confirmed"] and rb["confirmed"] and not rs["confirmed"] and rb["p_holm"] < 1e-3
+    # Lan lap dau: so series ma luat hon, bang, kem flag moi dong; luat theo ca series chi co the bang hoac kem
+    for key, r in (("Time", rt), ("Scen", rs), ("Both", rb)):
+        assert r["series_rule_better"] + r["series_rule_tied"] + r["series_rule_worse"] == spt["series"]
+        m.update({f"shadSer{key}Better": str(r["series_rule_better"]), f"shadSer{key}Tied": str(r["series_rule_tied"]),
+                  f"shadSer{key}Worse": str(r["series_rule_worse"])})
+    assert rs["series_rule_better"] == 0 and rt["series_rule_tied"] == rb["series_rule_tied"] == 0
     m.update(shadTimeP=p_bound(rt["p_holm"], up=True), shadScenP=p_bound(rs["p_holm"], up=True),
              shadRepeats=word(spt["n_repeats"]), shadFolds=word(spt["n_splits"]),
              shadResamples=str(int(rt["corrected_t"]["n_resamples"])), shadBoot=thousands(spt["n_boot"]))
@@ -1186,6 +1192,20 @@ def compute(audit, schedule_path):
              skabNestedPairedHigh=f(nv["ci95_high"], 3), skabNestedWilcoxonP=pval(nv["wilcoxon_p"]),
              skabNestedWins=str(nv["experiments_rule_better"]),
              skabNestedBootLow=f(sr_["nested_pooled_f1_boot"][0], 3), skabNestedBootHigh=f(sr_["nested_pooled_f1_boot"][1], 3))
+    # Khoang theo lich trung voi luat toi uu theo nhan trong mau o cac be rong bin nay, va voi luat giu ngoai ho
+    sw_ = sr_["schedule_window_s"]
+    match_ = [r["bin_width_s"] for r in sk["clock_oracle_test_rows"]
+              if list(map(float, r["in_sample_flagged_span_s"])) == list(map(float, sw_))
+              and abs(r["in_sample_f1"] - sr_["schedule_rule_pooled_f1"]) < 1e-12]
+    assert match_ == [30, 60], match_
+    assert abs(sf_["leave_one_family_out"]["pooled_f1"] - sr_["schedule_rule_pooled_f1"]) < 1e-12
+    m.update(skabScheduleMatchWidths=" and ".join(str(w) for w in match_))
+    # Nguong thap nhat cua luoi duoc LightGBM (cam bien) chon o bao nhieu fold: bien duoi cua luoi rang buoc
+    thr_lo_ = min(st_["thresholds"])
+    lg_thr_ = st_["results"]["sensors_windowed|LightGBM"]["threshold_counts"]
+    assert sum(lg_thr_.values()) == st_["experiments"] == sk["n_experiments"]
+    assert min(float(k) for k in lg_thr_) >= thr_lo_ - 1e-12
+    m.update(skabTunedLgbmLowThr=str(sum(v for k, v in lg_thr_.items() if abs(float(k) - thr_lo_) < 1e-12)))
 
     # So test cua goi audit, dem tinh tu file test (khong chay code cua goi)
     import re
@@ -1196,6 +1216,12 @@ def compute(audit, schedule_path):
     brute = [int(n) for n, name in param if "brute_force" in name]
     assert len(brute) == 1
     m.update(auditTests=str(n_cases), auditBruteForceCases=str(brute[0]))
+    # Phien ban phan mem doc tu requirements.txt, file moi truong chung cua moi script, notebook va test
+    req = open(os.path.join(audit, "requirements.txt")).read()
+    pins = dict(re.findall(r"^([A-Za-z0-9_.-]+)==([0-9.]+)\s*$", req, flags=re.M))
+    m.update(swPython=re.search(r"^# Python (\d+\.\d+)\.", req, flags=re.M).group(1),
+             swNumpy=pins["numpy"], swPandas=pins["pandas"], swScipy=pins["scipy"], swSklearn=pins["scikit-learn"],
+             swLightgbm=pins["lightgbm"], swXgboost=pins["xgboost"])
     import ast
     src = open(os.path.join(audit, "tests", "test_event_free.py")).read()
     n_ef = len(re.findall(r"^def test_", src, flags=re.M))

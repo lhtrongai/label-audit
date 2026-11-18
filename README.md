@@ -42,7 +42,7 @@ test, confirms a design cue in the data with one classifier:
 | SKAB v0.9 | anomaly by experiment: 0 pure / 34 mixed (row-level label, right unit) | n/a (no continuous target) | rule read off the documented schedule, no labels or sensors: 0.9559; elapsed-time rule, bins chosen on other experiments: 0.9527; leaderboard best 0.78; flag-every-row 0.6984; best tuned classifier on the sensors 0.8711, on the sensors plus elapsed time 0.9426 | Label predicted by the protocol clock: 29 of 34 anomalies start within 2 s of 600 s. Schedule documented; consequence new. |
 | Robotic IoT (Zenodo 20346694) | anomaly label by run: 100 pure / 0 mixed; 16.0% of fault rows have no active fault | severity by scenario: 0.9774 (ceiling, exact by the generator) | danger (severity > 0.7) by scenario: 0.8805; anomaly 1 only through the calibration | Per-run label plus calibration of the nominal scenario only; one calibrated channel gives the published F1. Cues documented; effect new. |
 | Tennessee Eastman, Rieth et al. 2017 | faultNumber by run: 10,500 pure / 0 mixed; 17.51% of test rows in identical inputs with conflicting labels | n/a (no continuous target) | 21-class accuracy, causal models: 0.8351 test / 0.9484 train (0.8413 from the pre-onset copies alone); binary F1, deterministic per-sample detectors: 0.9948, flag-every-row 0.9756 | Run-level label also on the pre-onset rows, which copy fault-free rows. Reported; causal bound new. |
-| CWRU bearing, 12k drive end | label by recording: 40 pure / 0 mixed; classes backed by one bearing: 10 of 10 | window RMS by recording: 0.9881 (fingerprint check, not a ceiling) | fault-vs-normal by bearing: 1.0 | Label is the identity of the physical bearing; no split tests an unseen bearing. Known. |
+| CWRU bearing, 12k drive end | label by recording: 40 pure / 0 mixed; classes backed by one bearing: 10 of 10 | window RMS by recording: 0.9855 (normal recordings resampled to 12 kHz; not a ceiling) | fault-vs-normal by bearing: 1.0 | Label is the identity of the physical bearing; no split tests an unseen bearing. Known. |
 
 Two more benchmarks, examined in the appendix of the paper. voraus-AD (2,122 samples, label by sample 2,122 pure / 0 mixed, the unit it is scored at): the configuration column `setting` alone separates the classes (sorted-sweep F1 1.0), and among the 1,367 normal samples the measured channels identify the setting with balanced accuracy 0.999 (chance 0.200, p ≤ 1/51); the settings lie in five contiguous blocks of sample ids, so setting and recording session cannot be told apart. SHAD (215 series): two label cues confirmed but small (chosen on other series, elapsed time scores F1 0.257 and scenario with elapsed time 0.320, against 0.217 for flagging every row; gains 0.034 and 0.093, corrected resampled t-test with Holm's correction), and on the first 30 minutes, before any failure, the event-free-row test separates the failure (test) series from the nominal (training) series with AUC 0.961 (p ≤ 1/51).
 <!-- summary:end -->
@@ -73,7 +73,7 @@ python scripts/audit_cwru.py MAT_DIR     # files 97-100, 105-108, 118-121, 130-1
 # voraus-AD metadata only, read by HTTP range requests (CC BY-NC-SA 4.0)
 python scripts/check_voraus_metadata.py
 
-# SHAD, Scality High-dimensional Anomaly Detection benchmark (appendix)
+# SHAD, github.com/scality/shad at commit b5fbc60 (AGPL-3.0), appendix
 python -I scripts/audit_shad.py SHAD_REPOSITORY_FOLDER
 
 # confirmation steps (each writes one results/*.json)
