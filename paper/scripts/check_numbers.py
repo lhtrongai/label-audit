@@ -28,6 +28,7 @@ ALLOW = [
     (r"\{R2\}", "PDF bookmark string of a section title with R^2"),
     (r"commit [0-9a-f]{7}", "commit hash of a cited repository"),
     (r"accessed (\d+ )?November 2026", "access date of a cited web source"),
+    (r"Coelho(, Ruzzi, and Coelho| et al\.)(~\(|, )2026", "year of a manuscript cited in a footnote (no archived copy, so not in the reference list)"),
 ]
 
 

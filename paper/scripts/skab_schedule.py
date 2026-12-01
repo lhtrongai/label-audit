@@ -6,6 +6,8 @@ Usage (from the paper folder):
 
 Output:
     figures/skab_windows.pdf     figure of the SKAB section
+    figures/skab_windows_ijphm.pdf the same figure for the IJPHM version: drawn at the full text width
+                                 with 10 pt serif text, the size of the journal's body text
     generated/skab_schedule.json summary values (read by make_numbers.py)
     generated/skab_schedule_table.tex per-experiment table for the appendix
 """
@@ -93,11 +95,14 @@ def summarize(r):
     )
 
 
-def figure(r, s, path):
+def figure(r, s, path, size=(6.5, 2.3), font=8, small=7, serif=False):
     # TrueType fonts (Type 42) instead of Type 3, as publishers require
-    plt.rcParams.update({"font.size": 8, "font.family": "sans-serif", "axes.linewidth": 0.6,
+    plt.rcParams.update({"font.size": font, "font.family": "sans-serif", "axes.linewidth": 0.6,
                          "pdf.fonttype": 42, "ps.fonttype": 42})
-    fig, ax = plt.subplots(figsize=(6.5, 2.3))
+    if serif:
+        # STIX ships with matplotlib and matches the Times text of the journal template
+        plt.rcParams.update({"font.family": "serif", "font.serif": ["STIXGeneral"], "mathtext.fontset": "stix"})
+    fig, ax = plt.subplots(figsize=size)
     # row positions, with a small gap between groups
     gap = 0.9
     ypos, cur, prev = [], 0.0, None
@@ -117,10 +122,10 @@ def figure(r, s, path):
     top = y.max() + 0.5
     for x in (CLOCK_MARK, s["end_mode_s"]):
         ax.plot([x, x], [-0.6, top], color=COL_TEXT, linewidth=0.7, linestyle=(0, (3, 2)), zorder=4)
-        ax.text(x, top + 0.3, f"{x:.0f} s", ha="center", va="bottom", fontsize=7, color=COL_TEXT)
+        ax.text(x, top + 0.3, f"{x:.0f} s", ha="center", va="bottom", fontsize=small, color=COL_TEXT)
     for g in ["valve1", "valve2", "other"]:
         idx = y[r.group.to_numpy() == g]
-        ax.text(-12, idx.mean(), g, ha="right", va="center", fontsize=7, color=COL_MUTED)
+        ax.text(-12, idx.mean(), g, ha="right", va="center", fontsize=small, color=COL_MUTED)
     ax.set_yticks([])
     ax.set_ylim(-0.8, top + 2.2)
     ax.set_xlim(0, float(r.span_s.max()) + 10)
@@ -128,10 +133,12 @@ def figure(r, s, path):
     for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
     ax.tick_params(axis="x", colors=COL_MUTED, width=0.6, length=3)
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, frameon=False, fontsize=7,
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, frameon=False, fontsize=small,
               handlelength=1.2, borderaxespad=0.0, columnspacing=1.6)
     fig.tight_layout(pad=0.3)
     fig.savefig(path)
+    plt.close(fig)
+    plt.rcdefaults()
 
 
 def table(r, path):
@@ -157,6 +164,8 @@ if __name__ == "__main__":
     s = summarize(r)
     s["n_sensors"] = n_sensors(root)
     figure(r, s, os.path.join(figdir, "skab_windows.pdf"))
+    # IJPHM: text width of the template (two 3.38 in columns and a 0.25 in gap), 10 pt text
+    figure(r, s, os.path.join(figdir, "skab_windows_ijphm.pdf"), size=(7.0, 2.8), font=10, small=10, serif=True)
     table(r, os.path.join(gendir, "skab_schedule_table.tex"))
     with open(os.path.join(gendir, "skab_schedule.json"), "w") as fh:
         json.dump(s, fh, indent=2)
