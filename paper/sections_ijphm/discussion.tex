@@ -1,0 +1,35 @@
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\paragraph{When to run the audit.}
+The three diagnostics need a documented generator: simulation runs, scripted test rigs, semi-synthetic data, recordings of a few units. Otherwise, only the fingerprint check applies.
+
+\paragraph{What to report.}
+When evaluating fault detection or diagnosis methods on a benchmark generated from a designed experiment, PHM studies should report three items alongside model scores under a grouped split:
+\begin{enumerate}
+\item \textbf{Label provenance and unit}: state whether labels were assigned per sample, per fault window or per run, and name any experimental factor (injection schedule, scenario, physical component or post-hoc calibration) that fixes or predicts the label.
+\item \textbf{Trivial and design-only baselines}: report the score of flagging every sample, predicting the majority class and, for time-series or sequential protocols, a sensor-free rule that reads only elapsed run time or the documented schedule.
+\item \textbf{Information set and ceiling}: specify the exact model input at prediction time (row-local single sample, causal prefix of a run, or full-run offline window) and report the corresponding ceiling whenever identical inputs or generator fault windows bound achievable performance.
+\end{enumerate}
+Table~\ref{tab:reporting} summarizes concrete reporting items for three widely used PHM benchmarks audited in this work.
+
+\begin{table*}[t]
+\caption{Reporting items for three widely used PHM benchmarks audited in this work. Values are those of Sections~\ref{sec:known} and~\ref{sec:skab}.}
+\label{tab:reporting}
+\begin{center}
+\footnotesize
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{tabular}{L{1.9cm}L{4.9cm}L{4.3cm}L{5.0cm}}
+\toprule
+Benchmark & Label unit and design factor to state & Baselines to include & Information set and ceiling to report \\
+\midrule
+SKAB (v0.9) & Per-sample label; anomaly onsets cluster near \skabClockMark\,s under the documented schedule, which starts the transition after about ten minutes of normal operation (\skabOnsetNearMark{} of \skabExperiments{} files within \skabTol\,s of \skabClockMark\,s). & Flag-all-rows F1, majority class, and the schedule-only rule (F1 \skabScheduleFone{} on the repository test rows). & State whether run time or position enters via windows or recurrent state; no identical-input ceiling applies. \\
+Tennessee Eastman & Run-level fault number applied to all samples, including pre-injection rows; twin runs share fault-free seeds. & Majority class (\teConditions-class) and flag-all-rows binary F1 (\teFlagAllFone{} on the test partition). & State row-local, causal or non-causal input; compare \teConditions-class accuracy with the causal ceiling (\teCausalAccTest) and deterministic per-sample binary F1 with the row-local ceiling (\teFingerprintBinaryTest), both on the test partition. \\
+CWRU & Recording-level class; in the \cwruClasses-class setup, each class maps to one physical bearing across motor loads. & Majority class; state whether the same physical bearings appear on both sides of a load split. & State window length and split unit (recording, load or bearing); use bearing-disjoint multi-bearing subsets where available \citep{hendriks2022towards,vieira2025towards}. \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table*}
+
+\paragraph{Limitations.}
+The cases were chosen, two of them because their flaws were already reported, so the procedure is illustrated, not validated: how often its diagnostics flag a benchmark without a flaw, and whether a second auditor would reach the same findings, is untested. On SHAD \citep{stanzione2026shad}, chosen because its onsets are spread out, two label cues are confirmed but small (elapsed time and scenario with time beat flagging every row by \shadTimeGain{} and \shadBothGain{} in F1), and the event-free-row test found a difference between training and test series (Appendix~\ref{app:notused}), so no real benchmark has yet passed every step; a synthetic case built to pass does (Appendix~\ref{app:iot-pass}). The SKAB leaderboard values are taken as published, except the per-experiment predictions that we rescore (Section~\ref{sec:skab}). The audit also reads documentation, which can be wrong (Section~\ref{sec:iot}), so we confirmed findings in the data where we could; two rest on another source: when the always-active robotic IoT faults act, and with it the share of fault rows labelled while no fault acts, comes from the generator script, and the bearing identity of the CWRU classes from the documentation.

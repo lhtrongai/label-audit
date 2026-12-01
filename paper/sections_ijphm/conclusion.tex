@@ -1,0 +1,4 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+On fault diagnosis and anomaly benchmarks built from designed experiments, a grouped split by run or by physical unit leaves two label-level failures in place: a coarse run-level label applied to fault-free samples caps what any faithful model of the fault can score, and an experimental design cue that predicts the label lets a model score well without diagnosing the fault. Our audit flags and confirms both from documented designs, generator records and held-out groups, and pairs benchmark scores with design-only baselines and, where the confirmed structure allows, with ceilings for stated information sets. Adopting these checks can keep PHM benchmark comparisons from ranking methods by how well they exploit test-rig protocols rather than fault signatures; we have illustrated the procedure on \auditBenchmarks{} chosen benchmarks without validating its false-positive rate or inter-auditor agreement.

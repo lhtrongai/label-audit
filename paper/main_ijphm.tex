@@ -1,0 +1,80 @@
+% International Journal of Prognostics and Health Management (IJPHM), full paper.
+% Template: IJPHM_FullPaper_Latex_Template.zip from the journal's submissions page (PHMSociety.cls).
+% Citations and references in APA style through apacite, as the template requires; natbibapa keeps the
+% \citep and \citet commands of the shared sections.
+\PassOptionsToPackage{natbibapa}{apacite}
+\documentclass[IJPHM, 2026, 0]{PHMSociety}
+
+\usepackage{graphicx}
+\input{math_commands.tex}
+\usepackage{amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage{array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\scriptsize, numbers=left, numberstyle=\tiny, numbersep=4pt, xleftmargin=2.2em,
+  breaklines=true, breakatwhitespace=false, columns=fullflexible, keepspaces=true, showstringspaces=false,
+  aboveskip=2pt, belowskip=4pt}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\Urlmuskip=0mu
+\usepackage{microtype}
+\setlength{\emergencystretch}{3em}
+
+\input{numbers.tex}
+
+% The template asks for equations to be referred to as "Eq. (1)"
+\renewcommand{\eqref}[1]{Eq.~(\ref{#1})}
+% Public repository (the journal uses single-blind review)
+\newcommand{\RepoURL}{\url{https://github.com/lhtrongai/label-audit}}
+% Second author's name as it will appear in the paper: to be confirmed before submission
+\newcommand{\SecondAuthor}{Nhat-Tung Le}
+
+\newtheorem{proposition}{Proposition}
+
+\hypersetup{pdftitle={When Labels Encode the Experimental Design: A Label Audit for Fault Diagnosis and Anomaly Benchmarks}, pdfauthor={Trong Hoang Le, \SecondAuthor}}
+
+\begin{document}
+
+\title{When Labels Encode the Experimental Design: A Label Audit for Fault Diagnosis and Anomaly Benchmarks}
+
+\author{%
+	Trong Hoang Le\authorNumber{1} and \SecondAuthor\authorNumber{2}
+}
+
+\address{%
+	\affiliation{{1,2}}{FPT University, Ho Chi Minh City, Vietnam}{%
+		{\email{lhtrongai@gmail.com}}\\
+		{\email{lenhattung@gmail.com}}
+		}
+}
+
+\maketitle
+\pagestyle{fancy}
+\thispagestyle{plain}
+
+% PHM Society distribution license, with the first author's name
+\phmLicenseFootnote{Trong Hoang Le}
+
+\input{sections_ijphm/abstract}
+\input{sections_ijphm/intro}
+\input{sections_ijphm/related}
+\input{sections_ijphm/audit}
+\input{sections_ijphm/known}
+\input{sections_ijphm/skab}
+\input{sections_ijphm/iot}
+\input{sections_ijphm/discussion}
+\input{sections_ijphm/conclusion}
+\input{sections_ijphm/availability}
+
+\bibliographystyle{apacite}
+\PHMbibliography{references}
+
+\appendix
+\input{sections_ijphm/appendix}
+
+\end{document}

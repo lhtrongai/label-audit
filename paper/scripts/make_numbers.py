@@ -2,7 +2,7 @@
 
 Every number in the paper comes from a macro in numbers.tex. Numbers computed by this paper
 are read from label-audit/results; numbers quoted from other work (the SKAB leaderboard, the
-descriptor, Kapoor and Narayanan, Huang and Yang) are in CITED below, each with its source.
+descriptor, Kapoor and Narayanan, Huang and Yang, Wheat et al.) are in CITED below, each with its source.
 
 Usage (from the paper folder):
     python -I scripts/make_numbers.py <label-audit repository folder> generated/skab_schedule.json
@@ -48,6 +48,12 @@ CITED = {
     # Schmidt 2026, README of the repository patrickresearch/anomaly_detection_sensor (commit 6b3ba9c): F1 of
     # an always-on alarm on SKAB
     "schmidtFlagAll": "0.70",
+    # Wheat et al. 2024, IEEE Access 12:169879-169895, abstract: earlier works that use the Paderborn bearing
+    # dataset, those identified as likely affected by leakage between training and test data, and those
+    # that properly address it
+    "wheatWorks": "55",
+    "wheatAffected": "10",
+    "wheatAddressed": "six",
 }
 # SKAB outlier-detection leaderboard (README of the repository waico/SKAB, test set), read 16/11/2026
 SKAB_LEADERBOARD = {

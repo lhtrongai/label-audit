@@ -1,0 +1,94 @@
+\section{The Audit}
+\label{sec:audit}
+
+\subsection{Setting}
+A benchmark is a set of rows $i=1,\dots,N$ with features $\vx_i$, a label or target $y_i$, a group $g_i$ and design variables $d_i$. The group is the unit that a valid split must not cut: a simulation run, an experiment file, a recording or a physical unit. Design variables are read from the generator's documentation: the scenario of a run, the fault injected, the elapsed time, the unit recorded. A design cell is the set of rows that share a value of one design variable, or of a combination of them. When the documentation names no design variables, the default candidates are position or elapsed time within the group, the run or file identifier, the acquisition path or calibration status, the sampling rate and the recording session.
+
+\paragraph{Candidates, confirmation and information sets.}
+The diagnostics below flag candidates for the two forms of Section~\ref{sec:intro}, which can overlap: a label that marks a scheduled window rather than the event the sensors see is of form (i), and the schedule that places it is a cue of form (ii). A confirmation step decides:
+\begin{description}
+\item[Form (i).] When an event acts is read where the generator records it, in its code or logs, and compared with the label; the data can corroborate the timing but cannot replace that record (Appendix~\ref{app:iot-protocol}).
+\item[Form (ii).] A cue must be other than the event: cells that coincide with where the generator records the event acting are the event itself (Appendix~\ref{app:iot-pass}). A rule that reads only the cue is scored on held-out groups against flagging every row, by a corrected resampled $t$-test \citep{nadeau2003inference} on the pooled score of each held-out fold; this shows that the design predicts the label, not that a model uses the cue. Where the generator records when the event acts, the event-free-row test, a classifier two-sample test \citep{lopezpaz2017revisiting}, shows that the features carry the cue: a classifier trained only on rows on which no event acts, taken at the same positions in the groups of both classes, predicts the label of held-out groups, and its area under the receiver operating characteristic curve (AUC) is compared with a null that swaps whole groups between the classes. The cue is confirmed only when its test rejects at level $\alpha=\auditAlpha$.
+\item[Effect.] With many groups a small cue rejects, so every confirmation is reported with its effect and interval. When a rule that reads only a confirmed cue reaches a benchmark's reported scores, they cannot show that a model responds to the event; otherwise the cue is reported as present (Appendix~\ref{app:provenance}).
+\end{description}
+The steps, the default candidates, the set of tests and $\alpha$ are fixed; the auditor chooses the design variables, the cell widths and which test applies to each candidate, and Table~\ref{tab:provenance} records them. Every ceiling is stated for an information set: row-local, the features of one row; causal, a row and the earlier rows of its group; or non-causal, any rows of the group. Ceilings are rounded up and lower bounds down.
+
+\subsection{Label Granularity}
+\label{sec:audit-granularity}
+
+\paragraph{Groups whose label varies.}
+Let $m$ be the share of groups in which $y$ takes more than one value. When $y$ is scored per row but $m=0$, the label is an attribute of the group. Cross-tabulating $y$ against each design variable then shows which variable fixes it. If that variable takes the same values in training and test groups, as a scenario repeated across runs does, a model can predict $y$ by recognizing the design, and grouped validation does not prevent it. We also report the accuracy of the majority label of each group; on unseen groups, a model reaches it if it can infer from a row the design factor that fixes the label.
+
+\paragraph{Labels backed by a single group.}
+A label value that occurs in only one group, or in only one physical unit, cannot be evaluated on an unseen group by any split. Its scores measure recognition of the unit.
+
+\paragraph{Row fingerprints.}
+Hashing the raw feature vectors finds identical inputs. Unlike the three diagnostics, this check needs no design, so it applies to any data; with them it forms the four checks of Algorithm~\ref{alg:audit}. Take a set $s$ of identical inputs whose most frequent label occurs $c_{\max}(s)$ times. Every row-local model, deterministic or randomized, gives all rows of $s$ the same prediction distribution, so its expected number of correct predictions on $s$ is at most $c_{\max}(s)$. Summing over sets bounds the accuracy of every row-local model:
+\begin{equation}
+\mathrm{Acc} \;\le\; 1-\frac{1}{N}\sum_{s}\bigl(|s|-c_{\max}(s)\bigr).
+\label{eq:fingerprint}
+\end{equation}
+Computed on prefixes, a row together with the earlier rows of its group, instead of single rows, the same sum bounds every causal model. Data validation tools already count identical rows with different labels \citep{chorev2022deepchecks}; the audit turns the count into a bound and traces the conflicts back to the generator.
+
+\subsection{Variance Share as an \texorpdfstring{$R^2$}{R2} Ceiling}
+\label{sec:audit-eta}
+For a continuous target $y$ and a design variable $d$, let $\bar y_{d}$ be the mean of $y$ in cell $d$ and
+\begin{equation}
+\eta^2 \;=\; 1-\frac{\sum_i \bigl(y_i-\bar y_{d_i}\bigr)^2}{\sum_i \bigl(y_i-\bar y\bigr)^2}.
+\end{equation}
+$\eta^2$ is the $R^2$ of the predictor that returns the mean of the row's design cell, and a ceiling under one condition.
+
+\begin{proposition}
+\label{prop:eta}
+Write $y=\mu(d)+\varepsilon$ with $\E[\varepsilon\mid d]=0$. If $\E[\varepsilon\mid \vx]=0$, then every predictor $f(\vx)$ satisfies $\E[(y-f(\vx))^2]\ge\E[\varepsilon^2]$, so its population $R^2$ is at most $1-\E[\varepsilon^2]/\Var(y)$, the population value of $\eta^2$.
+\end{proposition}
+
+The proof is one line (Appendix~\ref{app:proofs}). The condition carries the substance: the features carry no information about the mean of the residual within a cell. We check it by fitting the benchmark's own model family to predict $\varepsilon$ from $\vx$ under the same grouped split, where an out-of-group $R^2$ near zero supports the condition but does not establish it; only the generator can. When $\vx$ includes features of earlier rows, the same check covers a causal information set. Without the check, $\eta^2$ describes the data but bounds nothing. With it, the gap between $\eta^2$ and a model's $R^2$ is the room left for models of the same features. With few rows per cell, the sample $\eta^2$ overstates the population value, so we report it only for cells that hold many rows.
+
+\begin{algorithm*}[t]
+\caption{Label audit}
+\label{alg:audit}
+\begin{algorithmic}[1]
+\Require rows with label or target $y$, group $g$, design variables $D$ from the documentation, raw features $\vx$ (optional)
+\For{each label scored per row}
+  \State share of groups whose label varies; the variable in $D$ that fixes the label; group-majority accuracy; label values backed by one group
+\EndFor
+\If{raw features are available}
+  \State hash rows; find identical inputs with different labels; bound accuracy by \eqref{eq:fingerprint}
+\EndIf
+\For{each continuous target and each $d\in D$}
+  \State $\eta^2$, then the residual check under the benchmark's grouped split
+\EndFor
+\For{each binary label and each set of cells (design variables, fingerprint sets)}
+  \State sorted sweep $F_1^\star$ and its out-of-group variant
+\EndFor
+\State confirm every flagged candidate: compare the label with the event where the generator's code or logs record it; for a cue, score a rule that reads only the cue on held-out groups or, where the generator records when the event acts, score the rows on which it does not act against rows of the other class at the same positions in their groups (event-free-row test)
+\State \Return every score beside the trivial baselines and each confirmed ceiling with its information set
+\end{algorithmic}
+\end{algorithm*}
+
+\subsection{Oracle Sweep as an F1 Ceiling}
+\label{sec:audit-oracle}
+Partition the rows into cells $c=1,\dots,M$, either design cells or fingerprint sets. Cell $c$ holds $n_c$ rows, of which $p_c$ are positive, and $P=\sum_c p_c$. A rule whose decision is constant within each cell flags the cells with $t_c=1$ and none of the others, so
+\begin{equation}
+F_1(t)\;=\;\frac{2\sum_c t_c\,p_c}{P+\sum_c t_c\,n_c},\qquad t\in\{0,1\}^M .
+\label{eq:f1cells}
+\end{equation}
+
+\begin{proposition}
+\label{prop:sweep}
+Order the cells by decreasing positive rate $r_c=p_c/n_c$. The maximum of \eqref{eq:f1cells}, even over the relaxation $t\in[0,1]^M$, is attained by flagging the first $k$ cells of this order for some $k$. Evaluating the $M$ prefixes therefore gives the exact optimum $F_1^\star$ in $O(M\log M)$ time.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+$F_1(t)\ge F$ holds if and only if $\sum_c t_c\,(2p_c-F n_c)\ge F P$. For fixed $F$, the left side is largest when exactly the cells with $r_c>F/2$ are flagged, and these cells form a prefix of the order. Taking $F=F_1^\star$ shows that some prefix attains $F_1^\star$ (Appendix~\ref{app:proofs}).
+\end{proof}
+
+Proposition~\ref{prop:sweep} is a corollary of known results on the F-measure: the optimal decision thresholds a positive rate at half the optimal F1 \citep{zhao2013beyond,lipton2014optimal}, thresholding a conditional probability is optimal for this family of metrics \citep{koyejo2014consistent,narasimhan2014statistical}, and the ratio form is a fractional program \citep{dinkelbach1967nonlinear}; here the cells play the role of score levels. Its scope depends on the cells. When the cells are fingerprint sets, every deterministic row-local model is constant on each cell, so $F_1^\star$ bounds every such model; a randomized one flags every row of a cell with the same probability, so the relaxation bounds the F1 of its expected counts, not its expected F1. When the cells are design cells whose rows differ in their features, $F_1^\star$ bounds rules that see only the cell; it bounds feature-based models only if, within each cell, the features carry no information about the label, which is the classification counterpart of the residual check. In this paper a design-cell F1 ceiling is shown only for danger, our worked example (Section~\ref{sec:iot}, Appendix~\ref{app:iot-danger}); the anomaly values of the robotic IoT benchmark before calibration hold only under a stated condition (Appendix~\ref{app:iot-gap}), and the two-state sweep of Tennessee Eastman is not a ceiling (Section~\ref{sec:known-te}). If the flagged cells are chosen on the rows being scored, $F_1^\star$ is the score of an oracle. The out-of-group variant chooses the cells on the other groups and scores each held-out group. It is then a lookup rule fit on the labels of other groups: it reads no features but is supervised, so it measures what the design alone predicts rather than competing with unsupervised detectors. Two trivial references accompany every ceiling: the score of flagging every row, $2\pi/(1+\pi)$ for a positive share $\pi$, and the majority-class accuracy.
+
+\subsection{Procedure and Cost}
+\label{sec:audit-procedure}
+Algorithm~\ref{alg:audit} lists the steps. The diagnostics amount to counting and one sort per design variable; models are fit only in the residual check, which reuses the benchmark's model family, and in the confirmation step, which scores flagged candidates on held-out groups. The released package implements the diagnostics and the event-free-row test, tested on synthetic data with known answers (Appendix~\ref{app:package}).
+
+\paragraph{Negative control.} The first diagnostic flags every pure group, even when the label is right, as for all nine fault scenarios of the robotic IoT benchmark (Section~\ref{sec:iot}). The confirmation step separates them, with activity taken from the generator script (Section~\ref{sec:iot}): \ncAlwaysActive{} faults act on every labelled row, so their labels are right at the row level, and the two windowed faults act on only \ncStopActShare{} and \ncObstacleActShare{} of labelled rows. On the nominal and the \ncAlwaysActive{} always-active scenarios, the classifiers reach \ncSubsetUncalMin{} to \ncSubsetUncalMax{} even on uncalibrated rows, against \ncSubsetFlagAll{} for flagging every row. On SKAB with each experiment's test labels shifted cyclically by a random offset, drawn uniformly over its test rows, so that onsets no longer follow the clock, the elapsed-time rule beats flagging every row significantly in \ncSkabFlagShare{} of \ncSkabDraws{} draws.
+

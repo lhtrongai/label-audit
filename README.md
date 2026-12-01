@@ -99,7 +99,10 @@ The paper's numbers come from the same results: from `paper/`, run
 `python -I scripts/make_numbers.py .. generated/skab_schedule.json` to rewrite
 `numbers.tex` and `generated/`, and `python -I scripts/check_numbers.py --final` to find
 any number typed by hand. `scripts/summarize.py` reads the same macros, so the README and
-the paper print the same values.
+the paper print the same values. The journal version for the International Journal of
+Prognostics and Health Management is `paper/main_ijphm.tex`, built on the journal's LaTeX
+template (`PHMSociety.cls`, APA references through `apacite`) with its own sections in
+`paper/sections_ijphm/`; `python -I scripts/check_numbers.py --ijphm --final` checks it.
 
 ## Robotic IoT case study
 

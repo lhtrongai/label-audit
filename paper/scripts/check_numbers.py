@@ -3,6 +3,7 @@
 Usage (from the paper folder):
     python -I scripts/check_numbers.py            # list hand-typed numbers and placeholders
     python -I scripts/check_numbers.py --final    # also require that no placeholder is left
+    python -I scripts/check_numbers.py --ijphm    # check the IJPHM version (main_ijphm.tex, sections_ijphm/)
 
 Rules:
 - outside math mode, every digit is reported except the patterns in ALLOW (each with its reason);
@@ -25,6 +26,8 @@ ALLOW = [
     (r"95\\%", "confidence level of an interval"),
     (r"counted from 0|from step 0", "steps are numbered from 0"),
     (r"\{R2\}", "PDF bookmark string of a section title with R^2"),
+    (r"commit [0-9a-f]{7}", "commit hash of a cited repository"),
+    (r"accessed (\d+ )?November 2026", "access date of a cited web source"),
 ]
 
 
@@ -32,7 +35,7 @@ def strip(text):
     text = re.sub(r"(?<!\\)%.*", "", text)                        # comments
     text = re.sub(r"\\newcolumntype.*", " ", text)                # table column definitions
     text = re.sub(r"\d+(\.\d+)?(cm|pt|mm|em|ex|in)\b", " ", text)  # layout dimensions
-    text = re.sub(r"\\(ref|eqref|label|input|cite[pt]?|citep|citet|url|includegraphics)(\[[^\]]*\])?\{[^}]*\}", " ", text)
+    text = re.sub(r"\\(ref|eqref|label|input|cite[a-z]*|url|includegraphics)(\[[^\]]*\])*\{[^}]*\}", " ", text)
     text = re.sub(r"\\(begin|end)\{[^}]*\}(\[[^\]]*\])?(\{[^}]*\})*", " ", text)
     text = re.sub(r"\\[A-Za-z]+\*?", " ", text)                  # every macro (number macros included)
     return text
@@ -45,13 +48,15 @@ def math_spans(text):
     return spans
 
 
-def main(final):
-    files = sorted(glob.glob("sections/*.tex")) + ["main.tex"]
+def main(final, main_file="main.tex", sections="sections"):
+    files = sorted(glob.glob(f"{sections}/*.tex")) + [main_file]
     problems, pend = [], []
     for path in files:
         raw = open(path).read()
-        if path == "main.tex":
-            raw = raw[raw.index("\\begin{document}"):]
+        if path == main_file:
+            # the title block (author numbers, affiliations) is not a result
+            start = "\\maketitle" if "\\maketitle" in raw else "\\begin{document}"
+            raw = raw[raw.index(start):]
         for mm in re.finditer(r"\\pending\{", raw):
             line = raw.count("\n", 0, mm.start()) + 1
             pend.append(f"{path}:{line}")
@@ -69,11 +74,11 @@ def main(final):
             line = text.count("\n", 0, mm.start()) + 1
             ctx = text[max(0, mm.start() - 30): mm.end() + 30].replace("\n", " ")
             problems.append(f"{path}:{line}: '{tok}'  ...{ctx}...")
-    pre = open("main.tex").read().split("\\begin{document}")[0]
+    pre = open(main_file).read().split("\\begin{document}")[0]
     if re.search(r"\\newcommand\{\\AnonRepo\}\{[^\n]*\\pending", pre):
         for path in files:
             body = open(path).read()
-            if path == "main.tex":
+            if path == main_file:
                 body = body[body.index("\\begin{document}"):]
             for mm in re.finditer(r"\\AnonRepo\b", body):
                 pend.append(f"{path}:{body.count(chr(10), 0, mm.start()) + 1} (anonymized repository link)")
@@ -87,4 +92,7 @@ def main(final):
 
 
 if __name__ == "__main__":
-    main("--final" in sys.argv)
+    if "--ijphm" in sys.argv:
+        main("--final" in sys.argv, "main_ijphm.tex", "sections_ijphm")
+    else:
+        main("--final" in sys.argv)
