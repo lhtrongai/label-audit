@@ -5,12 +5,6 @@
 
 \runinhead{Audit.} The label passes the first diagnostic: every experiment contains both normal and anomalous rows. The design variable that the audit adds is the time elapsed since the recording started (Figure~\ref{fig:skab}): \skabOnsetNearMark{} of the \skabExperiments{} anomalies start within \skabTol\,s of \skabClockMark\,s, and \skabEndNearMode{} end within \skabTol\,s of \skabEndMode\,s, so the label marks the documented intervention window.
 
-\begin{figure}[t]
-\includegraphics[width=\textwidth]{figures/skab_windows_ijphm.pdf}
-\caption{Labelled anomaly of each SKAB experiment against the time since its recording started, grouped by experiment family. Dashed lines mark \skabClockMark\,s and \skabEndMode\,s; ticks mark the end of the \skabTrainRows{} training rows.}
-\label{fig:skab}
-\end{figure}
-
 \runinhead{Rules that read no sensor.} Read off the documented schedule, the anomalous span, transitions included, runs from minute \skabScheduleStartMin{} to minute \skabScheduleEndMin{} of every recording \citep{zhevnenko2026benchmarking}. A rule that flags exactly these rows fits nothing and uses no label and no sensor; the reading is ours, made with Figure~\ref{fig:skab} in view, as the repository does not state the schedule. On the leaderboard's test rows and metric it scores \skabScheduleFone, above every leaderboard entry (Table~\ref{tab:skab}). The out-of-group variant of Section~\ref{sec:audit}, with bins of elapsed time as cells, experiments as groups and the bin width chosen by an inner leave-one-experiment-out loop, learns the same span from the labels of the other \skabExperimentsMinusOne{} experiments and scores \skabNestedFone. Classifiers trained with the same labels on causal window features of the sensors, tuned inside each fold, score at best \skabTunedSensorsBest, \skabNestedMinusSensors{} below the learned rule (95\% interval \skabNestedMinusSensorsLow{} to \skabNestedMinusSensorsHigh, bootstrap over experiments), and \skabTunedTimeBest{} with elapsed time added. This is a lower reference for what the sensors support, not an estimate of it: LightGBM picks the lowest threshold of its grid in \skabTunedLgbmLowThr{} of the \skabExperiments{} folds, so the classifiers may be under-tuned.
 
 \begin{table}[t]
