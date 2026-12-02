@@ -1,0 +1,67 @@
+% Conference paper for SCI-2027 (9th International Conference on Smart Computing and Informatics),
+% proceedings in Springer Lecture Notes in Networks and Systems.
+% Template: the conference's LaTeX template package (Springer SVMult, svmult.cls, with spmpsci.bst for
+% numbered references). Every number in the text goes through numbers.tex or a generated table.
+\documentclass[graybox]{svmult}
+
+\usepackage{type1cm}
+\usepackage{graphicx}
+\usepackage[bottom]{footmisc}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+
+% svmult defines \E, \tens and \laplace; the shared math commands define them for this paper
+\let\E\relax
+\let\tens\relax
+\let\laplace\relax
+\input{math_commands.tex}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\Urlmuskip=0mu
+\usepackage{microtype}
+
+\input{numbers.tex}
+
+\renewcommand{\eqref}[1]{Eq.~(\ref{#1})}
+% Public repository (the review mode is not stated; author names are given, as the conference asks)
+\newcommand{\RepoURL}{\url{https://github.com/lhtrongai/label-audit}}
+
+\hypersetup{pdftitle={When Labels Encode the Experimental Design: A Label Audit for Fault Diagnosis and Anomaly Benchmarks}, pdfauthor={Trong Hoang Le, Nhat Tung Le}}
+
+\begin{document}
+
+\title*{When Labels Encode the Experimental Design: A Label Audit for Fault Diagnosis and Anomaly Benchmarks}
+\titlerunning{When Labels Encode the Experimental Design}
+\author{Trong Hoang Le$^{*}$ and Nhat Tung Le}
+\authorrunning{T. H. Le and N. T. Le}
+\institute{Trong Hoang Le$^{*}$ (corresponding author) \at FPT University, Ho Chi Minh City, Vietnam, \email{lhtrongai@gmail.com}$^{*}$
+\and Nhat Tung Le \at FPT University, Ho Chi Minh City, Vietnam, \email{lenhattung@gmail.com}}
+\maketitle
+
+\input{sections_lnns/abstract}
+\abstract*{\AbstractText}
+\abstract{\AbstractText}
+\keywords{fault diagnosis, anomaly detection, benchmark evaluation, data leakage, label quality}
+
+\input{sections_lnns/intro}
+\input{sections_lnns/related}
+\input{sections_lnns/audit}
+\input{sections_lnns/known}
+\input{sections_lnns/skab}
+\input{sections_lnns/iot}
+\input{sections_lnns/discussion}
+\input{sections_lnns/conclusion}
+\input{sections_lnns/availability}
+
+% Statement placed right before the references, in the authors' wording
+\medskip
+\noindent The authors used generative AI tools to assist with drafting, editing and code for the analyses; the authors checked all results, numbers and references and take full responsibility for the content.
+
+\bibliographystyle{spmpsci}
+\bibliography{references}
+
+\end{document}

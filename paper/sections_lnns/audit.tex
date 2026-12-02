@@ -1,0 +1,43 @@
+\section{The Audit}
+\label{sec:audit}
+
+\runinhead{Setting.} A benchmark is a set of rows $i=1,\dots,N$ with features $\vx_i$, a label or target $y_i$, a group $g_i$ (the unit that a valid split must not cut: a simulation run, an experiment file, a recording or a physical unit) and design variables $d_i$, read from the generator's documentation: the scenario of a run, the fault injected, the elapsed time, the unit recorded. A design cell is the set of rows that share a value of one design variable, or of a combination of them.
+
+\runinhead{Candidates and confirmation.} The diagnostics below flag candidates for the two failures; a confirmation step decides. For the first, when an event acts is read where the generator records it, in its code or logs, and compared with the label; the data can corroborate the timing but cannot replace that record. For the second, a cue must be other than the event. A rule that reads only the cue is scored on held-out groups against flagging every row, by a corrected resampled $t$-test \citep{nadeau2003inference}; this shows that the design predicts the label, not that a model uses the cue. Where the generator records when the event acts, the event-free-row test, a classifier two-sample test \citep{lopezpaz2017revisiting}, shows that the features carry the cue: a classifier trained only on rows on which no event acts, taken at the same positions in the groups of both classes, predicts the label of held-out groups, with its AUC compared with a null that swaps whole groups between the classes. A cue is confirmed only when its test rejects at level $\alpha=\auditAlpha$, and is reported with its effect and interval. When a rule that reads only a confirmed cue reaches a benchmark's reported scores, they cannot show that a model responds to the event. Every ceiling is stated for an information set, row-local (the features of one row) or causal (a row and the earlier rows of its group); ceilings are rounded up and lower bounds down.
+
+\runinhead{Groups whose label varies.} Let $m$ be the share of groups in which $y$ takes more than one value. When $y$ is scored per row but $m=0$, the label is an attribute of the group; if the design variable that fixes it takes the same values in training and test groups, a model can predict $y$ by recognizing the design, and grouped validation does not prevent it.
+
+\runinhead{Row fingerprints.} Hashing the raw feature vectors finds identical inputs. Take a set $s$ of identical inputs whose most frequent label occurs $c_{\max}(s)$ times. Every row-local model, deterministic or randomized, gives all rows of $s$ the same prediction distribution, so its expected number of correct predictions on $s$ is at most $c_{\max}(s)$, and summing over sets bounds its accuracy:
+\begin{equation}
+\mathrm{Acc} \;\le\; 1-\frac{1}{N}\sum_{s}\bigl(|s|-c_{\max}(s)\bigr).
+\label{eq:fingerprint}
+\end{equation}
+Computed on prefixes, a row together with the earlier rows of its group, the same sum bounds every causal model.
+
+\runinhead{Variance share as an $R^2$ ceiling.} For a continuous target $y$ and a design variable $d$, let $\bar y_{d}$ be the mean of $y$ in cell $d$ and $\eta^2=1-\sum_i(y_i-\bar y_{d_i})^2/\sum_i(y_i-\bar y)^2$, the $R^2$ of the predictor that returns the mean of the row's design cell. It is a ceiling under one condition.
+
+\begin{proposition}
+\label{prop:eta}
+Write $y=\mu(d)+\varepsilon$ with $\E[\varepsilon\mid d]=0$. If $\E[\varepsilon\mid \vx]=0$, then every predictor $f(\vx)$ satisfies $\E[(y-f(\vx))^2]\ge\E[\varepsilon^2]$, so its population $R^2$ is at most $1-\E[\varepsilon^2]/\Var(y)$, the population value of $\eta^2$.
+\end{proposition}
+\begin{proof}
+With $y-f(\vx)=\bigl(\mu(d)-f(\vx)\bigr)+\varepsilon$, both cross terms of $\E[(y-f(\vx))^2]$ vanish, $\E[\mu(d)\,\varepsilon]=0$ because $\E[\varepsilon\mid d]=0$ and $\E[f(\vx)\,\varepsilon]=0$ because $\E[\varepsilon\mid\vx]=0$; and $\Var(y)=\Var(\mu(d))+\E[\varepsilon^2]$.
+\end{proof}
+The condition, that the features carry no information about the mean of the residual within a cell, carries the substance. We check it by fitting the benchmark's own model family to predict $\varepsilon$ from $\vx$ under the same grouped split; an out-of-group $R^2$ near zero supports the condition but does not establish it, which only the generator can. Without the check, $\eta^2$ describes the data but bounds nothing, and with few rows per cell the sample $\eta^2$ overstates the population value.
+
+\runinhead{Oracle sweep as an F1 ceiling.} Partition the rows into cells $c=1,\dots,M$, either design cells or fingerprint sets; cell $c$ holds $n_c$ rows, of which $p_c$ are positive, and $P=\sum_c p_c$. A rule whose decision is constant within each cell flags the cells with $t_c=1$, so
+\begin{equation}
+F_1(t)\;=\;\frac{2\sum_c t_c\,p_c}{P+\sum_c t_c\,n_c},\qquad t\in\{0,1\}^M .
+\label{eq:f1cells}
+\end{equation}
+
+\begin{proposition}
+\label{prop:sweep}
+Order the cells by decreasing positive rate $r_c=p_c/n_c$. The maximum of \eqref{eq:f1cells}, even over the relaxation $t\in[0,1]^M$, is attained by flagging the first $k$ cells of this order for some $k$, so evaluating the $M$ prefixes gives the exact optimum $F_1^\star$ in $O(M\log M)$ time.
+\end{proposition}
+\begin{proof}[sketch]
+$F_1(t)\ge F$ holds if and only if $\sum_c t_c\,(2p_c-F n_c)\ge F P$. For fixed $F$, the left side is largest when exactly the cells with $r_c>F/2$ are flagged, which form a prefix of the order; taking $F=F_1^\star$ shows that some prefix attains $F_1^\star$.
+\end{proof}
+Proposition~\ref{prop:sweep} is a corollary of known results on the F-measure: the optimal decision thresholds a positive rate at half the optimal F1 \citep{zhao2013beyond,lipton2014optimal}, and here the cells play the role of score levels. On fingerprint sets, every deterministic row-local model is constant on each cell, so $F_1^\star$ bounds every such model; for a randomized one the relaxation bounds the F1 of its expected counts, not its expected F1. On design cells whose rows differ in their features, $F_1^\star$ bounds feature-based models only if, within each cell, the features carry no information about the label. Chosen on the rows being scored, the flagged cells give the score of an oracle; the out-of-group variant chooses them on the other groups, so it reads no features but is supervised, and measures what the design alone predicts rather than competing with unsupervised detectors. Two trivial references accompany every ceiling: the score of flagging every row, $2\pi/(1+\pi)$ for a positive share $\pi$, and the majority-class accuracy.
+
+\runinhead{Negative control.} On SKAB with each experiment's test labels shifted cyclically by a random offset, so that onsets no longer follow the clock, the elapsed-time rule beats flagging every row significantly in \ncSkabFlagShare{} of \ncSkabDraws{} draws.

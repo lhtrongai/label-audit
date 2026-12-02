@@ -4,6 +4,7 @@ Usage (from the paper folder):
     python -I scripts/check_numbers.py            # list hand-typed numbers and placeholders
     python -I scripts/check_numbers.py --final    # also require that no placeholder is left
     python -I scripts/check_numbers.py --ijphm    # check the IJPHM version (main_ijphm.tex, sections_ijphm/)
+    python -I scripts/check_numbers.py --lnns     # check the SCI-2027 version (main_lnns.tex, sections_lnns/)
 
 Rules:
 - outside math mode, every digit is reported except the patterns in ALLOW (each with its reason);
@@ -95,5 +96,7 @@ def main(final, main_file="main.tex", sections="sections"):
 if __name__ == "__main__":
     if "--ijphm" in sys.argv:
         main("--final" in sys.argv, "main_ijphm.tex", "sections_ijphm")
+    elif "--lnns" in sys.argv:
+        main("--final" in sys.argv, "main_lnns.tex", "sections_lnns")
     else:
         main("--final" in sys.argv)
